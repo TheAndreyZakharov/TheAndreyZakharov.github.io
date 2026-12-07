@@ -348,6 +348,7 @@ h2 { margin: 0; color: var(--text); font-family: "Manrope", Arial, sans-serif; f
 .social-link__icon { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft-hover); transition: background .25s ease, border-color .25s ease; }
 .social-link__icon img { display: block; width: 27px; height: 27px; object-fit: contain; filter: grayscale(1) contrast(.82); transition: filter .25s ease; }
 .social-link__icon img.social-link__icon-image--compact { width: 22px; height: 22px; }
+.social-link__icon img.social-link__icon-image--threads { width: 34px; height: 34px; }
 .social-link:hover .social-link__icon, .social-link:focus-visible .social-link__icon { border-color: var(--line); background: var(--card-bg); }
 .social-link:hover .social-link__icon img, .social-link:focus-visible .social-link__icon img { filter: none; }
 :is(.page-shell[data-theme="dark"], html[data-initial-theme="dark"] .page-shell) .social-link:is(:hover, :focus-visible) .social-link__icon img { filter: none; }
