@@ -188,78 +188,6 @@ function handleInternalLink(event, action) {
   action();
 }
 
-function useMediaQuery(query) {
-  const [matches, setMatches] = useState(false);
-  useEffect(() => {
-    const media = window.matchMedia(query);
-    const update = () => setMatches(media.matches);
-    update();
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, [query]);
-  return matches;
-}
-
-function AmbientLayer({ variant }) {
-  const isMobile = useMediaQuery(mobileRenderingQuery);
-  const [geometry, setGeometry] = useState(null);
-
-  useLayoutEffect(() => {
-    if (isMobile) return undefined;
-    const card = document.querySelector(".profile-card");
-    if (!card) return undefined;
-
-    let frameId = null;
-    const updateGeometry = () => {
-      const bounds = card.getBoundingClientRect();
-      const top = Math.max(0, bounds.top);
-      const bottom = Math.min(window.innerHeight, bounds.bottom);
-      const nextGeometry = {
-        top,
-        left: bounds.left,
-        width: bounds.width,
-        height: Math.max(1, bottom - top),
-      };
-      setGeometry((current) => (
-        current
-        && current.top === nextGeometry.top
-        && current.left === nextGeometry.left
-        && current.width === nextGeometry.width
-        && current.height === nextGeometry.height
-          ? current
-          : nextGeometry
-      ));
-    };
-    const scheduleUpdate = () => {
-      if (frameId !== null) return;
-      frameId = window.requestAnimationFrame(() => {
-        frameId = null;
-        updateGeometry();
-      });
-    };
-
-    updateGeometry();
-    window.addEventListener("resize", scheduleUpdate, { passive: true });
-    window.addEventListener("scroll", scheduleUpdate, { passive: true });
-    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(scheduleUpdate) : null;
-    observer?.observe(card);
-    return () => {
-      window.removeEventListener("resize", scheduleUpdate);
-      window.removeEventListener("scroll", scheduleUpdate);
-      if (frameId !== null) window.cancelAnimationFrame(frameId);
-      observer?.disconnect();
-    };
-  }, [isMobile]);
-
-  if (isMobile || !geometry) return null;
-  return (
-    <div className={`ambient-layer ambient-layer--${variant}`} style={geometry} aria-hidden="true">
-      <div className="ambient-glow ambient-glow--one" />
-      <div className="ambient-glow ambient-glow--two" />
-    </div>
-  );
-}
-
 function SocialCard({ link, language, style }) {
   const name = typeof link.name === "string" ? link.name : link.name?.[language];
   const handle = typeof link.handle === "string" ? link.handle : link.handle?.[language];
@@ -305,7 +233,6 @@ function SocialsView({ theme, text, language }) {
 
   return (
     <main className="page-shell" data-theme={theme}>
-      <AmbientLayer variant="socials" />
       <section className="profile-card socials-page">
         <header className="socials-page-header"><h1><LanguageText>{text.socialsPageTitle}</LanguageText></h1></header>
 
@@ -397,7 +324,7 @@ function SiteHeader({ language, theme, themeMode, setThemeMode, changeLanguage, 
     ["education", text.education],
     ["certificates", text.certificatesNav, language === "ru" ? "Сертификаты" : "Certificates"],
     ["publications", text.publicationsTitle],
-    ["patents", text.patentsTitle],
+    // ["patents", text.patentsTitle], // Keep the page available for a future navigation item.
   ];
   const givenName = language === "ru" ? "Андрей" : "Andrey";
   const surname = language === "ru" ? "Захаров" : "Zakharov";
@@ -702,7 +629,6 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
       <>
         <SiteHeader language={language} theme={theme} themeMode={themeMode} setThemeMode={setThemeMode} changeLanguage={changeLanguage} view={view} text={text} onNavigate={navigateView} />
         <main className={`page-shell ${activeResume && !resumeViewerClosing ? "page-shell--viewer-open" : ""}`} data-theme={theme}>
-        <AmbientLayer variant="resumes" />
         <section className="profile-card resume-page">
           <header className="resume-page-header"><h1><LanguageText>{text.resumePageTitle}</LanguageText></h1></header>
           <div className="resume-list">
@@ -721,7 +647,7 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
   }
 
   if (view === "certificates") {
-    return <><SiteHeader language={language} theme={theme} themeMode={themeMode} setThemeMode={setThemeMode} changeLanguage={changeLanguage} view={view} text={text} onNavigate={navigateView} /><CertificatesComponent theme={theme} text={text} language={language} AmbientLayer={AmbientLayer} /></>;
+    return <><SiteHeader language={language} theme={theme} themeMode={themeMode} setThemeMode={setThemeMode} changeLanguage={changeLanguage} view={view} text={text} onNavigate={navigateView} /><CertificatesComponent theme={theme} text={text} language={language} /></>;
   }
 
   if (view === "education") {
@@ -729,7 +655,6 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
       <>
         <SiteHeader language={language} theme={theme} themeMode={themeMode} setThemeMode={setThemeMode} changeLanguage={changeLanguage} view={view} text={text} onNavigate={navigateView} />
         <main className="page-shell" data-theme={theme}>
-        <AmbientLayer variant="certificates" />
         <section className="profile-card education-page">
           <header className="resume-page-header"><h1><LanguageText>{text.education}</LanguageText></h1></header>
           <div className="education-timeline" ref={educationTimelineRef}>
@@ -760,7 +685,6 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
       <>
         <SiteHeader language={language} theme={theme} themeMode={themeMode} setThemeMode={setThemeMode} changeLanguage={changeLanguage} view={view} projectId={projectId} text={text} onNavigate={navigateView} />
         <main className="page-shell" data-theme={theme}>
-          <AmbientLayer variant="home" />
           <section className="profile-card section-page projects-page">
             <header className="resume-page-header"><h1><LanguageText>{text.projectsTitle}</LanguageText></h1></header>
             <div className="project-list">
@@ -819,7 +743,6 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
       <>
         <SiteHeader language={language} theme={theme} themeMode={themeMode} setThemeMode={setThemeMode} changeLanguage={changeLanguage} view={view} publicationId={publicationId} text={text} onNavigate={navigateView} />
         <main className="page-shell" data-theme={theme}>
-          <AmbientLayer variant="home" />
           <section className="profile-card section-page">
           <header className="resume-page-header"><h1><LanguageText>{text.publicationsTitle}</LanguageText></h1></header>
           <div className="research-publications">
@@ -851,7 +774,6 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
       <>
         <SiteHeader language={language} theme={theme} themeMode={themeMode} setThemeMode={setThemeMode} changeLanguage={changeLanguage} view={view} text={text} onNavigate={navigateView} />
         <main className="page-shell" data-theme={theme}>
-          <AmbientLayer variant="home" />
           <section className="profile-card section-page patents-page">
             <header className="resume-page-header"><h1><LanguageText>{text.patentsTitle}</LanguageText></h1></header>
             <div className="projects-placeholder"><span className="projects-placeholder__mark" aria-hidden="true">+</span><p><LanguageText>{text.patentsPlaceholder}</LanguageText></p></div>
@@ -865,7 +787,6 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
     <>
       <SiteHeader language={language} theme={theme} themeMode={themeMode} setThemeMode={setThemeMode} changeLanguage={changeLanguage} view={view} text={text} onNavigate={navigateView} />
       <main className={`page-shell ${languageTransitioning ? "language-transitioning" : ""}`} data-theme={theme}>
-        <AmbientLayer variant="home" />
         <section className="profile-card home-page">
           <div className="home-hero">
             <div className="home-hero__copy">

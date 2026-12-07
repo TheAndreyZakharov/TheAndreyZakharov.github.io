@@ -1,4 +1,4 @@
-import { createElement, useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import certificateManifest from "./certificates.json";
 
 const mobileRenderingQuery = "(max-width: 680px), (hover: none) and (pointer: coarse)";
@@ -57,7 +57,7 @@ function viewerPanelSize(imageRatio, pageCount, viewport) {
   };
 }
 
-function CertificatesView({ theme, text, language, AmbientLayer }) {
+function CertificatesView({ theme, text, language }) {
   const isMobileArchive = useMediaQuery(mobileRenderingQuery);
   const [query, setQuery] = useState("");
   const [showContents, setShowContents] = useState(false);
@@ -256,7 +256,6 @@ function CertificatesView({ theme, text, language, AmbientLayer }) {
   return (
     <>
       <main className={`page-shell page-shell--certificates ${activeCertificate && !viewerClosing ? "page-shell--viewer-open" : ""}`} data-theme={theme}>
-      {!isMobileArchive && createElement(AmbientLayer, { variant: "certificates" })}
       <section className="profile-card certificate-page">
         <div className="certificate-page__content">
         <header className="certificate-page-header"><h1><LanguageText>{text.certificatePageTitle}</LanguageText></h1></header>

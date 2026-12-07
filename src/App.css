@@ -161,17 +161,6 @@ button { border: 0; }
   --accent: var(--text);
 }
 
-.ambient-layer { position: fixed; z-index: -1; overflow: visible; pointer-events: none; }
-.ambient-layer--home { --ambient-glow-one: #b9a6ff; --ambient-glow-two: #8fcaff; }
-.ambient-layer--resumes { --ambient-glow-one: #d0a9ff; --ambient-glow-two: #82c7ff; }
-.ambient-layer--certificates { --ambient-glow-one: #9fa0ff; --ambient-glow-two: #74bfff; }
-.ambient-layer--socials { --ambient-glow-one: #c3a6ff; --ambient-glow-two: #82caff; }
-.ambient-glow { position: absolute; z-index: -1; width: 520px; height: 520px; border-radius: 50%; filter: blur(140px); opacity: .35; pointer-events: none; animation: drift 9s ease-in-out infinite alternate; transition: opacity .45s ease, filter .45s ease; }
-:is(.page-shell[data-theme="dark"], html[data-initial-theme="dark"] .page-shell) .ambient-glow { opacity: .3; filter: blur(150px); }
-html:not([data-initial-theme="dark"]) .page-shell:not([data-theme="dark"]) .ambient-glow { opacity: .52; filter: blur(125px); animation: drift 9s ease-in-out infinite alternate; }
-.ambient-glow--one { top: calc(25% - 260px); left: calc(50% - 260px); background: var(--ambient-glow-one); }
-.ambient-glow--two { top: calc(75% - 260px); left: calc(50% - 260px); background: var(--ambient-glow-two); animation-delay: 0s, -4.5s; }
-
 .profile-card {
   width: min(100%, 800px);
   margin: 0 auto;
@@ -535,8 +524,6 @@ h2 { margin: 0; color: var(--text); font-family: "Manrope", Arial, sans-serif; f
 @keyframes certificate-page-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes page-enter { from { opacity: 0; transform: translateY(12px) scale(.995); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes page-exit { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(-10px) scale(1.005); } }
-@keyframes drift { from { transform: translate3d(-85px, -8px, 0) scale(1); } to { transform: translate3d(85px, 8px, 0) scale(1.06); } }
-@keyframes light-glow-pulse { 0% { filter: blur(180px); opacity: 0; } 45% { filter: blur(90px); opacity: .9; } 100% { filter: blur(125px); opacity: .52; } }
 @keyframes language-text-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes profile-name-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -574,7 +561,6 @@ html[data-theme="dark"]::view-transition, html[data-theme="dark"]::view-transiti
   /* Clipping horizontal overflow must not create a second scrolling container. */
   html, body { overflow-x: clip; }
   .site-header { position: relative; top: auto; }
-  .ambient-layer { display: none; }
   /* Keep the long archive in normal tiled painting on mobile WebKit.
      Named transitions, animated filters and translucent compositing groups can
      otherwise leave unpainted areas while scrolling this 60,000px+ document. */
