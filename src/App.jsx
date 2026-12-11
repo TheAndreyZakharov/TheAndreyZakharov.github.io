@@ -705,6 +705,7 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
                       ))}
                     </div>
                   </div>
+                  {project.expandedName && <p className="project-card__expanded-name" lang="en">{project.expandedName}</p>}
                   <p className="project-card__summary"><LanguageText>{project.summary[language]}</LanguageText></p>
                   <div className="project-card__roles">
                     <span className="project-card__roles-label"><LanguageText>{text.projectRoles}</LanguageText></span>
