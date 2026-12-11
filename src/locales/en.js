@@ -2,6 +2,7 @@ export default {
     education: "Education",
     projectsTitle: "Projects & Experience",
     projectsStack: "Technologies and tools",
+    projectMetrics: "Project metrics",
     projectRoles: "Project roles",
     projectDetailsOpen: "Show project details",
     projectDetailsClose: "Hide project details",

@@ -1,4 +1,6 @@
 // Detailed project work and technology lists are loaded only when needed.
+import projectMetrics from "./projectMetrics.js";
+
 const projectDetails = {
   "prism-ai": {
     work: {
@@ -557,7 +559,7 @@ const projectDetails = {
   "suai-coursework": {
     work: {
       ru: [
-        "Систематизировал работы по 36 дисциплинам бакалавриата по программной инженерии и магистратуры по менеджменту. Разложил материалы по курсам и заданиям, включив исходный код, описания условий и хода выполнения, отчёты, данные и результаты.",
+        "Систематизировал работы по 35 дисциплинам бакалавриата по программной инженерии и магистратуры по менеджменту. Разложил материалы по курсам и заданиям, включив исходный код, описания условий и хода выполнения, отчёты, данные и результаты.",
         "Выполнил задания по алгоритмам и структурам данных, объектно-ориентированному, функциональному и логическому программированию, веб-системам и интерфейсам, серверным приложениям, мобильным и встраиваемым системам, компьютерной графике, операционным системам и администрированию сетей.",
         "Применил в коде и проектах C и C++, Java, JavaScript, PHP, Python, Swift, MATLAB, Prolog, Lisp, Bash, ассемблер и SQL; HTML, CSS, Vue.js, AngularJS, jQuery, Bootstrap, AJAX, REST, JSON, XML и XSLT. Разработал серверные и прикладные задания с Java Servlets/JSP, Spring Boot, Spring MVC, Spring Security, Spring Data JPA, Hibernate, Thymeleaf, Apache Tomcat, Maven, Docker Compose, Apache Kafka, ZooKeeper и базами MySQL, MongoDB и SQLite. Также использовал Vue CLI и npm, Swagger, jsPDF и PathFinding.js; Qt Widgets и QML, OpenGL/GLU/GLUT, SwiftUI с MapKit, Core Location, AVFoundation и SQLite, POSIX- и Windows-многопоточность, микроконтроллер STM32F303xC.",
         "Решал задачи вычислительной математики, статистики и машинного обучения с Jupyter Notebook, Google Colaboratory, NumPy, pandas, SciPy, scikit-learn, Matplotlib, SymPy, Pyomo, DEAP, scikit-fuzzy и statsmodels; в MATLAB применял Simulink и Classification Learner. Использовал Voyant Tools для исследовательских заданий, Blender и Python API для графических работ. Настраивал Astra Linux, адресацию, DNS, DHCP, маршрутизацию и общий доступ к файлам через SMB/CIFS и Samba.",
@@ -565,7 +567,7 @@ const projectDetails = {
         "Собрал архив учебных работ и подтверждающих материалов по разработке, программированию и ИТ-аспектам менеджмента; структурировал его как коллекцию заданий и результатов, а не описание одного продукта."
       ],
       en: [
-        "Organized coursework from 36 subjects across a Bachelor's degree in Software Engineering and a Master's degree in Management. Sorted materials by course and assignment and included source code, assignment descriptions and implementation notes, reports, data and results.",
+        "Organized coursework from 35 subjects across a Bachelor's degree in Software Engineering and a Master's degree in Management. Sorted materials by course and assignment and included source code, assignment descriptions and implementation notes, reports, data and results.",
         "Completed assignments in algorithms and data structures, object-oriented, functional and logic programming, web systems and interfaces, server applications, mobile and embedded systems, computer graphics, operating systems and network administration.",
         "Used C and C++, Java, JavaScript, PHP, Python, Swift, MATLAB, Prolog, Lisp, Bash, assembly and SQL; HTML, CSS, Vue.js, AngularJS, jQuery, Bootstrap, AJAX, REST, JSON, XML and XSLT. Built server-side and application coursework with Java Servlets/JSP, Spring Boot, Spring MVC, Spring Security, Spring Data JPA, Hibernate, Thymeleaf, Apache Tomcat, Maven, Docker Compose, Apache Kafka, ZooKeeper, and MySQL, MongoDB and SQLite. Also used Vue CLI and npm, Swagger, jsPDF and PathFinding.js, Qt Widgets and QML, OpenGL/GLU/GLUT, SwiftUI with MapKit, Core Location, AVFoundation and SQLite, POSIX and Windows multithreading, and STM32F303xC.",
         "Solved numerical methods, statistics and machine learning assignments with Jupyter Notebook, Google Colaboratory, NumPy, pandas, SciPy, scikit-learn, Matplotlib, SymPy, Pyomo, DEAP, scikit-fuzzy and statsmodels; applied Simulink and Classification Learner in MATLAB. Used Voyant Tools for research assignments and Blender with its Python API for graphics coursework. Configured Astra Linux, IP addressing, DNS, DHCP, routing and SMB/CIFS file sharing with Samba.",
@@ -584,4 +586,6 @@ const projectDetails = {
   }
 };
 
-export default projectDetails;
+export default Object.fromEntries(
+  Object.entries(projectDetails).map(([id, details]) => [id, { ...details, metrics: projectMetrics[id] }])
+);

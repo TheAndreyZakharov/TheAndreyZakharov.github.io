@@ -261,7 +261,11 @@ h1 { margin-bottom: 10px; color: var(--text); font-family: "Manrope", Arial, san
 .project-card__repo:hover, .project-card__repo:focus-visible { background: var(--soft-hover); transform: translateY(-1px); }
 .project-card__repo > svg { display: block; flex: 0 0 12px; width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
 .project-card__summary { width: 100%; margin: 12px 0 18px; color: var(--text); font-size: 14px; font-weight: 500; line-height: 1.6; text-align: justify; text-align-last: left; hyphens: none; -webkit-hyphens: none; }
-.project-card__body { padding-top: 17px; border-top: 1px solid var(--line); }
+.project-card__body, .project-card__metrics { padding-top: 17px; border-top: 1px solid var(--line); }
+.project-card__metrics { margin-top: 17px; }
+.project-card__metrics-lines { display: grid; gap: 6px; }
+.project-card__metrics-lines p { margin: 0; color: var(--text); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+.project-card__metrics-lines strong { font-weight: 750; font-variant-numeric: tabular-nums; }
 .project-card h3 { margin: 0 0 10px; color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .08em; line-height: 1.4; text-transform: uppercase; }
 .project-card__body ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .project-card__body li { position: relative; padding: 0 18px 0 18px; color: var(--text); font-size: 13px; line-height: 1.6; text-align: justify; text-align-last: left; hyphens: none; -webkit-hyphens: none; }
@@ -606,7 +610,7 @@ html[data-theme="dark"]::view-transition, html[data-theme="dark"]::view-transiti
   .project-card__actions { justify-content: flex-start; }
   .project-card__status { font-size: 9px; }
   .project-card__summary { margin: 10px 0 15px; font-size: 13px; }
-  .project-card__body li { font-size: 12px; }
+  .project-card__body li, .project-card__metrics-lines p { font-size: 12px; }
   .project-card__tags span { font-size: 10px; }
   .site-header { width: calc(100% - 24px); border-radius: 25px; }
   .page-shell { padding: 12px 12px 24px; }

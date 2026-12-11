@@ -728,6 +728,18 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
                       <div className="project-card__body">
                         <ul>{projectDetails[project.id].work[language].map((item, index) => <li key={index}><LanguageText>{item}</LanguageText></li>)}</ul>
                       </div>
+                      {projectDetails[project.id].metrics?.length > 0 && (
+                        <section className="project-card__metrics">
+                          <h3><LanguageText>{text.projectMetrics}</LanguageText></h3>
+                          <div className="project-card__metrics-lines">
+                            {projectDetails[project.id].metrics.map(([value, ru, en]) => (
+                              <p key={en}>
+                                <LanguageText><strong>{typeof value === "string" ? value : value[language]}</strong>{" — "}{language === "ru" ? ru : en}</LanguageText>
+                              </p>
+                            ))}
+                          </div>
+                        </section>
+                      )}
                       </div>}
                     </div>
                   </div>

@@ -2,6 +2,7 @@ export default {
     education: "Образование",
     projectsTitle: "Проекты и Опыт",
     projectsStack: "Технологии и инструменты",
+    projectMetrics: "Количественные показатели",
     projectRoles: "Роли в проекте",
     projectDetailsOpen: "Раскрыть подробнее",
     projectDetailsClose: "Скрыть подробности",
