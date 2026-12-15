@@ -64,7 +64,7 @@ export function structuredData(view, language, detailId = null) {
     ...personIdentity,
     name: language === "ru" ? "Андрей Захаров" : "Andrey Zakharov",
     alternateName: language === "ru" ? ["Andrey Zakharov", "TheAndreyZakharov"] : ["Андрей Захаров", "TheAndreyZakharov"],
-    description: language === "ru" ? "Инженер-разработчик, занимается созданием программных продуктов и исследованиями" : "Software engineer working on software products and research",
+    description: language === "ru" ? "Инженер по исследованиям и разработке программного обеспечения. Создаёт программные продукты и занимается научными исследованиями." : "Research and Development Software Engineer creating software products and conducting research.",
   };
   const graph = [
     { "@type": "WebSite", "@id": `${siteOrigin}/#website`, name: "Andrey Zakharov", alternateName: "Андрей Захаров", url: `${siteOrigin}/`, inLanguage: ["en", "ru"] },

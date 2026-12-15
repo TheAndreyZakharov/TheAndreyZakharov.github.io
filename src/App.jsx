@@ -820,7 +820,6 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
               </section>
             </div>
             <div className="home-photo-placeholder" aria-label={language === "ru" ? "Место для фотографии" : "Photo placeholder"}>
-              <span><LanguageText>{language === "ru" ? "Фото" : "Photo"}</LanguageText></span>
             </div>
           </div>
         </section>

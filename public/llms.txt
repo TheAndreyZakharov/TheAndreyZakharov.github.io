@@ -1,6 +1,6 @@
 # Andrey Zakharov / Андрей Захаров
 
-Personal bilingual website of a software engineer. The linked pages contain the public, human-readable source information. English and Russian versions have separate URLs.
+Personal bilingual website of Andrey Zakharov, a Research and Development Software Engineer. He develops software products, conducts research and works on interdisciplinary projects. The linked pages contain public information about his experience, education, publications, projects and professional interests. English and Russian versions have separate URLs.
 
 ## English
 
