@@ -9,8 +9,7 @@ Personal bilingual website of Andrey Zakharov, a Research and Development Softwa
 - [Resumes](https://theandreyzakharov.com/resumes/): role-specific resumes and PDF downloads.
 - [Education](https://theandreyzakharov.com/education/): degrees, retraining and professional development.
 - [Diplomas and certificates](https://theandreyzakharov.com/certificates/): searchable document archive.
-- [Publications](https://theandreyzakharov.com/publications/): articles and bibliographic details.
-- [Implementing AI Tools in Management Processes](https://theandreyzakharov.com/publications/ai-tools-in-management-processes/): conference paper and publication details.
+- [Publications](https://theandreyzakharov.com/publications/): research publications section.
 - [Patents](https://theandreyzakharov.com/patents/): patent records section.
 - [Socials and contact](https://theandreyzakharov.com/socials/): official profiles and ways to reach Andrey.
 
@@ -21,8 +20,7 @@ Personal bilingual website of Andrey Zakharov, a Research and Development Softwa
 - [Резюме](https://theandreyzakharov.com/ru/resumes/): резюме для разных ролей и PDF-файлы.
 - [Образование](https://theandreyzakharov.com/ru/education/): высшее и дополнительное образование.
 - [Дипломы и сертификаты](https://theandreyzakharov.com/ru/certificates/): архив документов с поиском.
-- [Публикации](https://theandreyzakharov.com/ru/publications/): статьи и библиографические сведения.
-- [Внедрение ИИ-инструментов в управленческие процессы](https://theandreyzakharov.com/ru/publications/ai-tools-in-management-processes/): статья и сведения о публикации.
+- [Публикации](https://theandreyzakharov.com/ru/publications/): раздел научных публикаций.
 - [Патенты](https://theandreyzakharov.com/ru/patents/): раздел патентных записей.
 - [Соцсети и контакты](https://theandreyzakharov.com/ru/socials/): официальные профили и способы связи.
 

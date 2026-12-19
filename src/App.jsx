@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import "./App.css";
-import projects, { projectRepositories } from "./projects.js";
+import ProjectsView from "./ProjectsView.jsx";
 import researchPublications from "./publications.js";
 import en from "./locales/en.js";
 import ru from "./locales/ru.js";
@@ -56,13 +56,14 @@ const contactLinks = [
 ];
 
 const resumes = [
-  { key: "full", title: "Full-Stack Software Engineer", file: "/resumes/Andrey_Zakharov_Full-Stack_Software_Engineer.pdf", downloadName: "Andrey_Zakharov_Full-Stack_Software_Engineer.pdf" },
-  { key: "backend", title: "Backend Developer", file: "/resumes/Andrey_Zakharov_Backend_Developer.pdf", downloadName: "Andrey_Zakharov_Backend_Developer.pdf" },
-  { key: "python-backend", title: "Python Backend Developer", file: "/resumes/Andrey_Zakharov_Python_Backend_Developer.pdf", downloadName: "Andrey_Zakharov_Python_Backend_Developer.pdf" },
-  { key: "ml", title: "ML Engineer", file: "/resumes/Andrey_Zakharov_ML_Engineer.pdf", downloadName: "Andrey_Zakharov_ML_Engineer.pdf" },
-  { key: "ai", title: "AI Developer", file: "/resumes/Andrey_Zakharov_AI_Developer.pdf", downloadName: "Andrey_Zakharov_AI_Developer.pdf" },
-  { key: "geo", title: "Geospatial Software Engineer", file: "/resumes/Andrey_Zakharov_Geospatial_Software_Engineer.pdf", downloadName: "Andrey_Zakharov_Geospatial_Software_Engineer.pdf" },
+  { key: "full", title: "Full-Stack Software Engineer", files: { en: "Andrey_Zakharov_Full-Stack_Software_Engineer.pdf" } },
+  { key: "backend", title: "Backend Developer", files: { en: "Andrey_Zakharov_Backend_Developer.pdf" } },
+  { key: "python-backend", title: "Python Backend Developer", files: { en: "Andrey_Zakharov_Python_Backend_Developer.pdf" } },
+  { key: "ml", title: "ML Engineer", files: { en: "Andrey_Zakharov_ML_Engineer.pdf" } },
+  { key: "ai", title: "AI Developer", files: { en: "Andrey_Zakharov_AI_Developer.pdf" } },
+  { key: "geo", title: "Geospatial Software Engineer", files: { en: "Andrey_Zakharov_Geospatial_Software_Engineer.pdf" } },
 ];
+const resumeLanguages = ["en", "ru"];
 
 const educationHistory = [
   {
@@ -163,10 +164,6 @@ function ChevronIcon() {
   return <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>;
 }
 
-function ExternalLinkIcon() {
-  return <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 8.5 9 3M5 3h4v4" /></svg>;
-}
-
 function SunIcon() {
   return <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.2" /><path d="M10 1.8v2m0 12.4v2M1.8 10h2m12.4 0h2M4.2 4.2l1.4 1.4m8.8 8.8 1.4 1.4m0-11.6-1.4 1.4m-8.8 8.8-1.4 1.4" /></svg>;
 }
@@ -181,37 +178,6 @@ function SystemThemeIcon() {
 
 function LanguageText({ children }) {
   return <span className="language-text">{children}</span>;
-}
-
-function ProjectComparison({ comparison, language }) {
-  const formatDecimal = (value) => language === "ru" ? value.replace(".", ",") : value;
-
-  return (
-    <section className="project-card__metrics project-card__comparison">
-      <h3><LanguageText>{comparison.title[language]}</LanguageText></h3>
-      <p><LanguageText>{comparison.note[language]}</LanguageText></p>
-      <table aria-label={comparison.title[language]}>
-        <thead>
-          <tr>
-            <th scope="col"><LanguageText>{language === "ru" ? "Показатель" : "Metric"}</LanguageText></th>
-            <th scope="col">v1</th>
-            <th scope="col">v2</th>
-            <th scope="col"><LanguageText>{language === "ru" ? "Изменение" : "Change"}</LanguageText></th>
-          </tr>
-        </thead>
-        <tbody>
-          {comparison.rows.map(({ label, v1, v2, change }) => (
-            <tr key={label.en}>
-              <th scope="row"><LanguageText>{label[language]}</LanguageText></th>
-              <td><LanguageText>{formatDecimal(v1)}</LanguageText></td>
-              <td><LanguageText>{formatDecimal(v2)}</LanguageText></td>
-              <td><strong><LanguageText>{change[language]}</LanguageText></strong></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </section>
-  );
 }
 
 function handleInternalLink(event, action) {
@@ -291,10 +257,86 @@ function SocialsView({ theme, text, language }) {
   );
 }
 
+function ResumeActionIcon({ preview }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      {preview ? (
+        <><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z" /><circle cx="12" cy="12" r="2.5" /></>
+      ) : (
+        <><path d="M12 3v12m-4-4 4 4 4-4" /><path d="M5 16v4h14v-4" /></>
+      )}
+    </svg>
+  );
+}
+
+function ResumeTable({ text, onPreview }) {
+  const actions = [{ label: text.resumePreview, preview: true }, { label: text.download, preview: false }];
+  return (
+    <div className="resume-table-frame">
+      <table className="resume-table" aria-label={text.resumePageTitle}>
+        <colgroup><col /></colgroup>
+        {resumeLanguages.map((version) => <colgroup key={version} className="resume-table__language-columns"><col /><col /></colgroup>)}
+        <thead>
+          <tr>
+            <th scope="col" rowSpan="2" className="resume-table__role-heading"><LanguageText>{text.resumeRole}</LanguageText></th>
+            {resumeLanguages.map((version) => (
+              <th scope="colgroup" colSpan="2" key={version} aria-label={text.resumeLanguages[version]}>
+                <span className="resume-table__language-name"><LanguageText>{text.resumeLanguages[version]}</LanguageText></span>
+                <span className="resume-table__language-code" aria-hidden="true">{version.toUpperCase()}</span>
+              </th>
+            ))}
+          </tr>
+          <tr>
+            {resumeLanguages.flatMap((version) => actions.map(({ label, preview }) => (
+              <th scope="col" className="resume-table__action-heading" key={version + label} aria-label={label}>
+                <LanguageText>{label}</LanguageText>
+                <ResumeActionIcon preview={preview} />
+              </th>
+            )))}
+          </tr>
+        </thead>
+        <tbody>
+          {resumes.map((resume) => (
+            <tr key={resume.key}>
+              <th scope="row" className="resume-table__role" lang="en">{resume.title}</th>
+              {resumeLanguages.flatMap((version) => {
+                const language = resume.files[version] ? version : "en";
+                const filename = resume.files[language];
+                const file = `/resumes/${filename}`;
+                return actions.map(({ label, preview }) => {
+                  const actionLabel = `${label} — ${resume.title} — ${text.resumeLanguages[version]}`;
+                  return (
+                    <td key={version + label}>
+                      <a
+                        className="resume-table__action"
+                        href={file}
+                        aria-label={actionLabel}
+                        title={actionLabel}
+                        download={preview ? undefined : filename}
+                        target={preview ? "_blank" : undefined}
+                        rel={preview ? "noopener noreferrer" : undefined}
+                        onClick={preview ? (event) => handleInternalLink(event, () => {
+                          onPreview({ title: resume.title, language, file, downloadName: filename }, event.currentTarget);
+                        }) : undefined}
+                      ><ResumeActionIcon preview={preview} /></a>
+                    </td>
+                  );
+                });
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function ResumeViewer({ resume, theme, text, onClose, onStartClose }) {
   const [closing, setClosing] = useState(false);
   const [previewLoaded, setPreviewLoaded] = useState(false);
+  const [previewSource, setPreviewSource] = useState(() => resumePreviewSource(resume.file));
   const closeTimer = useRef(null);
+  const closeButton = useRef(null);
 
   const close = useCallback(() => {
     if (closing) return;
@@ -316,30 +358,34 @@ function ResumeViewer({ resume, theme, text, onClose, onStartClose }) {
     };
   }, [close]);
 
-  useEffect(() => () => {
-    if (closeTimer.current) window.clearTimeout(closeTimer.current);
+  useEffect(() => {
+    closeButton.current?.focus();
+    return () => {
+      if (closeTimer.current) window.clearTimeout(closeTimer.current);
+    };
   }, []);
 
-  useEffect(() => {
-    setPreviewLoaded(false);
-  }, [resume.file]);
-
   return (
-    <div className={`certificate-viewer ${closing ? "certificate-viewer--closing" : ""}`} data-theme={theme} role="dialog" aria-modal="true" aria-label={resume.title}>
+    <div className={`certificate-viewer ${closing ? "certificate-viewer--closing" : ""}`} data-theme={theme} role="dialog" aria-modal="true" aria-label={`${resume.title} — ${text.resumeLanguages[resume.language]}`}>
       <button className="certificate-viewer__backdrop" type="button" onClick={close} aria-label={text.close} />
       <div className="certificate-viewer__panel resume-viewer__panel">
         <div className="certificate-viewer__header">
-          <div><strong>{resume.title}</strong><small><LanguageText>{text.resumeViewerAuthor}</LanguageText></small></div>
+          <div><strong lang="en">{resume.title}</strong><small><LanguageText>{text.resumeViewerAuthor} · {text.resumeLanguages[resume.language]}</LanguageText></small></div>
           <div className="resume-viewer__actions">
             <a href={resume.file} download={resume.downloadName}><LanguageText>{text.download}</LanguageText></a>
-            <button type="button" onClick={close}><LanguageText>{text.close}</LanguageText></button>
+            <button ref={closeButton} type="button" onClick={close}><LanguageText>{text.close}</LanguageText></button>
           </div>
         </div>
         <div className="resume-viewer__document">
-          <img className={`resume-viewer__preview ${previewLoaded ? "resume-viewer__preview--loaded" : ""}`} onLoad={() => setPreviewLoaded(true)} onError={(event) => {
-            if (event.currentTarget.src.endsWith(".webp")) event.currentTarget.src = resumePreviewFallbackSource(resume.file);
-            else setPreviewLoaded(true);
-          }} src={resumePreviewSource(resume.file)} alt={`${resume.title}, ${text.resumeViewerAuthor}`} />
+          {previewSource ? (
+            <img className={`resume-viewer__preview ${previewLoaded ? "resume-viewer__preview--loaded" : ""}`} onLoad={() => setPreviewLoaded(true)} onError={() => {
+              setPreviewSource(previewSource.endsWith(".webp") ? resumePreviewFallbackSource(resume.file) : null);
+            }} src={previewSource} alt={`${resume.title}, ${text.resumeViewerAuthor}`} />
+          ) : (
+            <object className="resume-viewer__pdf" data={resume.file} type="application/pdf" aria-label={resume.title}>
+              <a href={resume.file} target="_blank" rel="noopener noreferrer"><LanguageText>{text.resumeOpenPdf}</LanguageText></a>
+            </object>
+          )}
         </div>
         <div className="certificate-viewer__footer"><span>{resume.title}</span><span>PDF</span></div>
       </div>
@@ -408,12 +454,12 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
   const [view, setView] = useState(() => initialView ?? (typeof window === "undefined" ? "home" : routeFromPath(window.location.pathname).view));
   const [projectId, setProjectId] = useState(() => initialProjectId ?? (typeof window === "undefined" ? null : routeFromPath(window.location.pathname).projectId));
   const [publicationId, setPublicationId] = useState(() => initialPublicationId ?? (typeof window === "undefined" ? null : routeFromPath(window.location.pathname).publicationId));
-  const [projectDetailsOpen, setProjectDetailsOpen] = useState(() => projectId ? { [projectId]: true } : {});
-  const [projectDetailsMounted, setProjectDetailsMounted] = useState(() => projectId ? { [projectId]: true } : {});
-  const [projectDetailsMotion, setProjectDetailsMotion] = useState({});
+  const [projectQuery, setProjectQuery] = useState("");
+  const [projectSearchUnavailable, setProjectSearchUnavailable] = useState(false);
   const [projectDetails, setProjectDetails] = useState(initialProjectDetails);
   const [activeResume, setActiveResume] = useState(null);
   const [resumeViewerClosing, setResumeViewerClosing] = useState(false);
+  const resumeTrigger = useRef(null);
   const [CertificatesComponent, setCertificatesComponent] = useState(() => initialCertificatesView);
   const [themeMode, setThemeMode] = useState("system");
   const [systemTheme, setSystemTheme] = useState("light");
@@ -433,7 +479,7 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
 
   useEffect(() => {
     if (view !== "projects" || projectDetails) return;
-    ensureProjectDetails().catch(() => {});
+    ensureProjectDetails().catch(() => setProjectSearchUnavailable(true));
   }, [view, projectDetails, ensureProjectDetails]);
 
   useLayoutEffect(() => {
@@ -443,25 +489,6 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
     setSystemTheme(window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
     setThemeInitialized(true);
   }, []);
-
-  const toggleProjectDetails = (projectId) => {
-    const nextIsOpen = !projectDetailsOpen[projectId];
-    const update = () => {
-      if (nextIsOpen) setProjectDetailsMounted((current) => ({ ...current, [projectId]: true }));
-      setProjectDetailsOpen((current) => ({ ...current, [projectId]: nextIsOpen }));
-      setProjectDetailsMotion((current) => ({ ...current, [projectId]: nextIsOpen ? "disclosure-icon--opening" : "disclosure-icon--closing" }));
-    };
-    if (!nextIsOpen || projectDetails) {
-      update();
-      return;
-    }
-    const request = navigationRequest.current;
-    ensureProjectDetails().then(() => {
-      if (request === navigationRequest.current) update();
-    }).catch(() => {
-      if (request === navigationRequest.current) window.location.assign(pathFor("projects", language, projectId));
-    });
-  };
 
   useLayoutEffect(() => {
     const timeline = educationTimelineRef.current;
@@ -523,10 +550,6 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
         if (request !== navigationRequest.current) return;
         setLanguage(route.language);
         setProjectId(route.projectId);
-        if (route.projectId) {
-          setProjectDetailsMounted((current) => ({ ...current, [route.projectId]: true }));
-          setProjectDetailsOpen((current) => ({ ...current, [route.projectId]: true }));
-        }
         setPublicationId(route.publicationId);
         transitionView(route.view);
       };
@@ -561,10 +584,10 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
 
   useEffect(() => {
     if (view !== "resumes") return undefined;
-    const previews = resumes.map((resume) => {
+    const previews = resumes.flatMap((resume) => Object.values(resume.files)).map((filename) => {
       const image = new Image();
       image.decoding = "async";
-      image.src = resumePreviewSource(resume.file);
+      image.src = resumePreviewSource(`/resumes/${filename}`);
       return image;
     });
     return () => previews.forEach((image) => {
@@ -620,8 +643,6 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
       if (request !== navigationRequest.current) return;
       window.history.pushState({ view: "projects" }, "", pathFor("projects", language, nextProjectId));
       setProjectId(nextProjectId);
-      setProjectDetailsMounted((current) => ({ ...current, [nextProjectId]: true }));
-      setProjectDetailsOpen((current) => ({ ...current, [nextProjectId]: true }));
       window.scrollTo({ top: 0, behavior: "instant" });
     };
     if (projectDetails) update();
@@ -651,29 +672,25 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
     }, 480);
   };
 
-  const openResumeViewer = (resume) => {
-    setResumeViewerClosing(false);
-    setActiveResume(resume);
-  };
-
   if (view === "resumes") {
     return (
       <>
         <SiteHeader language={language} theme={theme} themeMode={themeMode} setThemeMode={setThemeMode} changeLanguage={changeLanguage} view={view} text={text} onNavigate={navigateView} />
-        <main className={`page-shell ${activeResume && !resumeViewerClosing ? "page-shell--viewer-open" : ""}`} data-theme={theme}>
+        <main className={`page-shell ${activeResume && !resumeViewerClosing ? "page-shell--viewer-open" : ""}`} data-theme={theme} inert={Boolean(activeResume)}>
         <section className="profile-card resume-page">
           <header className="resume-page-header"><h1><LanguageText>{text.resumePageTitle}</LanguageText></h1></header>
-          <div className="resume-list">
-            {resumes.map((resume) => (
-              <div className="resume-page-item" key={resume.key} role="button" tabIndex="0" onClick={() => openResumeViewer(resume)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openResumeViewer(resume); } }}>
-                <span className="resume-page-item__title">{resume.title}</span>
-                <a className="resume-page-item__action" href={resume.file} download={resume.downloadName} onClick={(event) => event.stopPropagation()}><LanguageText>{text.download}</LanguageText></a>
-              </div>
-            ))}
-          </div>
+          <ResumeTable text={text} onPreview={(selectedResume, trigger) => {
+            resumeTrigger.current = trigger;
+            setResumeViewerClosing(false);
+            setActiveResume(selectedResume);
+          }} />
         </section>
         </main>
-        {activeResume && <ResumeViewer resume={activeResume} theme={theme} text={text} onStartClose={() => setResumeViewerClosing(true)} onClose={() => { setActiveResume(null); setResumeViewerClosing(false); }} />}
+        {activeResume && <ResumeViewer key={activeResume.file} resume={activeResume} theme={theme} text={text} onStartClose={() => setResumeViewerClosing(true)} onClose={() => {
+          setActiveResume(null);
+          setResumeViewerClosing(false);
+          window.requestAnimationFrame(() => resumeTrigger.current?.focus());
+        }} />}
       </>
     );
   }
@@ -716,72 +733,21 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
     return (
       <>
         <SiteHeader language={language} theme={theme} themeMode={themeMode} setThemeMode={setThemeMode} changeLanguage={changeLanguage} view={view} projectId={projectId} text={text} onNavigate={navigateView} />
-        <main className="page-shell" data-theme={theme}>
-          <section className="profile-card section-page projects-page">
-            <header className="resume-page-header"><h1><LanguageText>{text.projectsTitle}</LanguageText></h1></header>
-            <div className="project-list">
-              {projects.filter((project) => !projectId || project.id === projectId).map((project) => (
-                <article className="project-card" id={project.id} key={project.id}>
-                  <div className="project-card__head">
-                    <div className="project-card__identity">
-                      <span className="project-card__year">{project.years}</span>
-                      <h2>{projectId ? project.name : <a href={pathFor("projects", language, project.id)} onClick={(event) => handleInternalLink(event, () => navigateProject(project.id))}>{project.name}</a>}</h2>
-                    </div>
-                    <div className="project-card__actions">
-                      {project.status && <span className={`project-card__status${project.id === "prism-ai" ? " project-card__status--in-progress" : ""}`}><LanguageText>{project.status[language]}</LanguageText></span>}
-                      {(Array.isArray(projectRepositories[project.id]) ? projectRepositories[project.id] : [{ url: projectRepositories[project.id] }]).map((repo) => (
-                        <a className="project-card__repo" href={repo.url} target="_blank" rel="noopener noreferrer" key={repo.url}>
-                          <LanguageText>{repo.label ? repo.label[language] : text.projectRepository}</LanguageText><ExternalLinkIcon />
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                  {project.expandedName && <p className="project-card__expanded-name" lang="en">{project.expandedName}</p>}
-                  <p className="project-card__summary"><LanguageText>{project.summary[language]}</LanguageText></p>
-                  <div className="project-card__roles">
-                    <span className="project-card__roles-label"><LanguageText>{text.projectRoles}</LanguageText></span>
-                    <div className="project-card__role-tags">{project.roles[language].map((role) => <span key={role}>{role}</span>)}</div>
-                  </div>
-                  <div className={`project-card__details ${projectDetailsOpen[project.id] ? "project-card__details--open" : ""}`}>
-                    <div className="other-toggle project-card__details-toggle">
-                      <button className="other-toggle__control project-card__details-button" type="button" aria-expanded={Boolean(projectDetailsOpen[project.id])} aria-controls={`project-details-${project.id}`} onClick={() => toggleProjectDetails(project.id)}>
-                        <span className="other-toggle__label project-card__details-open"><LanguageText>{text.projectDetailsOpen}</LanguageText></span>
-                        <span className="other-toggle__label project-card__details-close"><LanguageText>{text.projectDetailsClose}</LanguageText></span>
-                        <span className="disclosure-button" aria-hidden="true"><span className={`disclosure-icon ${projectDetailsMotion[project.id] ?? ""}`}><ChevronIcon /></span></span>
-                      </button>
-                    </div>
-                    <div className="project-card__details-panel" id={`project-details-${project.id}`} aria-hidden={!projectDetailsOpen[project.id]} inert={!projectDetailsOpen[project.id]}>
-                      {projectDetailsMounted[project.id] && projectDetails?.[project.id] && <div className="project-card__details-content">
-                      <div className="project-card__stack">
-                        <h3><LanguageText>{text.projectsStack}</LanguageText></h3>
-                        <div className="project-card__tags">{projectDetails[project.id].stack.map((item) => <span key={item}>{item}</span>)}</div>
-                      </div>
-                      <div className="project-card__body">
-                        <ul>{projectDetails[project.id].work[language].map((item, index) => <li key={index}><LanguageText>{item}</LanguageText></li>)}</ul>
-                      </div>
-                      {projectDetails[project.id].metrics?.length > 0 && (
-                        <section className="project-card__metrics">
-                          <h3><LanguageText>{text.projectMetrics}</LanguageText></h3>
-                          <div className="project-card__metrics-lines">
-                            {projectDetails[project.id].metrics.map(([value, ru, en]) => (
-                              <p key={en}>
-                                <LanguageText><strong>{typeof value === "string" ? value : value[language]}</strong>{" — "}{language === "ru" ? ru : en}</LanguageText>
-                              </p>
-                            ))}
-                          </div>
-                        </section>
-                      )}
-                      {projectDetails[project.id].comparison && (
-                        <ProjectComparison comparison={projectDetails[project.id].comparison} language={language} />
-                      )}
-                      </div>}
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
-        </main>
+        <ProjectsView
+          theme={theme}
+          text={text}
+          language={language}
+          projectId={projectId}
+          details={projectDetails}
+          searchUnavailable={projectSearchUnavailable}
+          query={projectQuery}
+          onQuery={setProjectQuery}
+          onOpen={(event, id) => handleInternalLink(event, () => navigateProject(id))}
+          onBack={(event) => handleInternalLink(event, () => {
+            navigateView("projects");
+            window.scrollTo({ top: 0, behavior: "instant" });
+          })}
+        />
       </>
     );
   }
@@ -794,6 +760,7 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
           <section className="profile-card section-page">
           <header className="resume-page-header"><h1><LanguageText>{text.publicationsTitle}</LanguageText></h1></header>
           <div className="research-publications">
+            {researchPublications.length === 0 && <p className="section-page__intro"><LanguageText>{text.publicationsPlaceholder}</LanguageText></p>}
             {researchPublications.filter((publication) => !publicationId || publication.id === publicationId).map((publication) => (
               <article className="research-publication" id={publication.id} key={publication.id}>
                 <header className="research-publication__header">

@@ -86,7 +86,7 @@ export function structuredData(view, language, detailId = null) {
       datePublished: publication.datePublished, pagination: publication.pages,
       isPartOf: { "@type": "Book", name: publication.venueTitle[language], isbn: publication.volumeIsbn },
     });
-  } else if (view === "publications") {
+  } else if (view === "publications" && researchPublications.length > 0) {
     graph.push({ "@type": "ItemList", "@id": `${meta.url}#publications`, itemListElement: researchPublications.map((item, index) => ({ "@type": "ListItem", position: index + 1, name: item.title[language], url: `${siteOrigin}${pathFor("publications", language, item.id)}` })) });
   }
   return { "@context": "https://schema.org", "@graph": graph };

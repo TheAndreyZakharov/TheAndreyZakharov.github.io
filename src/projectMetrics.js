@@ -224,8 +224,8 @@ const projectMetrics = {
     [{ ru: "0,0314", en: "0.0314" }, "минимальная ошибка на валидации в сохранённом прогоне, на 65-й эпохе.", "lowest validation loss in the saved run, achieved at epoch 65."],
   ],
   "suai-coursework": [
-    ["35", "дисциплин бакалавриата и магистратуры представлены материалами в архиве.", "undergraduate and graduate subjects represented in the archive."],
-    ["205", "папок с заданиями и проектами включены в архив. В каждой есть описание работы.", "assignment and project folders included in the archive, each with a description."],
+    ["36", "дисциплин бакалавриата и магистратуры представлены материалами в архиве.", "undergraduate and graduate subjects represented in the archive."],
+    ["206", "учебных работ и проектов включены в архив.", "coursework assignments and projects included in the archive."],
   ],
 };
 
