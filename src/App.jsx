@@ -183,6 +183,37 @@ function LanguageText({ children }) {
   return <span className="language-text">{children}</span>;
 }
 
+function ProjectComparison({ comparison, language }) {
+  const formatDecimal = (value) => language === "ru" ? value.replace(".", ",") : value;
+
+  return (
+    <section className="project-card__metrics project-card__comparison">
+      <h3><LanguageText>{comparison.title[language]}</LanguageText></h3>
+      <p><LanguageText>{comparison.note[language]}</LanguageText></p>
+      <table aria-label={comparison.title[language]}>
+        <thead>
+          <tr>
+            <th scope="col"><LanguageText>{language === "ru" ? "Показатель" : "Metric"}</LanguageText></th>
+            <th scope="col">v1</th>
+            <th scope="col">v2</th>
+            <th scope="col"><LanguageText>{language === "ru" ? "Изменение" : "Change"}</LanguageText></th>
+          </tr>
+        </thead>
+        <tbody>
+          {comparison.rows.map(({ label, v1, v2, change }) => (
+            <tr key={label.en}>
+              <th scope="row"><LanguageText>{label[language]}</LanguageText></th>
+              <td><LanguageText>{formatDecimal(v1)}</LanguageText></td>
+              <td><LanguageText>{formatDecimal(v2)}</LanguageText></td>
+              <td><strong><LanguageText>{change[language]}</LanguageText></strong></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
 function handleInternalLink(event, action) {
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
@@ -740,6 +771,9 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
                           </div>
                         </section>
                       )}
+                      {projectDetails[project.id].comparison && (
+                        <ProjectComparison comparison={projectDetails[project.id].comparison} language={language} />
+                      )}
                       </div>}
                     </div>
                   </div>
@@ -819,7 +853,15 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
                 </div>
               </section>
             </div>
-            <div className="home-photo-placeholder" aria-label={language === "ru" ? "Место для фотографии" : "Photo placeholder"}>
+            <div className="home-hero__profile">
+              <ul className="home-highlights">
+                {text.homeHighlights.map(({ value, label }) => (
+                  <li key={value}>
+                    <LanguageText><strong>{value}</strong>{" "}{label}</LanguageText>
+                  </li>
+                ))}
+              </ul>
+              <div className="home-photo-placeholder" aria-label={language === "ru" ? "Место для фотографии" : "Photo placeholder"} />
             </div>
           </div>
         </section>

@@ -187,6 +187,20 @@ button { border: 0; }
 .professional-summary__section { display: grid; min-width: 0; gap: 3px; }
 .professional-summary__lead { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: -.015em; line-height: 1.35; }
 .home-photo-placeholder { display: grid; width: 100%; aspect-ratio: 9 / 16; place-items: center; border: 1px solid var(--line); border-radius: 20px; color: var(--muted); background: var(--soft); font-size: 13px; }
+.home-hero__profile { display: flex; min-width: 0; flex-direction: column; gap: var(--home-space); }
+.home-highlights {
+  order: 1;
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding-inline-start: 1.3em;
+  font-size: clamp(16px, 1.1rem + .2vw, 20px);
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.home-highlights li::marker { color: var(--muted); font-size: .8em; }
+.home-highlights strong { font-size: 1.22em; font-weight: 750; font-variant-numeric: tabular-nums; }
 
 :is(.page-shell[data-theme="dark"], html[data-initial-theme="dark"] .page-shell) .profile-card { box-shadow: 0 28px 90px rgba(0, 0, 0, .28), inset 0 1px rgba(255, 255, 255, .06); }
 :is(.page-shell[data-theme="dark"], html[data-initial-theme="dark"] .page-shell) .social-link__icon img { filter: grayscale(1) invert(1) contrast(.82); }
@@ -266,6 +280,12 @@ h1 { margin-bottom: 10px; color: var(--text); font-family: "Manrope", Arial, san
 .project-card__metrics-lines { display: grid; gap: 6px; }
 .project-card__metrics-lines p { margin: 0; color: var(--text); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
 .project-card__metrics-lines strong { font-weight: 750; font-variant-numeric: tabular-nums; }
+.project-card__comparison p { margin: 0 0 10px; font-size: 13px; line-height: 1.55; }
+.project-card__comparison table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.project-card__comparison :is(th, td) { padding: 7px clamp(3px, 1vw, 10px); border-bottom: 1px solid var(--line); text-align: right; }
+.project-card__comparison th:first-child { padding-inline-start: 0; text-align: left; overflow-wrap: anywhere; }
+.project-card__comparison tbody th { font-weight: 500; }
+.project-card__comparison td { white-space: nowrap; }
 .project-card h3 { margin: 0 0 10px; color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .08em; line-height: 1.4; text-transform: uppercase; }
 .project-card__body ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .project-card__body li { position: relative; padding: 0 18px 0 18px; color: var(--text); font-size: 13px; line-height: 1.6; text-align: justify; text-align-last: left; hyphens: none; -webkit-hyphens: none; }
@@ -599,7 +619,8 @@ html[data-theme="dark"]::view-transition, html[data-theme="dark"]::view-transiti
 
 @media (max-width: 940px) {
   .home-hero { grid-template-columns: minmax(0, 1fr); }
-  .home-photo-placeholder { width: min(100%, 380px); justify-self: center; }
+  .home-hero__profile { width: min(100%, 380px); justify-self: center; }
+  .home-highlights { order: 0; }
 }
 
 @media (max-width: 680px) {
@@ -610,7 +631,7 @@ html[data-theme="dark"]::view-transition, html[data-theme="dark"]::view-transiti
   .project-card__actions { justify-content: flex-start; }
   .project-card__status { font-size: 9px; }
   .project-card__summary { margin: 10px 0 15px; font-size: 13px; }
-  .project-card__body li, .project-card__metrics-lines p { font-size: 12px; }
+  .project-card__body li, .project-card__metrics-lines p, .project-card__comparison :is(p, table) { font-size: 12px; }
   .project-card__tags span { font-size: 10px; }
   .site-header { width: calc(100% - 24px); border-radius: 25px; }
   .page-shell { padding: 12px 12px 24px; }
@@ -634,7 +655,7 @@ html[data-theme="dark"]::view-transition, html[data-theme="dark"]::view-transiti
   .site-nav__label-compact { display: inline; }
   .profile-header { padding-top: 34px; }
   .home-page .profile-header { padding-top: 24px; }
-  .home-photo-placeholder { width: 100%; justify-self: stretch; }
+  .home-hero__profile { width: 100%; }
   .social-links { grid-template-columns: repeat(2, 1fr); }
   .social-links.social-card-grid { grid-template-columns: repeat(2, minmax(0, 132px)); }
   .other-links-panel .social-links.social-card-grid { max-width: 412px; }

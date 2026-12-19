@@ -4,10 +4,15 @@ const scientificWorkRole = { ru: "Научная работа", en: "Scientific 
 
 const projects = [
   {
-    id: "prism-ai", name: "PRISM AI", years: "2026", status: { ru: "В активной разработке", en: "Currently in development" },
+    id: "prism-ai", name: "PRISM AI", years: "2026–2027", status: { ru: "В активной разработке", en: "Currently in development" },
     expandedName: "Predictive Recruitment Intelligence & Success Modeling",
-    summary: { ru: "PRISM AI задуман как локальная CRM/ATS-система для полного цикла рекрутинга: ведения процессов найма, работы с кандидатами и аналитики. Сейчас формируются архитектура продукта, требования к данным и моделям, сценарии работы и план реализации приложения для macOS.", en: "PRISM AI is being developed as a local CRM/ATS for the full recruitment cycle, combining hiring workflows, candidate management and analytics. The product architecture, data and model requirements, user workflows and implementation plan for a macOS app are currently being defined." },
-    roles: { ru: ["Системный архитектор", "Исследователь продукта", "Исследователь качества найма", scientificWorkRole.ru], en: ["System Architect", "Product Researcher", "Quality of Hire Researcher", scientificWorkRole.en] },
+    summary: { ru: "Локальная CRM/ATS для macOS и исследовательская платформа для оценки качества найма. Приложение ведёт вакансии, кандидатов, заявки и историю отбора, импортирует резюме, сравнивает кандидатов и вакансии и рассчитывает прогнозы на пяти контрольных этапах. Исследовательская часть включает воспроизводимую генерацию синтетических данных, сравнение моделей, калибровку и проверку результатов. Решения о найме принимает рекрутер.", en: "A local macOS CRM/ATS and a research platform for evaluating quality of hire. The app manages vacancies, candidates, applications and recruitment history, imports resumes, compares candidates and vacancies, and generates forecasts at five checkpoints. The research work covers reproducible synthetic data generation, model comparison, calibration and evaluation. Recruiters make hiring decisions." },
+    roles: { ru: ["Системный архитектор", "Full-stack-разработчик", "Разработчик macOS-приложений", "ML-инженер", "Инженер данных", "Инженер интеграций", "Исследователь продукта", "Исследователь качества найма", "Автор технической документации", scientificWorkRole.ru], en: ["System Architect", "Full-Stack Developer", "macOS Application Developer", "Machine Learning Engineer", "Data Engineer", "Integration Engineer", "Product Researcher", "Quality of Hire Researcher", "Technical Writer", scientificWorkRole.en] },
+  },
+  {
+    id: "streamdock-fifine-d6pro-macos-plugins", name: "StreamDock FIFINE D6PRO macOS Plugins", years: "2026",
+    summary: { ru: "Набор из 12 плагинов для FIFINE AmpliGame D6 Pro под macOS. Плагины выводят данные и анимации на LCD-клавиши, переключают аудиоустройства и профили, воспроизводят локальные изображения и видео на одной клавише или общем полотне и управляют RGB-кольцом. Каждый плагин поставляется отдельным пакетом для FIFINE Control Deck, а настройки и документация доступны на русском и английском.", en: "A suite of 12 macOS plugins for the FIFINE AmpliGame D6 Pro. The plugins display data and animations on LCD keys, switch audio devices and profiles, play local images and video on individual keys or a shared canvas, and control the RGB ring. Each plugin is packaged separately for FIFINE Control Deck, with settings and documentation in English and Russian." },
+    roles: { ru: ["Архитектор ПО", "Разработчик плагинов macOS", "Swift-разработчик", "JavaScript-разработчик", "Инженер интеграции периферии", "Инженер мультимедиа", "Разработчик интерфейсов", "Инженер автоматизации сборки", "Автор технической документации"], en: ["Software Architect", "macOS Plugin Developer", "Swift Developer", "JavaScript Developer", "Peripheral Integration Engineer", "Multimedia Engineer", "UI Developer", "Build Automation Engineer", "Technical Writer"] },
   },
   {
     id: "screen-motion-lab", name: "Screen Motion Lab", years: "2026",
@@ -114,6 +119,7 @@ const projects = [
 
 export const projectRepositories = {
   "prism-ai": "https://github.com/TheAndreyZakharov/PRISM-AI",
+  "streamdock-fifine-d6pro-macos-plugins": "https://github.com/TheAndreyZakharov/StreamDock-FIFINE-D6PRO-macOS-Plugins",
   "screen-motion-lab": "https://github.com/TheAndreyZakharov/Screen-Motion-Lab",
   "spatial-noise-isolation": "https://github.com/TheAndreyZakharov/Spatial-Noise-Isolation",
   "ai-companion": "https://github.com/TheAndreyZakharov/AI-Companion",

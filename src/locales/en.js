@@ -20,6 +20,12 @@ export default {
     researchUdc: "UDC",
     sections: "Main sections",
     professionalSummaryTitle: "About me",
+    homeHighlights: [
+      { value: "40+", label: "research contributions" },
+      { value: "200+", label: "certificates and diplomas" },
+      { value: "20+", label: "independent projects" },
+      { value: "5+", label: "years in software development" },
+    ],
     professionalSummary: "I am a research and development software engineer who creates software products and leads projects from idea to implementation. I combine hands-on development with research and continuous learning, exploring how technology helps solve problems across different fields.",
     professionalSummaryMore: [
       { lead: "Experience", body: "My professional experience includes independently developing full-cycle projects, from researching the subject area and shaping the initial idea through architecture, implementation, launch and continued development. In team settings, I value open discussion of different solutions, mutual support and a shared commitment to results, along with the opportunity to learn from colleagues and share my own experience. I try to look beyond the specific technical task: to understand how a solution affects the product and business processes, what value it brings to users, and what contribution it can make to solving research problems and advancing the relevant field. This systems perspective helps me see the product as a whole and align individual solutions with its goals and continued development.", technical: "My technical experience includes web development; cross-platform and native development of desktop and mobile applications; integrating solutions into existing products; and deploying services on servers. My experience is primarily in backend development; in full-stack projects, I also work on the frontend. For applied tasks, I prepare and analyze data, train machine-learning models and integrate them into applications. I enjoy learning new technologies, quickly getting up to speed in unfamiliar areas and finding solutions to a wide range of tasks." },
