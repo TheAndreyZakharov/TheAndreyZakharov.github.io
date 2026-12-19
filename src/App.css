@@ -439,7 +439,6 @@ h2 { margin: 0; color: var(--text); font-family: "Manrope", Arial, sans-serif; f
 .certificate-summary strong, .certificate-summary span { display: block; }
 .certificate-summary strong { margin-bottom: 7px; font-family: "Manrope", sans-serif; font-size: clamp(2.3rem, 5.5vw, 3.4rem); font-weight: 600; letter-spacing: -.07em; line-height: 1; }
 .certificate-summary span { color: var(--text); font-size: 12px; font-weight: 600; }
-.certificate-summary small { margin-top: 5px; color: var(--muted); font-size: 10px; }
 .certificate-toc { padding: 0; }
 .certificate-toc__control { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; width: 100%; column-gap: 12px; padding: 28px 0 3px; }
 .certificate-toc__control::before, .certificate-toc__control::after { align-self: start; margin-top: 10px; border-top: 1px solid var(--line); content: ""; }
