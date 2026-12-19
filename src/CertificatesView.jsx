@@ -7,6 +7,13 @@ function LanguageText({ children }) {
   return <span className="language-text">{children}</span>;
 }
 
+function highlightSearchMatch(value, pattern) {
+  if (!pattern) return value;
+  return value.split(pattern).map((part, index) => (
+    index % 2 === 0 ? part : <mark className="certificate-search-match" key={index}>{part}</mark>
+  ));
+}
+
 function ArrowUpIcon() {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5" /><path d="m6.5 11.5 5.5-6 5.5 6" /></svg>;
 }
@@ -78,6 +85,9 @@ function CertificatesView({ theme, text, language }) {
   const providerScrollTimer = useRef(null);
   const providerScrollFrame = useRef(null);
   const normalizedQuery = query.trim().toLowerCase();
+  const matchPattern = normalizedQuery
+    ? new RegExp("(" + normalizedQuery.replace(/[.*+?^$(){}|[\]\\]/g, "\\$&") + ")", "giu")
+    : null;
   const visibleProviders = certificateManifest.providers.map((provider, originalIndex) => ({
     ...provider,
     originalIndex,
@@ -281,17 +291,17 @@ function CertificatesView({ theme, text, language }) {
           </div>
         </nav>
         {visibleProviders.length > 0 ? (
-          <div className="certificate-groups">
+          <div className="certificate-groups" data-search-active={matchPattern ? "" : undefined}>
             {visibleProviders.map((provider) => (
               <section className="certificate-group" id={`certificate-provider-${provider.originalIndex}`} key={provider.name}>
-                <div className="certificate-group__heading"><h2>{provider.name}</h2><span>{provider.documents.length}</span></div>
+                <div className="certificate-group__heading"><h2>{highlightSearchMatch(provider.name, matchPattern)}</h2><span>{provider.documents.length}</span></div>
                 <div className="certificate-grid">
                   {provider.documents.map((certificate) => {
                     const dimensions = certificate.pageDimensions?.[0] ?? { width: 1400, height: 1000 };
                     return (
                     <button className="certificate-card" type="button" onClick={() => openCertificate(provider.name, certificate)} key={`${provider.name}-${certificate.title}`}>
                       <img loading={isMobileArchive ? "eager" : "lazy"} decoding="async" width={dimensions.width} height={dimensions.height} src={certificate.thumbnails?.[0] ?? certificate.pages[0]} alt="" />
-                      <span>{certificate.title}</span>
+                      <span>{highlightSearchMatch(certificate.title, matchPattern)}</span>
                       <small><LanguageText>{pageCountLabel(certificate.pages.length, language)}</LanguageText></small>
                     </button>
                     );
