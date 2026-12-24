@@ -28,7 +28,7 @@ export default {
     professionalSummaryTitle: "About me",
     homeHighlights: [
       { value: "40+", label: "research contributions" },
-      { value: "200+", label: "certificates and diplomas" },
+      { value: "300+", label: "certificates and diplomas" },
       { value: "20+", label: "independent projects" },
       { value: "5+", label: "years in software development" },
     ],

@@ -28,7 +28,7 @@ export default {
     professionalSummaryTitle: "Обо мне",
     homeHighlights: [
       { value: "40+", label: "научных работ" },
-      { value: "200+", label: "сертификатов и дипломов" },
+      { value: "300+", label: "сертификатов и дипломов" },
       { value: "20+", label: "собственных проектов" },
       { value: "5+", label: "лет в разработке ПО" },
     ],
