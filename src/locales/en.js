@@ -5,6 +5,8 @@ export default {
     projectMetrics: "Project metrics",
     projectRoles: "Project roles",
     projectsTotal: "Total projects",
+    projectsYearsToPresent: "To present",
+    projectsByYear: "Projects by year",
     projectsSearch: "Search projects, roles and technologies",
     projectsResults: "Found",
     projectsEmpty: "No projects found.",

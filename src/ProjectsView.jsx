@@ -21,8 +21,44 @@ const projectLogos = {
   "suai-coursework": { ru: "suai-ru.svg", en: "suai-en.svg" },
 };
 
+const projectPeriods = projects.map(({ years }) => {
+  const [start, end = start] = years.split("–");
+  return { start: Number(start), end: Number(end) };
+});
+const firstProjectYear = Math.min(...projectPeriods.map(({ start }) => start));
+const lastProjectYear = Math.max(...projectPeriods.map(({ end }) => end));
+const projectCountsByYear = Array.from({ length: lastProjectYear - firstProjectYear + 1 }, (_, index) => {
+  const year = firstProjectYear + index;
+  const count = projectPeriods.filter(({ start, end }) => start <= year && year <= end).length;
+  return { year, count };
+});
+const maxProjectsInYear = Math.max(...projectCountsByYear.map(({ count }) => count));
+
 function LanguageText({ children }) {
   return <span className="language-text">{children}</span>;
+}
+
+function ProjectSummary({ text }) {
+  const chartValues = projectCountsByYear.map(({ year, count }) => `${year} — ${count}`).join(", ");
+
+  return (
+    <div className="projects-summary">
+      <div><strong>{projects.length}</strong><LanguageText>{text.projectsTotal}</LanguageText></div>
+      <div><strong>{firstProjectYear}</strong><LanguageText>{text.projectsYearsToPresent}</LanguageText></div>
+      <div>
+        <div className="projects-summary__chart" role="img" aria-label={`${text.projectsByYear}. ${chartValues}`}>
+          {projectCountsByYear.map(({ year, count }) => (
+            <div className="projects-summary__column" key={year} title={`${year} — ${count}`}>
+              <small>{count}</small>
+              <span className="projects-summary__bar" style={{ "--bar-height": `${count / maxProjectsInYear * 100}%` }} />
+              <small>’{String(year).slice(-2)}</small>
+            </div>
+          ))}
+        </div>
+        <LanguageText>{text.projectsByYear}</LanguageText>
+      </div>
+    </div>
+  );
 }
 
 function highlight(value, pattern) {
@@ -109,10 +145,7 @@ function ProjectCatalog({ language, text, details, searchUnavailable, query, onQ
     <>
       <header className="resume-page-header">
         <h1><LanguageText>{text.projectsTitle}</LanguageText></h1>
-        <div className="projects-catalog__count">
-          <strong>{projects.length}</strong>
-          <LanguageText>{text.projectsTotal}</LanguageText>
-        </div>
+        <ProjectSummary text={text} />
       </header>
       <div className="projects-catalog__toolbar">
         <label className="project-search">
