@@ -13,8 +13,6 @@ export default {
     projectGalleryNext: "Следующий слайд",
     projectGalleryPause: "Остановить пролистывание",
     projectGalleryPlay: "Возобновить пролистывание",
-    projectGalleryPhoto: "Реальная местность",
-    projectGalleryGenerated: "Генерация Cartopia",
     projectsSearch: "Поиск по проектам, ролям и технологиям",
     projectsResults: "Найдено",
     projectsEmpty: "Проекты не найдены.",

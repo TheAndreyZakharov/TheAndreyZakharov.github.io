@@ -34,13 +34,13 @@ function GalleryVideo({ src, poster, label, playback, onFinished }) {
   return <video ref={video} src={src} poster={poster} aria-label={label} muted playsInline controls={!playback || manualPlayback} preload="none" onEnded={finish} onError={onFinished} />;
 }
 
-function GalleryMedia({ folder, media, alt, videoLabel, playback, durations, onFinished }) {
+function GalleryMedia({ folder, media, alt, videoLabel, playback, durations, onFinished, preview }) {
   const image = useRef(null);
   const duration = durations?.[media];
 
   useEffect(() => {
     const element = image.current;
-    if (!element || !duration) return;
+    if (preview || !element || !duration) return;
 
     // Animated images have no individual playback events. Start the first
     // cycle's timer only once the image has loaded, using its frame durations.
@@ -59,48 +59,50 @@ function GalleryMedia({ folder, media, alt, videoLabel, playback, durations, onF
       element.removeEventListener("load", start);
       element.removeEventListener("error", finish);
     };
-  }, [duration, media, onFinished]);
+  }, [duration, media, onFinished, preview]);
 
   if (Array.isArray(media)) {
     const [video, poster] = media;
+    if (preview) return <img src={folder + poster} alt="" decoding="async" draggable="false" />;
     return <GalleryVideo src={folder + video} poster={folder + poster} label={alt || videoLabel} playback={playback} onFinished={() => onFinished(video)} />;
   }
-  return <img ref={image} src={folder + media} alt={alt} decoding="async" draggable="false" />;
+  const src = folder + (preview && duration ? `previews/${media}.webp` : media);
+  return <img key={src} ref={image} src={src} alt={alt} decoding="async" draggable="false" />;
 }
 
-function GallerySlide({ folder, slide, language, text, playback, durations, onFinished }) {
+function GallerySlide({ folder, slide, language, playback, durations, onFinished, preview }) {
   const label = slide.label?.[language];
-  const mediaProps = { folder, playback, durations, onFinished };
+  const mediaProps = { folder, playback, durations, onFinished, preview };
   if (slide.kind === "comparison") {
     return (
       <div className="project-gallery__comparison">
         {label && <p className="project-gallery__location language-text">{label}</p>}
-        {slide.media.map((file, index) => (
+        {slide.media.map((file) => (
           <figure key={file}>
             <GalleryMedia {...mediaProps} media={file} alt="" />
-            <figcaption className="language-text">{index === 0 ? text.projectGalleryPhoto : text.projectGalleryGenerated}</figcaption>
           </figure>
         ))}
       </div>
     );
   }
   if (slide.kind === "collage") {
+    const media = preview ? slide.media.slice(0, 6) : slide.media;
     return (
-      <div className="project-gallery__collage" data-wide={slide.media.length <= 4 ? "" : undefined} aria-label={label}>
-        {slide.media.map((file) => (
+      <div className="project-gallery__collage" data-wide={media.length <= 4 ? "" : undefined} aria-label={label}>
+        {media.map((file) => (
           <div key={file}><GalleryMedia {...mediaProps} media={file} alt="" videoLabel={label} /></div>
         ))}
       </div>
     );
   }
   const media = <GalleryMedia {...mediaProps} media={slide.media[0]} alt={label} />;
-  return slide.url ? (
+  return slide.url && !preview ? (
     <a className="project-gallery__external" href={slide.url} target="_blank" rel="noopener noreferrer">{media}</a>
   ) : media;
 }
 
 function Gallery({ folder, groups, slides, durations, language, text }) {
-  const [{ index, completed }, setSelection] = useState({ index: 0, completed: [] });
+  const [{ position, completed }, setSelection] = useState({ position: 0, completed: [] });
   const [paused, setPaused] = useState(false);
   const [motionAllowed, setMotionAllowed] = useState(false);
   const [hovered, setHovered] = useState(false);
@@ -111,8 +113,10 @@ function Gallery({ folder, groups, slides, durations, language, text }) {
   const gesture = useRef(null);
   const swiped = useRef(false);
   const rotationStart = useRef(0);
+  const index = ((position % slides.length) + slides.length) % slides.length;
   const slide = slides[index];
   const hasRotation = slides.length > 1;
+  const offsets = hasRotation ? [-2, -1, 0, 1, 2] : [0];
   const playback = motionAllowed && visible && tabVisible && !paused;
   const rotating = hasRotation && playback && !hovered && !focused;
   const animationsFinished = slide.media.every((file) => (
@@ -121,10 +125,10 @@ function Gallery({ folder, groups, slides, durations, language, text }) {
 
   const finishMedia = useCallback((file) => {
     setSelection((selection) => {
-      if (selection.index !== index || selection.completed.includes(file)) return selection;
-      return { index, completed: [...selection.completed, file] };
+      if (selection.position !== position || selection.completed.includes(file)) return selection;
+      return { position, completed: [...selection.completed, file] };
     });
-  }, [index]);
+  }, [position]);
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
@@ -149,18 +153,18 @@ function Gallery({ folder, groups, slides, durations, language, text }) {
 
   useEffect(() => {
     if (rotating) rotationStart.current = performance.now();
-  }, [index, rotating]);
+  }, [position, rotating]);
 
   useEffect(() => {
     if (!rotating || !animationsFinished) return;
     const remaining = Math.max(0, rotationDelay - (performance.now() - rotationStart.current));
     const timer = window.setTimeout(() => {
-      setSelection({ index: (index + 1) % slides.length, completed: [] });
+      setSelection({ position: position + 1, completed: [] });
     }, remaining);
     return () => window.clearTimeout(timer);
-  }, [animationsFinished, index, rotating, slides.length]);
+  }, [animationsFinished, position, rotating]);
 
-  const move = (direction) => setSelection((current) => ({ index: (current.index + direction + slides.length) % slides.length, completed: [] }));
+  const move = (direction) => setSelection((current) => ({ position: current.position + direction, completed: [] }));
   const previous = () => move(-1);
   const next = () => move(1);
   const onKeyDown = (event) => {
@@ -197,37 +201,57 @@ function Gallery({ folder, groups, slides, durations, language, text }) {
       onFocus={() => setFocused(true)}
       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}
     >
-      <div
-        className="project-gallery__stage"
-        data-kind={slide.kind}
-        onPointerDown={onPointerDown}
-        onPointerUp={onPointerUp}
-        onPointerCancel={() => { gesture.current = null; }}
-        onClickCapture={(event) => { if (swiped.current) event.preventDefault(); }}
-      >
-        <div className="project-gallery__slide" key={index}>
-          <GallerySlide folder={folder} slide={slide} language={language} text={text} playback={playback} durations={durations} onFinished={finishMedia} />
-        </div>
-      </div>
       {hasRotation && (
-        <div className="project-gallery__footer">
+        <div className="project-gallery__toolbar">
           {groups && (
-            <select className="language-text-control" value={slide.group} aria-label={text.projectGalleryGroup} onChange={(event) => setSelection({ index: Number(event.target.value), completed: [] })}>
+            <select className="language-text-control" value={slide.group} aria-label={text.projectGalleryGroup} onChange={(event) => setSelection({ position: Number(event.target.value), completed: [] })}>
               {groups.map(({ label, start }) => <option key={start} value={start}>{label[language]}</option>)}
             </select>
           )}
-          <div className="project-gallery__controls">
-            <button type="button" onClick={previous} aria-label={text.projectGalleryPrevious} title={text.projectGalleryPrevious}><GalleryIcon name="previous" /></button>
+          <div className="project-gallery__status">
             <output aria-live={rotating ? "off" : "polite"}>{index + 1} / {slides.length}</output>
-            <button type="button" onClick={next} aria-label={text.projectGalleryNext} title={text.projectGalleryNext}><GalleryIcon name="next" /></button>
             {motionAllowed && (
-              <button type="button" onClick={() => setPaused((value) => !value)} aria-label={paused ? text.projectGalleryPlay : text.projectGalleryPause} title={paused ? text.projectGalleryPlay : text.projectGalleryPause}>
+              <button className="project-gallery__pause" type="button" onClick={() => setPaused((value) => !value)} aria-label={paused ? text.projectGalleryPlay : text.projectGalleryPause} title={paused ? text.projectGalleryPlay : text.projectGalleryPause}>
                 <GalleryIcon name={paused ? "play" : "pause"} />
               </button>
             )}
           </div>
         </div>
       )}
+      <div
+        className="project-gallery__stage"
+        onPointerDown={onPointerDown}
+        onPointerUp={onPointerUp}
+        onPointerCancel={() => { gesture.current = null; }}
+        onClickCapture={(event) => {
+          if (swiped.current && event.detail > 0) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        }}
+      >
+        {offsets.map((offset) => {
+          const active = offset === 0;
+          const slideIndex = ((index + offset) % slides.length + slides.length) % slides.length;
+          return (
+            <div className="project-gallery__slide" key={position + offset} data-offset={offset} style={{ "--offset": offset }} aria-hidden={!active} inert={!active}>
+              {Math.abs(offset) <= 1 && (
+                <GallerySlide folder={folder} slide={slides[slideIndex]} language={language} playback={active && playback} durations={durations} onFinished={finishMedia} preview={!active} />
+              )}
+            </div>
+          );
+        })}
+        {hasRotation && (
+          <>
+            <button className="project-gallery__side project-gallery__side--previous" type="button" onClick={previous} aria-label={text.projectGalleryPrevious} title={text.projectGalleryPrevious}>
+              <span><GalleryIcon name="previous" /></span>
+            </button>
+            <button className="project-gallery__side project-gallery__side--next" type="button" onClick={next} aria-label={text.projectGalleryNext} title={text.projectGalleryNext}>
+              <span><GalleryIcon name="next" /></span>
+            </button>
+          </>
+        )}
+      </div>
     </section>
   );
 }
