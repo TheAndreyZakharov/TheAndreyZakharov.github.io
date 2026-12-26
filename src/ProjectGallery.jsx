@@ -247,6 +247,7 @@ function Gallery({ folder, slides, durations, language, text }) {
       )}
       <div
         className="project-gallery__stage"
+        data-comparison={slide.kind === "comparison" ? "" : undefined}
         ref={stage}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
