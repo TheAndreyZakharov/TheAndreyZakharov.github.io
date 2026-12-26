@@ -82,7 +82,7 @@ function ProjectLogo({ project, language, eager = false }) {
   if (project.id === "botyan") {
     return (
       <span className="project-logo project-logo--portrait" aria-hidden="true">
-        <img className="project-gallery__portrait" src="/project-media/botyan/portrait.webp" alt="" width="52" height="52" loading={eager ? "eager" : "lazy"} decoding="async" />
+        <img src="/project-media/botyan/portrait.webp" alt="" width="52" height="52" loading={eager ? "eager" : "lazy"} decoding="async" />
       </span>
     );
   }

@@ -121,19 +121,6 @@
     },
     "total": 37
   },
-  "botyan": {
-    "first": {
-      "kind": "portrait",
-      "media": [
-        "portrait.webp"
-      ],
-      "label": {
-        "ru": "Портрет персонажа Botyan",
-        "en": "Botyan character portrait"
-      }
-    },
-    "total": 1
-  },
   "raas": {
     "first": {
       "media": [

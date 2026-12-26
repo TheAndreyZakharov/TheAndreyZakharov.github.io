@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import galleryData from "./projectGalleryData.json";
 
 const streamDock = "streamdock-fifine-d6pro-macos-plugins";
@@ -14,34 +14,69 @@ function GalleryIcon({ name }) {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d={paths[name]} /></svg>;
 }
 
-function GalleryVideo({ src, poster, label, playback }) {
+function GalleryVideo({ src, poster, label, playback, onFinished }) {
   const video = useRef(null);
+  const [manualPlayback, setManualPlayback] = useState(false);
 
   useEffect(() => {
     const element = video.current;
-    if (playback) element.play().catch(() => {});
+    if (playback) element.play().catch((error) => {
+      if (error.name === "NotAllowedError") setManualPlayback(true);
+    });
     else element.pause();
-  }, [playback, src]);
+  }, [playback]);
 
-  return <video ref={video} src={src} poster={poster} aria-label={label} muted loop playsInline controls={!playback} preload="none" />;
+  const finish = (event) => {
+    onFinished();
+    if (playback && !manualPlayback) event.currentTarget.play().catch(() => {});
+  };
+
+  return <video ref={video} src={src} poster={poster} aria-label={label} muted playsInline controls={!playback || manualPlayback} preload="none" onEnded={finish} onError={onFinished} />;
 }
 
-function GalleryMedia({ folder, media, alt, videoLabel, playback }) {
+function GalleryMedia({ folder, media, alt, videoLabel, playback, durations, onFinished }) {
+  const image = useRef(null);
+  const duration = durations?.[media];
+
+  useEffect(() => {
+    const element = image.current;
+    if (!element || !duration) return;
+
+    // Animated images have no individual playback events. Start the first
+    // cycle's timer only once the image has loaded, using its frame durations.
+    let timer;
+    const finish = () => onFinished(media);
+    const start = () => { timer = window.setTimeout(finish, duration); };
+    if (element.complete) {
+      if (element.naturalWidth) start();
+      else finish();
+    } else {
+      element.addEventListener("load", start, { once: true });
+      element.addEventListener("error", finish, { once: true });
+    }
+    return () => {
+      window.clearTimeout(timer);
+      element.removeEventListener("load", start);
+      element.removeEventListener("error", finish);
+    };
+  }, [duration, media, onFinished]);
+
   if (Array.isArray(media)) {
     const [video, poster] = media;
-    return <GalleryVideo src={folder + video} poster={folder + poster} label={alt || videoLabel} playback={playback} />;
+    return <GalleryVideo src={folder + video} poster={folder + poster} label={alt || videoLabel} playback={playback} onFinished={() => onFinished(video)} />;
   }
-  return <img src={folder + media} alt={alt} decoding="async" draggable="false" />;
+  return <img ref={image} src={folder + media} alt={alt} decoding="async" draggable="false" />;
 }
 
-function GallerySlide({ folder, slide, language, text, playback }) {
+function GallerySlide({ folder, slide, language, text, playback, durations, onFinished }) {
   const label = slide.label?.[language];
+  const mediaProps = { folder, playback, durations, onFinished };
   if (slide.kind === "comparison") {
     return (
       <div className="project-gallery__comparison">
         {slide.media.map((file, index) => (
           <figure key={file}>
-            <GalleryMedia folder={folder} media={file} alt="" />
+            <GalleryMedia {...mediaProps} media={file} alt="" />
             <figcaption className="language-text">{index === 0 ? text.projectGalleryPhoto : text.projectGalleryGenerated}</figcaption>
           </figure>
         ))}
@@ -52,37 +87,43 @@ function GallerySlide({ folder, slide, language, text, playback }) {
     return (
       <div className="project-gallery__collage" data-wide={slide.media.length <= 4 ? "" : undefined} aria-label={label}>
         {slide.media.map((file) => (
-          <div key={file}><GalleryMedia folder={folder} media={file} alt="" videoLabel={label} playback={playback} /></div>
+          <div key={file}><GalleryMedia {...mediaProps} media={file} alt="" videoLabel={label} /></div>
         ))}
       </div>
     );
   }
-  if (slide.kind === "portrait") {
-    return (
-      <div className="project-gallery__portrait-frame">
-        <img className="project-gallery__portrait" src={folder + slide.media[0]} alt={label} decoding="async" draggable="false" />
-      </div>
-    );
-  }
-  const media = <GalleryMedia folder={folder} media={slide.media[0]} alt={label} playback={playback} />;
+  const media = <GalleryMedia {...mediaProps} media={slide.media[0]} alt={label} />;
   return slide.url ? (
     <a className="project-gallery__external" href={slide.url} target="_blank" rel="noopener noreferrer">{media}</a>
   ) : media;
 }
 
-function Gallery({ folder, groups, slides, language, text }) {
-  const [index, setIndex] = useState(0);
+function Gallery({ folder, groups, slides, durations, language, text }) {
+  const [{ index, completed }, setSelection] = useState({ index: 0, completed: [] });
   const [paused, setPaused] = useState(false);
   const [motionAllowed, setMotionAllowed] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [visible, setVisible] = useState(false);
+  const [tabVisible, setTabVisible] = useState(true);
   const gallery = useRef(null);
   const gesture = useRef(null);
   const swiped = useRef(false);
+  const rotationStart = useRef(0);
   const slide = slides[index];
   const hasRotation = slides.length > 1;
-  const rotating = hasRotation && motionAllowed && !paused && !hovered && !focused && visible;
+  const playback = motionAllowed && visible && tabVisible && !paused;
+  const rotating = hasRotation && playback && !hovered && !focused;
+  const animationsFinished = slide.media.every((file) => (
+    Array.isArray(file) ? completed.includes(file[0]) : !durations?.[file] || completed.includes(file)
+  ));
+
+  const finishMedia = useCallback((file) => {
+    setSelection((selection) => {
+      if (selection.index !== index || selection.completed.includes(file)) return selection;
+      return { index, completed: [...selection.completed, file] };
+    });
+  }, [index]);
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
@@ -93,20 +134,32 @@ function Gallery({ folder, groups, slides, language, text }) {
   }, []);
 
   useEffect(() => {
+    const sync = () => setTabVisible(!document.hidden);
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    return () => document.removeEventListener("visibilitychange", sync);
+  }, []);
+
+  useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.25 });
     observer.observe(gallery.current);
     return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
-    if (!rotating) return;
-    const timer = window.setInterval(() => {
-      if (!document.hidden) setIndex((index + 1) % slides.length);
-    }, rotationDelay);
-    return () => window.clearInterval(timer);
-  }, [index, rotating, slides.length]);
+    if (rotating) rotationStart.current = performance.now();
+  }, [index, rotating]);
 
-  const move = (direction) => setIndex((current) => (current + direction + slides.length) % slides.length);
+  useEffect(() => {
+    if (!rotating || !animationsFinished) return;
+    const remaining = Math.max(0, rotationDelay - (performance.now() - rotationStart.current));
+    const timer = window.setTimeout(() => {
+      setSelection({ index: (index + 1) % slides.length, completed: [] });
+    }, remaining);
+    return () => window.clearTimeout(timer);
+  }, [animationsFinished, index, rotating, slides.length]);
+
+  const move = (direction) => setSelection((current) => ({ index: (current.index + direction + slides.length) % slides.length, completed: [] }));
   const previous = () => move(-1);
   const next = () => move(1);
   const onKeyDown = (event) => {
@@ -152,13 +205,13 @@ function Gallery({ folder, groups, slides, language, text }) {
         onClickCapture={(event) => { if (swiped.current) event.preventDefault(); }}
       >
         <div className="project-gallery__slide" key={index}>
-          <GallerySlide folder={folder} slide={slide} language={language} text={text} playback={motionAllowed && visible && !paused} />
+          <GallerySlide folder={folder} slide={slide} language={language} text={text} playback={playback} durations={durations} onFinished={finishMedia} />
         </div>
       </div>
       {hasRotation && (
         <div className="project-gallery__footer">
           {groups && (
-            <select className="language-text-control" value={slide.group} aria-label={text.projectGalleryGroup} onChange={(event) => setIndex(Number(event.target.value))}>
+            <select className="language-text-control" value={slide.group} aria-label={text.projectGalleryGroup} onChange={(event) => setSelection({ index: Number(event.target.value), completed: [] })}>
               {groups.map(({ label, start }) => <option key={start} value={start}>{label[language]}</option>)}
             </select>
           )}
@@ -194,22 +247,23 @@ export default function ProjectGallery({ projectId, language, text }) {
       })
       .then((data) => {
         if (controller.signal.aborted) return;
+        const { animationDurations } = data;
         if (projectId !== streamDock) {
-          setGallery({ slides: data });
+          setGallery({ slides: data.slides ?? data, animationDurations });
           return;
         }
         const slides = [];
-        const groups = data.map(({ label, pages }) => {
+        const groups = (data.groups ?? data).map(({ label, pages }) => {
           const start = slides.length;
           for (const media of pages) slides.push({ kind: "collage", media, label, group: start });
           return { label, start };
         });
-        setGallery({ slides, groups });
+        setGallery({ slides, groups, animationDurations });
       })
       .catch(() => {});
     return () => controller.abort();
   }, [folder, projectId, total]);
 
   if (!first) return null;
-  return <Gallery folder={folder} slides={gallery?.slides ?? [first]} groups={gallery?.groups} language={language} text={text} />;
+  return <Gallery folder={folder} slides={gallery?.slides ?? [first]} groups={gallery?.groups} durations={gallery?.animationDurations} language={language} text={text} />;
 }
