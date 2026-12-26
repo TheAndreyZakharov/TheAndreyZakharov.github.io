@@ -5,13 +5,8 @@ const streamDock = "streamdock-fifine-d6pro-macos-plugins";
 const rotationDelay = 8500;
 
 function GalleryIcon({ name }) {
-  const paths = {
-    previous: "m14 6-6 6 6 6",
-    next: "m10 6 6 6-6 6",
-    pause: "M9 6v12m6-12v12",
-    play: "m9 6 9 6-9 6z",
-  };
-  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d={paths[name]} /></svg>;
+  const path = name === "previous" ? "m14 6-6 6 6 6" : "m10 6 6 6-6 6";
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d={path} /></svg>;
 }
 
 function GalleryVideo({ src, poster, label, playback, onFinished }) {
@@ -40,13 +35,18 @@ function GalleryMedia({ folder, media, alt, videoLabel, playback, durations, onF
 
   useEffect(() => {
     const element = image.current;
-    if (preview || !element || !duration) return;
+    if (!playback || preview || !element || !duration) return;
 
     // Animated images have no individual playback events. Start the first
     // cycle's timer only once the image has loaded, using its frame durations.
+    let cancelled = false;
     let timer;
     const finish = () => onFinished(media);
-    const start = () => { timer = window.setTimeout(finish, duration); };
+    const start = () => {
+      element.decode().catch(() => {}).then(() => {
+        if (!cancelled) timer = window.setTimeout(finish, duration);
+      });
+    };
     if (element.complete) {
       if (element.naturalWidth) start();
       else finish();
@@ -55,11 +55,12 @@ function GalleryMedia({ folder, media, alt, videoLabel, playback, durations, onF
       element.addEventListener("error", finish, { once: true });
     }
     return () => {
+      cancelled = true;
       window.clearTimeout(timer);
       element.removeEventListener("load", start);
       element.removeEventListener("error", finish);
     };
-  }, [duration, media, onFinished, preview]);
+  }, [duration, media, onFinished, playback, preview]);
 
   if (Array.isArray(media)) {
     const [video, poster] = media;
@@ -100,13 +101,14 @@ function GallerySlide({ folder, slide, language, playback, durations, onFinished
 
 function Gallery({ folder, groups, slides, durations, language, text }) {
   const [{ position, completed }, setSelection] = useState({ position: 0, completed: [] });
-  const [paused, setPaused] = useState(false);
   const [motionAllowed, setMotionAllowed] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [visible, setVisible] = useState(false);
   const [tabVisible, setTabVisible] = useState(true);
+  const [touching, setTouching] = useState(false);
   const gallery = useRef(null);
+  const stage = useRef(null);
   const gesture = useRef(null);
   const swiped = useRef(false);
   const rotationStart = useRef(0);
@@ -114,8 +116,8 @@ function Gallery({ folder, groups, slides, durations, language, text }) {
   const slide = slides[index];
   const hasRotation = slides.length > 1;
   const offsets = hasRotation ? [-3, -2, -1, 0, 1, 2, 3] : [0];
-  const playback = motionAllowed && visible && tabVisible && !paused;
-  const rotating = hasRotation && playback && !hovered && !focused;
+  const playback = motionAllowed && visible && tabVisible;
+  const rotating = hasRotation && playback && !hovered && !focused && !touching;
   const animationsFinished = slide.media.every((file) => (
     Array.isArray(file) ? completed.includes(file[0]) : !durations?.[file] || completed.includes(file)
   ));
@@ -126,6 +128,9 @@ function Gallery({ folder, groups, slides, durations, language, text }) {
       return { position, completed: [...selection.completed, file] };
     });
   }, [position]);
+  const move = useCallback((direction) => {
+    setSelection((current) => ({ position: current.position + direction, completed: [] }));
+  }, []);
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
@@ -149,6 +154,38 @@ function Gallery({ folder, groups, slides, durations, language, text }) {
   }, []);
 
   useEffect(() => {
+    if (!hasRotation) return;
+    const element = stage.current;
+    let lastWheel = -Infinity;
+    let distance = 0;
+    let moved = false;
+
+    const onWheel = (event) => {
+      const { deltaMode, deltaX, deltaY } = event;
+      if (event.ctrlKey || Math.abs(deltaX) <= Math.abs(deltaY) * 1.2) return;
+      if (event.cancelable) event.preventDefault();
+
+      // Momentum events belong to the same gesture until scrolling stops.
+      const now = performance.now();
+      if (now - lastWheel > 180) {
+        distance = 0;
+        moved = false;
+      }
+      lastWheel = now;
+      if (moved) return;
+      const unit = deltaMode === 1 ? 16 : deltaMode === 2 ? element.clientWidth : 1;
+      distance += deltaX * unit;
+      if (Math.abs(distance) >= 42) {
+        moved = true;
+        move(distance > 0 ? 1 : -1);
+      }
+    };
+
+    element.addEventListener("wheel", onWheel, { passive: false });
+    return () => element.removeEventListener("wheel", onWheel);
+  }, [hasRotation, move]);
+
+  useEffect(() => {
     if (rotating) rotationStart.current = performance.now();
   }, [position, rotating]);
 
@@ -156,12 +193,11 @@ function Gallery({ folder, groups, slides, durations, language, text }) {
     if (!rotating || !animationsFinished) return;
     const remaining = Math.max(0, rotationDelay - (performance.now() - rotationStart.current));
     const timer = window.setTimeout(() => {
-      setSelection({ position: position + 1, completed: [] });
+      if (!document.hidden) move(1);
     }, remaining);
     return () => window.clearTimeout(timer);
-  }, [animationsFinished, position, rotating]);
+  }, [animationsFinished, move, position, rotating]);
 
-  const move = (direction) => setSelection((current) => ({ position: current.position + direction, completed: [] }));
   const onKeyDown = (event) => {
     if (!hasRotation || event.target.matches("select, video")) return;
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
@@ -172,12 +208,17 @@ function Gallery({ folder, groups, slides, durations, language, text }) {
     swiped.current = false;
     if (hasRotation && event.isPrimary && event.pointerType !== "mouse") {
       gesture.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
+      setTouching(true);
     }
+  };
+  const endTouch = () => {
+    gesture.current = null;
+    setTouching(false);
   };
   const onPointerUp = (event) => {
     const start = gesture.current;
     if (start?.id !== event.pointerId) return;
-    gesture.current = null;
+    endTouch();
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
     if (Math.abs(dx) < 42 || Math.abs(dx) <= Math.abs(dy) * 1.25) return;
@@ -203,21 +244,15 @@ function Gallery({ folder, groups, slides, durations, language, text }) {
               {groups.map(({ label, start }) => <option key={start} value={start}>{label[language]}</option>)}
             </select>
           )}
-          <div className="project-gallery__status">
-            <output aria-live={rotating ? "off" : "polite"}>{index + 1} / {slides.length}</output>
-            {motionAllowed && (
-              <button className="project-gallery__pause" type="button" onClick={() => setPaused((value) => !value)} aria-label={paused ? text.projectGalleryPlay : text.projectGalleryPause} title={paused ? text.projectGalleryPlay : text.projectGalleryPause}>
-                <GalleryIcon name={paused ? "play" : "pause"} />
-              </button>
-            )}
-          </div>
+          <output aria-live={rotating ? "off" : "polite"}>{index + 1} / {slides.length}</output>
         </div>
       )}
       <div
         className="project-gallery__stage"
+        ref={stage}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
-        onPointerCancel={() => { gesture.current = null; }}
+        onPointerCancel={(event) => { if (gesture.current?.id === event.pointerId) endTouch(); }}
         onClickCapture={(event) => {
           if (swiped.current && event.detail > 0) {
             event.preventDefault();
@@ -236,13 +271,11 @@ function Gallery({ folder, groups, slides, durations, language, text }) {
             </div>
           );
         })}
-        {hasRotation && [-2, -1, 1, 2].map((offset) => {
+        {hasRotation && [-1, 1].map((offset) => {
           const direction = offset < 0 ? "previous" : "next";
-          const outer = Math.abs(offset) === 2;
-          const target = ((index + offset) % slides.length + slides.length) % slides.length + 1;
-          const label = outer ? `${text.projectGalleryGoTo} ${target}` : offset < 0 ? text.projectGalleryPrevious : text.projectGalleryNext;
+          const label = offset < 0 ? text.projectGalleryPrevious : text.projectGalleryNext;
           return (
-            <button className={`project-gallery__side project-gallery__side--${direction}`} data-outer={outer ? "" : undefined} type="button" onClick={() => move(offset)} aria-label={label} key={offset}>
+            <button className={`project-gallery__side project-gallery__side--${direction}`} type="button" onClick={() => move(offset)} aria-label={label} key={offset}>
               <GalleryIcon name={direction} />
             </button>
           );
