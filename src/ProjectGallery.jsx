@@ -259,17 +259,19 @@ function Gallery({ folder, slides, durations, language, text }) {
           }
         }}
       >
-        {offsets.map((offset) => {
-          const active = offset === 0;
-          const slideIndex = ((index + offset) % slides.length + slides.length) % slides.length;
-          return (
-            <div className="project-gallery__slide" key={position + offset} data-offset={offset} style={{ "--offset": offset }} aria-hidden={!active} inert={!active}>
-              {Math.abs(offset) <= 2 && (
-                <GallerySlide folder={folder} slide={slides[slideIndex]} language={language} playback={active && playback} durations={durations} onFinished={finishMedia} preview={!active} />
-              )}
-            </div>
-          );
-        })}
+        <div className="project-gallery__track">
+          {offsets.map((offset) => {
+            const active = offset === 0;
+            const slideIndex = ((index + offset) % slides.length + slides.length) % slides.length;
+            return (
+              <div className="project-gallery__slide" key={position + offset} data-offset={offset} style={{ "--offset": offset }} aria-hidden={!active} inert={!active}>
+                {Math.abs(offset) <= 2 && (
+                  <GallerySlide folder={folder} slide={slides[slideIndex]} language={language} playback={active && playback} durations={durations} onFinished={finishMedia} preview={!active} />
+                )}
+              </div>
+            );
+          })}
+        </div>
         {hasRotation && [-1, 1].map((offset) => {
           const direction = offset < 0 ? "previous" : "next";
           const label = offset < 0 ? text.projectGalleryPrevious : text.projectGalleryNext;

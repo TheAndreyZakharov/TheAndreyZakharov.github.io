@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef } from "react";
 import projects, { projectRepositories } from "./projects.js";
 import { pathFor } from "./seo.js";
 import ProjectGallery from "./ProjectGallery.jsx";
@@ -228,21 +228,22 @@ function ProjectComparison({ comparison, language }) {
   );
 }
 
-function ProjectBack({ theme, text, language, onBack }) {
+function ProjectBack({ theme, text, language, onBack, cardRef }) {
   const link = useRef(null);
 
   useEffect(() => {
     const header = document.querySelector(".site-header");
-    if (!header) return;
+    const card = cardRef.current;
+    if (!header || !card) return;
     const button = link.current;
     let frame = 0;
-    let lastBottom;
+    let lastTop;
     const update = () => {
       frame = 0;
-      const bottom = Math.round(header.getBoundingClientRect().bottom);
-      if (bottom !== lastBottom) {
-        lastBottom = bottom;
-        button.style.setProperty("--project-header-bottom", `${bottom}px`);
+      const top = Math.ceil(Math.max(header.getBoundingClientRect().bottom + 10, card.getBoundingClientRect().top));
+      if (top !== lastTop) {
+        lastTop = top;
+        button.style.setProperty("--project-back-top", `${top}px`);
       }
     };
     const schedule = () => {
@@ -259,7 +260,7 @@ function ProjectBack({ theme, text, language, onBack }) {
       window.removeEventListener("resize", schedule);
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [cardRef]);
 
   return (
     <a ref={link} className="project-back" data-theme={theme} href={pathFor("projects", language)} onClick={onBack} aria-label={text.projectsBack} title={text.projectsBack}>
@@ -268,9 +269,19 @@ function ProjectBack({ theme, text, language, onBack }) {
   );
 }
 
-function ProjectDetail({ project, details, text, language }) {
+function ProjectTags({ tags, className }) {
   return (
-    <article className="profile-card section-page projects-page project-card" id={project.id}>
+    <div className={className}>
+      {tags.map((tag, index) => (
+        <Fragment key={tag}>{index > 0 && " "}<span>{tag}</span></Fragment>
+      ))}
+    </div>
+  );
+}
+
+function ProjectDetail({ project, details, text, language, cardRef }) {
+  return (
+    <article ref={cardRef} className="profile-card section-page projects-page project-card" id={project.id}>
       <div className="project-card__head">
         <div className="project-detail__identity">
           <ProjectLogo project={project} eager />
@@ -289,13 +300,13 @@ function ProjectDetail({ project, details, text, language }) {
       <ProjectGallery key={project.id} projectId={project.id} language={language} text={text} />
       <div className="project-card__roles">
         <span className="project-card__roles-label"><LanguageText>{text.projectRoles}</LanguageText></span>
-        <div className="project-card__role-tags">{project.roles[language].map((role) => <span key={role}>{role}</span>)}</div>
+        <ProjectTags className="project-card__role-tags" tags={project.roles[language]} />
       </div>
       {details && (
         <>
           <div className="project-card__stack">
             <h3><LanguageText>{text.projectsStack}</LanguageText></h3>
-            <div className="project-card__tags">{details.stack.map((item) => <span key={item}>{item}</span>)}</div>
+            <ProjectTags className="project-card__tags" tags={details.stack} />
           </div>
           <div className="project-card__body">
             <ul>{details.work[language].map((item, index) => <li key={index}><LanguageText>{item}</LanguageText></li>)}</ul>
@@ -320,13 +331,14 @@ function ProjectDetail({ project, details, text, language }) {
 }
 
 export default function ProjectsView({ theme, text, language, projectId, details, searchUnavailable, query, onQuery, onOpen, onBack }) {
+  const cardRef = useRef(null);
   const project = projects.find(({ id }) => id === projectId);
   if (project) {
     return (
       <>
-        <ProjectBack theme={theme} text={text} language={language} onBack={onBack} />
+        <ProjectBack theme={theme} text={text} language={language} onBack={onBack} cardRef={cardRef} />
         <main className="page-shell page-shell--project-detail" data-theme={theme}>
-          <ProjectDetail project={project} details={details?.[projectId]} text={text} language={language} />
+          <ProjectDetail project={project} details={details?.[projectId]} text={text} language={language} cardRef={cardRef} />
         </main>
       </>
     );

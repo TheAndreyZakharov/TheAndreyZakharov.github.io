@@ -305,7 +305,7 @@ h1 { margin-bottom: 10px; color: var(--text); font-family: "Manrope", Arial, san
 .project-logo--initials { border: 1px solid var(--line); border-radius: 13px; background: var(--soft-hover); font: 750 15px/1 "Manrope", sans-serif; letter-spacing: .015em; }
 .project-back {
   position: fixed;
-  inset-block-start: max(calc(16px + env(safe-area-inset-top, 0px)), calc(var(--project-header-bottom, 92px) + 10px));
+  inset-block-start: max(calc(16px + env(safe-area-inset-top, 0px)), var(--project-back-top, 120px));
   inset-inline-start: max(calc(12px + env(safe-area-inset-left, 0px)), calc((100% - var(--projects-page-width)) / 2 - 47px));
   z-index: 20;
 }
@@ -329,6 +329,14 @@ h1 { margin-bottom: 10px; color: var(--text); font-family: "Manrope", Arial, san
 .project-gallery__stage { --slide-width: min(73%, 456px); position: relative; display: grid; overflow: hidden; isolation: isolate; container: project-gallery-stage / inline-size; place-items: center; border-radius: 12px; touch-action: pan-y pinch-zoom; }
 .project-gallery__stage[data-comparison] { --slide-width: min(86%, calc(100% - 48px), 620px); }
 .project-gallery__stage::before { width: var(--slide-width); aspect-ratio: 16 / 9; content: ""; }
+.project-gallery__track {
+  --edge-fade: clamp(12px, 5%, 44px);
+  --edge-mask: linear-gradient(to right, transparent, #000 var(--edge-fade), #000 calc(100% - var(--edge-fade)), transparent);
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: var(--edge-mask);
+  mask-image: var(--edge-mask);
+}
 .project-gallery__slide {
   --slide-scale: .78;
   --slide-shift: calc(var(--offset) * 82%);
@@ -401,11 +409,9 @@ h1 { margin-bottom: 10px; color: var(--text); font-family: "Manrope", Arial, san
 .project-card__body li::before { position: absolute; top: .68em; left: 2px; width: 5px; height: 5px; border-radius: 50%; background: var(--muted); content: ""; }
 .project-card__roles { display: grid; gap: 7px; margin: 0 0 14px; }
 .project-card__roles-label { color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .08em; line-height: 1.4; text-transform: uppercase; }
-.project-card__role-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-.project-card__role-tags span { display: inline-flex; align-items: center; min-height: 26px; padding: 4px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); background: var(--card-bg); font-size: 11px; font-weight: 600; line-height: 1.25; }
+:is(.project-card__role-tags, .project-card__tags) { font-size: 12px; line-height: 32px; word-spacing: 3px; text-align: justify; text-align-last: start; }
+:is(.project-card__role-tags, .project-card__tags) > span { display: inline-flex; align-items: center; max-width: 100%; min-height: 26px; padding: 4px 9px; vertical-align: middle; border: 1px solid var(--line); border-radius: 999px; color: var(--text); background: var(--card-bg); overflow-wrap: anywhere; font-size: 11px; font-weight: 600; line-height: 1.25; word-spacing: normal; }
 .project-card__stack { margin: 18px 0 16px; }
-.project-card__tags { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
-.project-card__tags span { display: inline-flex; align-items: center; min-height: 26px; padding: 4px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); background: var(--card-bg); font-size: 11px; font-weight: 600; line-height: 1.25; }
 .home-tile { display: flex; min-width: 0; min-height: 154px; align-items: center; justify-content: center; flex-direction: column; gap: 10px; padding: 20px 16px; border: 1px solid var(--line); border-radius: 19px; color: var(--text); background: var(--soft); cursor: pointer; text-align: center; transition: background .25s ease, border-color .25s ease, transform .25s ease; }
 .home-tile:hover, .home-tile:focus-visible { border-color: var(--line); background: var(--soft-hover); transform: translateY(-2px); }
 .home-tile:active { transform: translateY(0) scale(.99); }
@@ -654,7 +660,8 @@ h2 { margin: 0; color: var(--text); font-family: "Manrope", Arial, sans-serif; f
 :is(.certificate-sticky-actions button, .project-back) svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.45; }
 .certificate-sticky-actions button:first-child { right: calc(400px + 12px); }
 .certificate-sticky-actions button:last-child { left: calc(400px + 12px); }
-:is(.certificate-sticky-actions button, .project-back):is(:hover, :focus-visible) { border-color: var(--text); color: var(--card-solid); background: var(--text); transform: translateY(-1px); }
+:is(.certificate-sticky-actions button, .project-back):is(:hover, :focus-visible) { border-color: var(--text); color: var(--card-solid); background: var(--text); }
+.certificate-sticky-actions button:is(:hover, :focus-visible) { transform: translateY(-1px); }
 .certificate-viewer { position: fixed; z-index: 100; inset: 0; display: grid; place-items: center; padding: 22px; animation: viewer-in .38s cubic-bezier(.22, 1, .36, 1) both; }
 .certificate-viewer__backdrop { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: rgba(15,15,15,.72); -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); cursor: default; }
 .certificate-viewer__panel { position: relative; z-index: 1; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: min(100%, 1280px); height: calc(100vh - 32px); max-height: 1100px; padding: 17px; border: 1px solid rgba(255,255,255,.16); border-radius: 20px; color: #f4f4f0; background: #20211f; box-shadow: 0 25px 80px rgba(0,0,0,.3); animation: viewer-panel-in .4s cubic-bezier(.22, 1, .36, 1) both; }
@@ -805,6 +812,7 @@ html[data-theme="dark"]::view-transition, html[data-theme="dark"]::view-transiti
 
 @media (max-width: 680px) {
   .projects-page { padding: 14px 14px 26px; }
+  .projects-page.project-card { padding-top: 48px; }
   .project-list { gap: 10px; }
   .project-card__head { flex-wrap: wrap; gap: 9px; }
   .project-card__actions { justify-content: flex-start; }
@@ -841,10 +849,6 @@ html[data-theme="dark"]::view-transition, html[data-theme="dark"]::view-transiti
 .other-section--open .other-links-panel .social-link:hover, .other-section--open .other-links-panel .social-link:focus-visible { transition-delay: 0s; }
   .social-links .social-link:last-child:nth-child(2n + 1) { grid-column: 1 / -1; width: auto; justify-self: stretch; }
   .certificate-card { flex-basis: 180px; width: 180px; }
-}
-
-@media (max-width: 1158px) {
-  .page-shell--project-detail { padding-top: 56px; }
 }
 
 @media (max-width: 980px) {
