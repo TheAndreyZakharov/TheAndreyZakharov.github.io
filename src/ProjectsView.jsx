@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import projects, { projectRepositories } from "./projects.js";
 import { pathFor } from "./seo.js";
 import ProjectGallery from "./ProjectGallery.jsx";
@@ -227,72 +228,114 @@ function ProjectComparison({ comparison, language }) {
   );
 }
 
-function ProjectDetail({ project, details, text, language, onBack }) {
+function ProjectBack({ theme, text, language, onBack }) {
+  const link = useRef(null);
+
+  useEffect(() => {
+    const header = document.querySelector(".site-header");
+    if (!header) return;
+    const button = link.current;
+    let frame = 0;
+    let lastBottom;
+    const update = () => {
+      frame = 0;
+      const bottom = Math.round(header.getBoundingClientRect().bottom);
+      if (bottom !== lastBottom) {
+        lastBottom = bottom;
+        button.style.setProperty("--project-header-bottom", `${bottom}px`);
+      }
+    };
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+    update();
+    const observer = new ResizeObserver(schedule);
+    observer.observe(header);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
+
   return (
-    <>
-      <a className="project-back" href={pathFor("projects", language)} onClick={onBack}>
-        <span aria-hidden="true">←</span> <LanguageText>{text.projectsBack}</LanguageText>
-      </a>
-      <article className="project-card" id={project.id}>
-        <div className="project-card__head">
-          <div className="project-detail__identity">
-            <ProjectLogo project={project} eager />
-            <div className="project-card__identity">
-              <span className="project-card__year">{project.years}</span>
-              <h1>{project.name}</h1>
-              {project.expandedName && <p className="project-card__expanded-name" lang="en">{project.expandedName}</p>}
-            </div>
-          </div>
-          <div className="project-card__actions">
-            <ProjectStatus project={project} language={language} />
-            <RepositoryLinks project={project} text={text} language={language} />
+    <a ref={link} className="project-back" data-theme={theme} href={pathFor("projects", language)} onClick={onBack} aria-label={text.projectsBack} title={text.projectsBack}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6 6-6-6 6-6" /></svg>
+    </a>
+  );
+}
+
+function ProjectDetail({ project, details, text, language }) {
+  return (
+    <article className="profile-card section-page projects-page project-card" id={project.id}>
+      <div className="project-card__head">
+        <div className="project-detail__identity">
+          <ProjectLogo project={project} eager />
+          <div className="project-card__identity">
+            <span className="project-card__year">{project.years}</span>
+            <h1>{project.name}</h1>
+            {project.expandedName && <p className="project-card__expanded-name" lang="en">{project.expandedName}</p>}
           </div>
         </div>
-        <p className="project-card__summary"><LanguageText>{project.summary[language]}</LanguageText></p>
-        <ProjectGallery key={project.id} projectId={project.id} language={language} text={text} />
-        <div className="project-card__roles">
-          <span className="project-card__roles-label"><LanguageText>{text.projectRoles}</LanguageText></span>
-          <div className="project-card__role-tags">{project.roles[language].map((role) => <span key={role}>{role}</span>)}</div>
+        <div className="project-card__actions">
+          <ProjectStatus project={project} language={language} />
+          <RepositoryLinks project={project} text={text} language={language} />
         </div>
-        {details && (
-          <>
-            <div className="project-card__stack">
-              <h3><LanguageText>{text.projectsStack}</LanguageText></h3>
-              <div className="project-card__tags">{details.stack.map((item) => <span key={item}>{item}</span>)}</div>
-            </div>
-            <div className="project-card__body">
-              <ul>{details.work[language].map((item, index) => <li key={index}><LanguageText>{item}</LanguageText></li>)}</ul>
-            </div>
-            {details.metrics?.length > 0 && (
-              <section className="project-card__metrics">
-                <h3><LanguageText>{text.projectMetrics}</LanguageText></h3>
-                <div className="project-card__metrics-lines">
-                  {details.metrics.map(([value, ru, en]) => (
-                    <p key={en}>
-                      <LanguageText><strong>{typeof value === "string" ? value : value[language]}</strong>{" — "}{language === "ru" ? ru : en}</LanguageText>
-                    </p>
-                  ))}
-                </div>
-              </section>
-            )}
-            {details.comparison && <ProjectComparison comparison={details.comparison} language={language} />}
-          </>
-        )}
-      </article>
-    </>
+      </div>
+      <p className="project-card__summary"><LanguageText>{project.summary[language]}</LanguageText></p>
+      <ProjectGallery key={project.id} projectId={project.id} language={language} text={text} />
+      <div className="project-card__roles">
+        <span className="project-card__roles-label"><LanguageText>{text.projectRoles}</LanguageText></span>
+        <div className="project-card__role-tags">{project.roles[language].map((role) => <span key={role}>{role}</span>)}</div>
+      </div>
+      {details && (
+        <>
+          <div className="project-card__stack">
+            <h3><LanguageText>{text.projectsStack}</LanguageText></h3>
+            <div className="project-card__tags">{details.stack.map((item) => <span key={item}>{item}</span>)}</div>
+          </div>
+          <div className="project-card__body">
+            <ul>{details.work[language].map((item, index) => <li key={index}><LanguageText>{item}</LanguageText></li>)}</ul>
+          </div>
+          {details.metrics?.length > 0 && (
+            <section className="project-card__metrics">
+              <h3><LanguageText>{text.projectMetrics}</LanguageText></h3>
+              <div className="project-card__metrics-lines">
+                {details.metrics.map(([value, ru, en]) => (
+                  <p key={en}>
+                    <LanguageText><strong>{typeof value === "string" ? value : value[language]}</strong>{" — "}{language === "ru" ? ru : en}</LanguageText>
+                  </p>
+                ))}
+              </div>
+            </section>
+          )}
+          {details.comparison && <ProjectComparison comparison={details.comparison} language={language} />}
+        </>
+      )}
+    </article>
   );
 }
 
 export default function ProjectsView({ theme, text, language, projectId, details, searchUnavailable, query, onQuery, onOpen, onBack }) {
   const project = projects.find(({ id }) => id === projectId);
+  if (project) {
+    return (
+      <>
+        <ProjectBack theme={theme} text={text} language={language} onBack={onBack} />
+        <main className="page-shell page-shell--project-detail" data-theme={theme}>
+          <ProjectDetail project={project} details={details?.[projectId]} text={text} language={language} />
+        </main>
+      </>
+    );
+  }
+
   return (
     <main className="page-shell" data-theme={theme}>
       <section className="profile-card section-page projects-page">
-        {project ? (
-          <ProjectDetail project={project} details={details?.[projectId]} text={text} language={language} onBack={onBack} />
-        ) : (
-          <ProjectCatalog language={language} text={text} details={details} searchUnavailable={searchUnavailable} query={query} onQuery={onQuery} onOpen={onOpen} />
-        )}
+        <ProjectCatalog language={language} text={text} details={details} searchUnavailable={searchUnavailable} query={query} onQuery={onQuery} onOpen={onOpen} />
       </section>
     </main>
   );
