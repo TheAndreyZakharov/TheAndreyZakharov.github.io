@@ -8,7 +8,6 @@ export default {
     projectsYearUnits: { one: "year", other: "years" },
     projectsByYear: "Projects by year",
     projectGallery: "Project gallery",
-    projectGalleryGroup: "Gallery category",
     projectGalleryPrevious: "Previous slide",
     projectGalleryNext: "Next slide",
     projectsSearch: "Search projects, roles and technologies",

@@ -8,7 +8,6 @@ export default {
     projectsYearUnits: { one: "год", few: "года", many: "лет", other: "лет" },
     projectsByYear: "Проекты по годам",
     projectGallery: "Галерея проекта",
-    projectGalleryGroup: "Категория галереи",
     projectGalleryPrevious: "Предыдущий слайд",
     projectGalleryNext: "Следующий слайд",
     projectsSearch: "Поиск по проектам, ролям и технологиям",

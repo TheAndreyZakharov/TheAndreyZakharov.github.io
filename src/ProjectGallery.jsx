@@ -89,17 +89,20 @@ function GallerySlide({ folder, slide, language, playback, durations, onFinished
   if (slide.kind === "collage") {
     const media = preview ? slide.media.slice(0, 6) : slide.media;
     return (
-      <div className="project-gallery__collage" data-wide={media.length <= 4 ? "" : undefined} aria-label={label}>
-        {media.map((file) => (
-          <div key={file}><GalleryMedia {...mediaProps} media={file} alt="" videoLabel={label} /></div>
-        ))}
+      <div className="project-gallery__collage-slide">
+        <p className="project-gallery__location language-text">{label}</p>
+        <div className="project-gallery__collage" data-wide={media.length <= 4 ? "" : undefined}>
+          {media.map((file) => (
+            <div key={file}><GalleryMedia {...mediaProps} media={file} alt="" videoLabel={label} /></div>
+          ))}
+        </div>
       </div>
     );
   }
   return <GalleryMedia {...mediaProps} media={slide.media[0]} alt={label} />;
 }
 
-function Gallery({ folder, groups, slides, durations, language, text }) {
+function Gallery({ folder, slides, durations, language, text }) {
   const [{ position, completed }, setSelection] = useState({ position: 0, completed: [] });
   const [motionAllowed, setMotionAllowed] = useState(false);
   const [hovered, setHovered] = useState(false);
@@ -199,7 +202,7 @@ function Gallery({ folder, groups, slides, durations, language, text }) {
   }, [animationsFinished, move, position, rotating]);
 
   const onKeyDown = (event) => {
-    if (!hasRotation || event.target.matches("select, video")) return;
+    if (!hasRotation || event.target.matches("video")) return;
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
     move(event.key === "ArrowLeft" ? -1 : 1);
@@ -239,11 +242,6 @@ function Gallery({ folder, groups, slides, durations, language, text }) {
     >
       {hasRotation && (
         <div className="project-gallery__toolbar">
-          {groups && (
-            <select className="language-text-control" value={slide.group} aria-label={text.projectGalleryGroup} onChange={(event) => setSelection({ position: Number(event.target.value), completed: [] })}>
-              {groups.map(({ label, start }) => <option key={start} value={start}>{label[language]}</option>)}
-            </select>
-          )}
           <output aria-live={rotating ? "off" : "polite"}>{index + 1} / {slides.length}</output>
         </div>
       )}
@@ -306,18 +304,15 @@ export default function ProjectGallery({ projectId, language, text }) {
           setGallery({ slides: data.slides ?? data, animationDurations });
           return;
         }
-        const slides = [];
-        const groups = (data.groups ?? data).map(({ label, pages }) => {
-          const start = slides.length;
-          for (const media of pages) slides.push({ kind: "collage", media, label, group: start });
-          return { label, start };
-        });
-        setGallery({ slides, groups, animationDurations });
+        const slides = (data.groups ?? data).flatMap(({ label, pages }) => (
+          pages.map((media) => ({ kind: "collage", media, label }))
+        ));
+        setGallery({ slides, animationDurations });
       })
       .catch(() => {});
     return () => controller.abort();
   }, [folder, projectId, total]);
 
   if (!first) return null;
-  return <Gallery folder={folder} slides={gallery?.slides ?? [first]} groups={gallery?.groups} durations={gallery?.animationDurations} language={language} text={text} />;
+  return <Gallery folder={folder} slides={gallery?.slides ?? [first]} durations={gallery?.animationDurations} language={language} text={text} />;
 }
