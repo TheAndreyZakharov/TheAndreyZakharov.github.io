@@ -5,7 +5,7 @@ export default {
     projectMetrics: "Количественные показатели",
     projectRoles: "Роли в проекте",
     projectsTotal: "Всего проектов",
-    projectsYearsToPresent: "По настоящее время",
+    projectsYearUnits: { one: "год", few: "года", many: "лет", other: "лет" },
     projectsByYear: "Проекты по годам",
     projectsSearch: "Поиск по проектам, ролям и технологиям",
     projectsResults: "Найдено",

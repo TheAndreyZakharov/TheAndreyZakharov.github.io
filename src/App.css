@@ -481,6 +481,7 @@ h2 { margin: 0; color: var(--text); font-family: "Manrope", Arial, sans-serif; f
 :is(.certificate-summary, .projects-summary) > div { display: grid; justify-items: center; padding: 20px 16px; border: 1px solid var(--line); border-radius: 15px; background: var(--soft); }
 :is(.certificate-summary, .projects-summary) strong { display: block; margin-bottom: 7px; font-family: "Manrope", sans-serif; font-size: var(--summary-value-size); font-weight: 600; letter-spacing: -.07em; line-height: 1; }
 .certificate-summary span, .projects-summary > div > .language-text { display: block; color: var(--text); font-size: 12px; font-weight: 600; }
+.projects-summary__duration-unit { font-size: .65em; letter-spacing: -.035em; }
 .projects-summary__chart { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; width: min(100%, 184px); height: var(--summary-value-size); margin-bottom: 7px; }
 .projects-summary__column { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; gap: 2px; font-variant-numeric: tabular-nums; }
 .projects-summary__column small { font-size: 9px; font-weight: 600; line-height: 1; }

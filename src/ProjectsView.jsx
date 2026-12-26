@@ -38,13 +38,18 @@ function LanguageText({ children }) {
   return <span className="language-text">{children}</span>;
 }
 
-function ProjectSummary({ text }) {
+function ProjectSummary({ text, language }) {
   const chartValues = projectCountsByYear.map(({ year, count }) => `${year} — ${count}`).join(", ");
+  const duration = lastProjectYear - firstProjectYear;
+  const yearUnit = text.projectsYearUnits[new Intl.PluralRules(language).select(duration)];
 
   return (
     <div className="projects-summary">
       <div><strong>{projects.length}</strong><LanguageText>{text.projectsTotal}</LanguageText></div>
-      <div><strong>{firstProjectYear}</strong><LanguageText>{text.projectsYearsToPresent}</LanguageText></div>
+      <div>
+        <strong>{duration}<span className="projects-summary__duration-unit language-text">&nbsp;{yearUnit}</span></strong>
+        <span className="language-text">{firstProjectYear}–{lastProjectYear}</span>
+      </div>
       <div>
         <div className="projects-summary__chart" role="img" aria-label={`${text.projectsByYear}. ${chartValues}`}>
           {projectCountsByYear.map(({ year, count }) => (
@@ -145,7 +150,7 @@ function ProjectCatalog({ language, text, details, searchUnavailable, query, onQ
     <>
       <header className="resume-page-header">
         <h1><LanguageText>{text.projectsTitle}</LanguageText></h1>
-        <ProjectSummary text={text} />
+        <ProjectSummary text={text} language={language} />
       </header>
       <div className="projects-catalog__toolbar">
         <label className="project-search">
