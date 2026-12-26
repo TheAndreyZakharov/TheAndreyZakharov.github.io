@@ -63,11 +63,11 @@ function GalleryMedia({ folder, media, alt, videoLabel, playback, durations, onF
 
   if (Array.isArray(media)) {
     const [video, poster] = media;
-    if (preview) return <img src={folder + poster} alt="" decoding="async" draggable="false" />;
+    if (preview) return <img src={folder + poster} alt="" loading="lazy" decoding="async" draggable="false" />;
     return <GalleryVideo src={folder + video} poster={folder + poster} label={alt || videoLabel} playback={playback} onFinished={() => onFinished(video)} />;
   }
   const src = folder + (preview && duration ? `previews/${media}.webp` : media);
-  return <img key={src} ref={image} src={src} alt={alt} decoding="async" draggable="false" />;
+  return <img key={src} ref={image} src={src} alt={alt} loading={preview ? "lazy" : undefined} decoding="async" draggable="false" />;
 }
 
 function GallerySlide({ folder, slide, language, playback, durations, onFinished, preview }) {
@@ -95,10 +95,7 @@ function GallerySlide({ folder, slide, language, playback, durations, onFinished
       </div>
     );
   }
-  const media = <GalleryMedia {...mediaProps} media={slide.media[0]} alt={label} />;
-  return slide.url && !preview ? (
-    <a className="project-gallery__external" href={slide.url} target="_blank" rel="noopener noreferrer">{media}</a>
-  ) : media;
+  return <GalleryMedia {...mediaProps} media={slide.media[0]} alt={label} />;
 }
 
 function Gallery({ folder, groups, slides, durations, language, text }) {
@@ -116,7 +113,7 @@ function Gallery({ folder, groups, slides, durations, language, text }) {
   const index = ((position % slides.length) + slides.length) % slides.length;
   const slide = slides[index];
   const hasRotation = slides.length > 1;
-  const offsets = hasRotation ? [-2, -1, 0, 1, 2] : [0];
+  const offsets = hasRotation ? [-3, -2, -1, 0, 1, 2, 3] : [0];
   const playback = motionAllowed && visible && tabVisible && !paused;
   const rotating = hasRotation && playback && !hovered && !focused;
   const animationsFinished = slide.media.every((file) => (
@@ -165,8 +162,6 @@ function Gallery({ folder, groups, slides, durations, language, text }) {
   }, [animationsFinished, position, rotating]);
 
   const move = (direction) => setSelection((current) => ({ position: current.position + direction, completed: [] }));
-  const previous = () => move(-1);
-  const next = () => move(1);
   const onKeyDown = (event) => {
     if (!hasRotation || event.target.matches("select, video")) return;
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
@@ -235,22 +230,23 @@ function Gallery({ folder, groups, slides, durations, language, text }) {
           const slideIndex = ((index + offset) % slides.length + slides.length) % slides.length;
           return (
             <div className="project-gallery__slide" key={position + offset} data-offset={offset} style={{ "--offset": offset }} aria-hidden={!active} inert={!active}>
-              {Math.abs(offset) <= 1 && (
+              {Math.abs(offset) <= 2 && (
                 <GallerySlide folder={folder} slide={slides[slideIndex]} language={language} playback={active && playback} durations={durations} onFinished={finishMedia} preview={!active} />
               )}
             </div>
           );
         })}
-        {hasRotation && (
-          <>
-            <button className="project-gallery__side project-gallery__side--previous" type="button" onClick={previous} aria-label={text.projectGalleryPrevious} title={text.projectGalleryPrevious}>
-              <span><GalleryIcon name="previous" /></span>
+        {hasRotation && [-2, -1, 1, 2].map((offset) => {
+          const direction = offset < 0 ? "previous" : "next";
+          const outer = Math.abs(offset) === 2;
+          const target = ((index + offset) % slides.length + slides.length) % slides.length + 1;
+          const label = outer ? `${text.projectGalleryGoTo} ${target}` : offset < 0 ? text.projectGalleryPrevious : text.projectGalleryNext;
+          return (
+            <button className={`project-gallery__side project-gallery__side--${direction}`} data-outer={outer ? "" : undefined} type="button" onClick={() => move(offset)} aria-label={label} key={offset}>
+              <GalleryIcon name={direction} />
             </button>
-            <button className="project-gallery__side project-gallery__side--next" type="button" onClick={next} aria-label={text.projectGalleryNext} title={text.projectGalleryNext}>
-              <span><GalleryIcon name="next" /></span>
-            </button>
-          </>
-        )}
+          );
+        })}
       </div>
     </section>
   );
@@ -265,7 +261,7 @@ export default function ProjectGallery({ projectId, language, text }) {
   useEffect(() => {
     if (total < 2) return;
     const controller = new AbortController();
-    fetch(folder + "gallery.json", { signal: controller.signal })
+    fetch(folder + "gallery.json", { cache: "no-cache", signal: controller.signal })
       .then((response) => {
         if (!response.ok) throw new Error("Gallery unavailable");
         return response.json();

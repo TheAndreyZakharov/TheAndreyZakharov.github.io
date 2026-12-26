@@ -26,15 +26,14 @@
   "mac-peripheral-hub": {
     "first": {
       "media": [
-        "01.webp"
+        "02.webp"
       ],
       "label": {
-        "ru": "Посмотреть видеодемонстрацию MacPeripheralHub",
-        "en": "MacPeripheralHub video demo"
-      },
-      "url": "https://youtu.be/Zhco6ENd5P0"
+        "ru": "Вкладка Manual Control",
+        "en": "Manual Control tab"
+      }
     },
-    "total": 17
+    "total": 16
   },
   "arcade-games": {
     "first": {

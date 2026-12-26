@@ -82,7 +82,7 @@ function ExternalLinkIcon() {
 function ProjectLogo({ project, eager = false }) {
   const file = projectLogos[project.id];
   if (file) {
-    const image = <img src={"/project-logos/" + file} alt="" width="52" height="52" loading={eager ? "eager" : "lazy"} decoding="async" />;
+    const image = <img className={project.id === "portfolio" ? "project-logo__round" : undefined} src={"/project-logos/" + file} alt="" width="52" height="52" loading={eager ? "eager" : "lazy"} decoding="async" />;
     return (
       <span className="project-logo" aria-hidden="true">
         {project.id === "botyan" ? <span className="project-logo__portrait">{image}</span> : image}

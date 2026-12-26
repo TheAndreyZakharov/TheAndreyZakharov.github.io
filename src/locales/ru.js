@@ -11,6 +11,7 @@ export default {
     projectGalleryGroup: "Категория галереи",
     projectGalleryPrevious: "Предыдущий слайд",
     projectGalleryNext: "Следующий слайд",
+    projectGalleryGoTo: "Перейти к слайду",
     projectGalleryPause: "Остановить пролистывание",
     projectGalleryPlay: "Возобновить пролистывание",
     projectsSearch: "Поиск по проектам, ролям и технологиям",

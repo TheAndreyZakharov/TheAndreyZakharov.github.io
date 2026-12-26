@@ -11,6 +11,7 @@ export default {
     projectGalleryGroup: "Gallery category",
     projectGalleryPrevious: "Previous slide",
     projectGalleryNext: "Next slide",
+    projectGalleryGoTo: "Go to slide",
     projectGalleryPause: "Pause slideshow",
     projectGalleryPlay: "Resume slideshow",
     projectsSearch: "Search projects, roles and technologies",
