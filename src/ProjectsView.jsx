@@ -1,5 +1,6 @@
 import projects, { projectRepositories } from "./projects.js";
 import { pathFor } from "./seo.js";
+import ProjectGallery from "./ProjectGallery.jsx";
 
 const projectLogos = {
   "prism-ai": "prism-ai.webp",
@@ -78,6 +79,13 @@ function ExternalLinkIcon() {
 }
 
 function ProjectLogo({ project, language, eager = false }) {
+  if (project.id === "botyan") {
+    return (
+      <span className="project-logo project-logo--portrait" aria-hidden="true">
+        <img className="project-gallery__portrait" src="/project-media/botyan/portrait.webp" alt="" width="52" height="52" loading={eager ? "eager" : "lazy"} decoding="async" />
+      </span>
+    );
+  }
   const logo = projectLogos[project.id];
   const file = typeof logo === "string" ? logo : logo?.[language];
   if (file) {
@@ -247,6 +255,7 @@ function ProjectDetail({ project, details, text, language, onBack }) {
           </div>
         </div>
         <p className="project-card__summary"><LanguageText>{project.summary[language]}</LanguageText></p>
+        <ProjectGallery key={project.id} projectId={project.id} language={language} text={text} />
         <div className="project-card__roles">
           <span className="project-card__roles-label"><LanguageText>{text.projectRoles}</LanguageText></span>
           <div className="project-card__role-tags">{project.roles[language].map((role) => <span key={role}>{role}</span>)}</div>

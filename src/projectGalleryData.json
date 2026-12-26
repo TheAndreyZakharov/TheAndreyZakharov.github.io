@@ -1,0 +1,175 @@
+{
+  "screen-motion-lab": {
+    "first": {
+      "media": [
+        "02.webp"
+      ],
+      "label": {
+        "ru": "Переключение между активными окнами с размытием фона, первый пример",
+        "en": "Switching active windows with background blur, first example"
+      }
+    },
+    "total": 44
+  },
+  "spatial-noise-isolation": {
+    "first": {
+      "media": [
+        "02.webp"
+      ],
+      "label": {
+        "ru": "Оборудование",
+        "en": "FIFINE K688"
+      }
+    },
+    "total": 16
+  },
+  "mac-peripheral-hub": {
+    "first": {
+      "media": [
+        "01.webp"
+      ],
+      "label": {
+        "ru": "Посмотреть видеодемонстрацию MacPeripheralHub",
+        "en": "MacPeripheralHub video demo"
+      },
+      "url": "https://youtu.be/Zhco6ENd5P0"
+    },
+    "total": 17
+  },
+  "arcade-games": {
+    "first": {
+      "media": [
+        "01.webp"
+      ],
+      "label": {
+        "ru": "Главное меню Arcade Games",
+        "en": "Arcade Games main menu"
+      }
+    },
+    "total": 7
+  },
+  "compass-ai": {
+    "first": {
+      "media": [
+        "01.webp"
+      ],
+      "label": {
+        "ru": "Главный экран COMPASS AI Sandbox",
+        "en": "COMPASS AI Sandbox home screen"
+      }
+    },
+    "total": 57
+  },
+  "urbanflow-ai": {
+    "first": {
+      "media": [
+        "01.webp"
+      ],
+      "label": {
+        "ru": "Первый экран UrbanFlow AI",
+        "en": "UrbanFlow AI first launch screen"
+      }
+    },
+    "total": 28
+  },
+  "face-swap-studio": {
+    "first": {
+      "media": [
+        "01.webp"
+      ],
+      "label": {
+        "ru": "Face Swap Studio в тёмной теме при первом запуске",
+        "en": "Face Swap Studio dark theme on first launch"
+      }
+    },
+    "total": 8
+  },
+  "webcamera": {
+    "first": {
+      "media": [
+        "02.webp"
+      ],
+      "label": {
+        "ru": "Главное окно Webcamera для macOS",
+        "en": "Webcamera for macOS main window"
+      }
+    },
+    "total": 5
+  },
+  "touchpad": {
+    "first": {
+      "media": [
+        [
+          "02.mp4",
+          "02-poster.webp"
+        ]
+      ],
+      "label": {
+        "ru": "Демонстрация работы Touchpad",
+        "en": "Touchpad demo"
+      }
+    },
+    "total": 9
+  },
+  "cartopia": {
+    "first": {
+      "kind": "comparison",
+      "media": [
+        "1-photo.webp",
+        "1-generated.webp"
+      ]
+    },
+    "total": 37
+  },
+  "botyan": {
+    "first": {
+      "kind": "portrait",
+      "media": [
+        "portrait.webp"
+      ],
+      "label": {
+        "ru": "Портрет персонажа Botyan",
+        "en": "Botyan character portrait"
+      }
+    },
+    "total": 1
+  },
+  "raas": {
+    "first": {
+      "media": [
+        "01.webp"
+      ],
+      "label": {
+        "ru": "Панель мультимедиа",
+        "en": "RAAS Multimedia Panel"
+      }
+    },
+    "total": 53
+  },
+  "suai-coursework": {
+    "first": {
+      "media": [
+        "02.svg"
+      ],
+      "label": {
+        "ru": "Иллюстрация из репозитория ГУАП",
+        "en": "Illustration from the SUAI repository"
+      }
+    },
+    "total": 4
+  },
+  "streamdock-fifine-d6pro-macos-plugins": {
+    "first": {
+      "kind": "collage",
+      "media": [
+        "0001.png"
+      ],
+      "label": {
+        "ru": "Устройство FIFINE",
+        "en": "StreamDock FIFINE D6PRO macOS Plugins"
+      },
+      "group": 0
+    },
+    "total": 140
+  }
+}

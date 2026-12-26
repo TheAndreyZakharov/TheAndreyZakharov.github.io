@@ -319,6 +319,38 @@ h1 { margin-bottom: 10px; color: var(--text); font-family: "Manrope", Arial, san
 .project-card__repo--icon img { display: block; }
 :is(.page-shell[data-theme="dark"], html[data-initial-theme="dark"] .page-shell) .project-card__repo--icon img { filter: invert(1); }
 .project-card__summary { width: 100%; margin: 12px 0 18px; color: var(--text); font-size: 14px; font-weight: 500; line-height: 1.6; text-align: justify; text-align-last: left; hyphens: none; -webkit-hyphens: none; }
+.project-gallery { min-width: 0; margin: 0 0 20px; }
+.project-gallery__stage { overflow: hidden; isolation: isolate; aspect-ratio: 16 / 9; max-height: 520px; border: 1px solid var(--line); border-radius: 16px; background: var(--soft); touch-action: pan-y pinch-zoom; }
+.project-gallery__stage[data-kind="portrait"] { width: min(100%, 350px); margin-inline: auto; aspect-ratio: 1; }
+.project-gallery__slide { display: grid; width: 100%; height: 100%; min-width: 0; min-height: 0; place-items: center; }
+.project-gallery__slide > :is(img, video), .project-gallery__external, .project-gallery__external img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.project-gallery__external:focus-visible { outline: 2px solid var(--text); outline-offset: -4px; }
+.project-gallery__portrait-frame, .project-logo--portrait { position: relative; overflow: hidden; }
+.project-gallery__portrait-frame { width: 100%; height: 100%; }
+.project-gallery__portrait-frame img.project-gallery__portrait, .project-logo--portrait img.project-gallery__portrait { position: absolute; top: 0; left: -23.15%; width: 146.3%; height: auto; max-width: none; }
+.project-logo--portrait { border-radius: 50%; }
+.project-gallery__comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; height: 100%; }
+.project-gallery__comparison figure { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; min-height: 0; margin: 0; }
+.project-gallery__comparison figure + figure { border-inline-start: 1px solid var(--line); }
+.project-gallery__comparison img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.project-gallery__comparison figcaption { padding: 6px 4px; border-top: 1px solid var(--line); font-size: clamp(9px, 2vw, 12px); font-weight: 650; text-align: center; }
+.project-gallery__collage { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: clamp(3px, 1vw, 8px); width: min(100%, 740px); height: 100%; min-height: 0; padding: clamp(6px, 1.6vw, 16px); }
+.project-gallery__collage[data-wide] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.project-gallery__collage[data-wide]:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+.project-gallery__collage > div { display: grid; min-width: 0; min-height: 0; place-items: center; overflow: hidden; border-radius: 8px; background: var(--soft); }
+.project-gallery__collage :is(img, video) { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.project-gallery__footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; margin-top: 9px; }
+.project-gallery__controls { display: flex; align-items: center; gap: 6px; }
+.project-gallery__footer select, .project-gallery__controls button { min-height: 34px; border: 1px solid var(--line); border-radius: 10px; color: var(--text); background: var(--soft); }
+.project-gallery__footer select { max-width: 100%; padding: 0 8px; font: inherit; font-size: 12px; }
+.project-gallery__controls button { display: grid; width: 34px; padding: 0; place-items: center; cursor: pointer; transition: background .2s ease; }
+.project-gallery__controls button:hover { background: var(--soft-hover); }
+.project-gallery__controls button:focus-visible, .project-gallery__footer select:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.project-gallery__controls svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.project-gallery__controls output { min-width: 7ch; padding: 0 3px; font-size: 11px; font-variant-numeric: tabular-nums; text-align: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .project-gallery__slide { animation: card-in .35s ease both; }
+}
 .project-card__body, .project-card__metrics { padding-top: 17px; border-top: 1px solid var(--line); }
 .project-card__metrics { margin-top: 17px; }
 .project-card__metrics-lines { display: grid; gap: 6px; }
