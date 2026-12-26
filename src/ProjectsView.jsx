@@ -87,7 +87,7 @@ function ProjectLogo({ project, language, eager = false }) {
       </span>
     );
   }
-  const initials = project.name.match(/[\p{L}\p{N}]+/gu)?.slice(0, 3).map((word) => word[0]).join("");
+  const initials = project.initials ?? project.name.match(/[\p{L}\p{N}]+/gu)?.slice(0, 3).map((word) => word[0]).join("");
   return <span className="project-logo project-logo--initials" aria-hidden="true">{initials}</span>;
 }
 

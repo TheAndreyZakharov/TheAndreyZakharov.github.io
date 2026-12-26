@@ -35,7 +35,7 @@ const projects = [
     roles: { ru: ["Frontend-разработчик", "JavaScript-разработчик", "Разработчик интерфейса", "Инженер CI/CD"], en: ["Frontend Developer", "JavaScript Developer", "UI Developer", "CI/CD Engineer"] },
   },
   {
-    id: "certificates", name: "Certificates and Diplomas", years: "2026",
+    id: "certificates", name: "Certificates and Diplomas", initials: "C&D", years: "2026",
     summary: { ru: "Личный архив дипломов, сертификатов и подтверждающих документов, организованный по организациям и программам. Генератор на Rust собирает сведения о файлах и страницах и пересоздаёт двуязычные Markdown-каталоги и изображения для публикации и просмотра на сайте.", en: "A personal archive of diplomas, certificates and supporting documents, organized by issuing organizations and programs. A Rust generator collects file and page metadata and rebuilds the bilingual Markdown catalogues and images used to publish and browse the archive on the website." },
     roles: { ru: ["Rust-разработчик", "Разработчик CLI-инструментов", "Инженер автоматизации", "Backend-разработчик", "Автор технической документации"], en: ["Rust Developer", "CLI Tools Developer", "Automation Engineer", "Backend Developer", "Technical Writer"] },
   },
@@ -96,7 +96,7 @@ const projects = [
     roles: { ru: ["Разработчик Minecraft-модов", "Full-stack-разработчик", "Backend-разработчик", "Frontend-разработчик", "Java-разработчик", "JavaScript-разработчик", "Python-разработчик", "Инженер геоданных", "Разработчик конвейера генерации", "Исследователь процедурной генерации", "Автор технической документации", scientificWorkRole.ru], en: ["Minecraft Mod Developer", "Full-Stack Developer", "Backend Developer", "Frontend Developer", "Java Developer", "JavaScript Developer", "Python Developer", "Geospatial Data Engineer", "Generation Pipeline Developer", "Procedural Generation Researcher", "Technical Writer", scientificWorkRole.en] },
   },
   {
-    id: "github-profile", name: "TheAndreyZakharov (GitHub profile)", years: "2024–2025",
+    id: "github-profile", name: "TheAndreyZakharov (GitHub profile)", initials: "GH", years: "2024–2025",
     summary: { ru: "Персональный профиль GitHub с контактной информацией, сведениями об активности и статистическими карточками. Для него также разработан генератор SVG на TypeScript, который получает данные через GitHub GraphQL API и формирует набор статичных и анимированных визуализаций вкладов.", en: "A personal GitHub profile with contact details, activity information and statistics cards. It also includes a TypeScript SVG generator that retrieves data through the GitHub GraphQL API and produces a set of static and animated contribution visualizations." },
     roles: { ru: ["TypeScript-разработчик", "Разработчик визуализаций", "Инженер CI/CD", "Frontend-разработчик"], en: ["TypeScript Developer", "Data Visualization Developer", "CI/CD Engineer", "Frontend Developer"] },
   },
