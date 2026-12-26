@@ -74,6 +74,7 @@ function GallerySlide({ folder, slide, language, text, playback, durations, onFi
   if (slide.kind === "comparison") {
     return (
       <div className="project-gallery__comparison">
+        {label && <p className="project-gallery__location language-text">{label}</p>}
         {slide.media.map((file, index) => (
           <figure key={file}>
             <GalleryMedia {...mediaProps} media={file} alt="" />

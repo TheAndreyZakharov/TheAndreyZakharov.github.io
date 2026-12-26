@@ -14,14 +14,14 @@
   "spatial-noise-isolation": {
     "first": {
       "media": [
-        "02.webp"
+        "06.webp"
       ],
       "label": {
-        "ru": "Оборудование",
-        "en": "FIFINE K688"
+        "ru": "Осциллограммы и сравнение двух микрофонов",
+        "en": "Monitor waveforms and microphone overlay"
       }
     },
-    "total": 16
+    "total": 12
   },
   "mac-peripheral-hub": {
     "first": {
@@ -117,7 +117,11 @@
       "media": [
         "1-photo.webp",
         "1-generated.webp"
-      ]
+      ],
+      "label": {
+        "ru": "Башни Петронас, Куала-Лумпур",
+        "en": "Petronas Towers, Kuala Lumpur"
+      }
     },
     "total": 37
   },
@@ -132,18 +136,6 @@
       }
     },
     "total": 53
-  },
-  "suai-coursework": {
-    "first": {
-      "media": [
-        "02.svg"
-      ],
-      "label": {
-        "ru": "Иллюстрация из репозитория ГУАП",
-        "en": "Illustration from the SUAI repository"
-      }
-    },
-    "total": 4
   },
   "streamdock-fifine-d6pro-macos-plugins": {
     "first": {

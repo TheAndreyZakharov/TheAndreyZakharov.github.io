@@ -298,7 +298,8 @@ h1 { margin-bottom: 10px; color: var(--text); font-family: "Manrope", Arial, san
 .project-tile__matches > span { overflow: hidden; padding: 3px 6px; border: 1px solid var(--line); border-radius: 999px; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
 .project-logo { display: grid; flex: 0 0 52px; width: 52px; height: 52px; overflow: hidden; place-items: center; border: 1px solid var(--line); border-radius: 13px; background: var(--soft-hover); }
 .project-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.project-logo--wide { flex-basis: 70px; width: 70px; padding: 4px; background: #f4f6fa; }
+.project-logo__portrait { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 50%; }
+.project-logo__portrait img { position: absolute; top: 0; left: -23.15%; width: 146.3%; height: auto; max-width: none; }
 .project-logo--initials { font: 750 15px/1 "Manrope", sans-serif; letter-spacing: .015em; }
 .project-back { display: inline-flex; align-items: center; gap: 7px; margin: 0 0 14px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--soft); font-size: 12px; font-weight: 650; }
 .project-back:hover, .project-back:focus-visible { background: var(--soft-hover); }
@@ -324,10 +325,9 @@ h1 { margin-bottom: 10px; color: var(--text); font-family: "Manrope", Arial, san
 .project-gallery__slide { display: grid; width: 100%; height: 100%; min-width: 0; min-height: 0; place-items: center; }
 .project-gallery__slide > :is(img, video), .project-gallery__external, .project-gallery__external img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 .project-gallery__external:focus-visible { outline: 2px solid var(--text); outline-offset: -4px; }
-.project-logo--portrait { position: relative; border-radius: 50%; }
-.project-logo--portrait img { position: absolute; top: 0; left: -23.15%; width: 146.3%; height: auto; max-width: none; }
-.project-gallery__comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; height: 100%; }
-.project-gallery__comparison figure { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; min-height: 0; margin: 0; }
+.project-gallery__comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr); width: 100%; height: 100%; }
+.project-gallery__location { grid-column: 1 / -1; margin: 0; padding: 8px 10px; border-bottom: 1px solid var(--line); font-size: clamp(11px, 2vw, 13px); font-weight: 650; line-height: 1.3; text-align: center; }
+.project-gallery__comparison figure { display: grid; grid-row: 2; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; min-height: 0; margin: 0; }
 .project-gallery__comparison figure + figure { border-inline-start: 1px solid var(--line); }
 .project-gallery__comparison img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .project-gallery__comparison figcaption { padding: 6px 4px; border-top: 1px solid var(--line); font-size: clamp(9px, 2vw, 12px); font-weight: 650; text-align: center; }

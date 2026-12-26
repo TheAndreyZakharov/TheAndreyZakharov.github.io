@@ -18,8 +18,9 @@ const projectLogos = {
   webcamera: "webcamera.webp",
   touchpad: "touchpad.webp",
   cartopia: "cartopia.webp",
+  botyan: "botyan.webp",
   raas: "raas.webp",
-  "suai-coursework": { ru: "suai-ru.svg", en: "suai-en.svg" },
+  "suai-coursework": "s_guap-sign-2.png",
 };
 
 const projectPeriods = projects.map(({ years }) => {
@@ -78,20 +79,13 @@ function ExternalLinkIcon() {
   return <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 8.5 9 3M5 3h4v4" /></svg>;
 }
 
-function ProjectLogo({ project, language, eager = false }) {
-  if (project.id === "botyan") {
-    return (
-      <span className="project-logo project-logo--portrait" aria-hidden="true">
-        <img src="/project-media/botyan/portrait.webp" alt="" width="52" height="52" loading={eager ? "eager" : "lazy"} decoding="async" />
-      </span>
-    );
-  }
-  const logo = projectLogos[project.id];
-  const file = typeof logo === "string" ? logo : logo?.[language];
+function ProjectLogo({ project, eager = false }) {
+  const file = projectLogos[project.id];
   if (file) {
+    const image = <img src={"/project-logos/" + file} alt="" width="52" height="52" loading={eager ? "eager" : "lazy"} decoding="async" />;
     return (
-      <span className={"project-logo" + (project.id === "suai-coursework" ? " project-logo--wide" : "")} aria-hidden="true">
-        <img src={"/project-logos/" + file} alt="" width="52" height="52" loading={eager ? "eager" : "lazy"} decoding="async" />
+      <span className="project-logo" aria-hidden="true">
+        {project.id === "botyan" ? <span className="project-logo__portrait">{image}</span> : image}
       </span>
     );
   }
@@ -181,7 +175,7 @@ function ProjectCatalog({ language, text, details, searchUnavailable, query, onQ
                   <div className="project-tile__repositories"><RepositoryLinks project={project} text={text} language={language} compact /></div>
                 </div>
                 <div className="project-tile__identity">
-                  <ProjectLogo project={project} language={language} eager={index < 3} />
+                  <ProjectLogo project={project} eager={index < 3} />
                   <div>
                     <h2><a className="project-tile__link" href={pathFor("projects", language, project.id)} onClick={(event) => onOpen(event, project.id)}>{highlight(project.name, pattern)}</a></h2>
                     {project.expandedName && <p className="project-card__expanded-name" lang="en">{highlight(project.expandedName, pattern)}</p>}
@@ -242,7 +236,7 @@ function ProjectDetail({ project, details, text, language, onBack }) {
       <article className="project-card" id={project.id}>
         <div className="project-card__head">
           <div className="project-detail__identity">
-            <ProjectLogo project={project} language={language} eager />
+            <ProjectLogo project={project} eager />
             <div className="project-card__identity">
               <span className="project-card__year">{project.years}</span>
               <h1>{project.name}</h1>
