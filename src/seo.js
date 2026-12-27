@@ -162,7 +162,13 @@ export function structuredData(view, language, detailId = null) {
       alternateName: publication.title.en,
       inLanguage: "ru", author: reference(person["@id"]),
       datePublished: publication.datePublished, pagination: publication.pages,
-      isPartOf: { "@type": "Book", name: publication.venueTitle[language], isbn: publication.volumeIsbn },
+      identifier: publication.doi,
+      sameAs: publication.doi ? `https://doi.org/${publication.doi}` : undefined,
+      isPartOf: {
+        "@type": publication.issn || publication.eissn ? "Periodical" : "Book",
+        name: publication.venueTitle[language], isbn: publication.volumeIsbn,
+        issn: publication.issn || publication.eissn,
+      },
     });
     page.mainEntity = reference(id);
   } else if (view === "publications" && !meta.noindex) {

@@ -14,6 +14,7 @@ const journalCount = publications.filter((paper) => !paper.conference).length;
 function fields(paper, language) {
   const ru = language === "ru";
   return [
+    [!ru && "Original title", !ru && paper.title.ru],
     [ru ? "Авторы" : "Authors", paper.author[language]],
     [ru ? "Организация" : "Affiliation", paper.affiliation?.[language]],
     [ru ? "Научный руководитель" : "Supervisor", paper.supervisor?.[language]],
@@ -22,26 +23,25 @@ function fields(paper, language) {
     [ru ? "Издание" : "Publication", paper.venueTitle[language]],
     [ru ? "Издательство" : "Publisher", paper.publisher?.[language]],
     [ru ? "Выпуск" : "Issue", paper.issue?.[language]],
-    [ru ? "Дата публикации" : "Published", new Intl.DateTimeFormat(ru ? "ru-RU" : "en-GB", { dateStyle: "long", timeZone: "UTC" }).format(new Date(paper.datePublished))],
+    [ru ? "Рубрика" : "Section", paper.section],
+    [ru ? "Ответственный редактор" : "Editor", paper.editor],
+    [ru ? "Страница программы" : "Program page", paper.programPage],
+    [ru ? "Размещение в eLIBRARY" : "Added to eLIBRARY", paper.indexed],
+    [paper.dateLabel?.[language] ?? (ru ? "Дата публикации" : "Published"), new Intl.DateTimeFormat(ru ? "ru-RU" : "en-GB", { year: "numeric", month: paper.datePublished.length >= 7 ? "long" : undefined, day: paper.datePublished.length === 10 ? "numeric" : undefined, timeZone: "UTC" }).format(new Date(paper.datePublished))],
+    [ru ? "Печатный выпуск" : "Print release", paper.printDate],
+    [ru ? "Объём" : "Length", paper.extent && paper.extent + (ru ? " с." : " pp.")],
     [ru ? "Страницы" : "Pages", paper.pages],
     ["DOI", paper.doi], ["EDN", paper.edn], ["eLIBRARY ID", paper.elibrary],
     ["Article ID", paper.articleId], [ru ? "УДК" : "UDC", paper.udc],
-    ["ISSN (print)", paper.issn], ["ISSN (online)", paper.eissn],
-    ["ISBN (print)", paper.volumeIsbn], ["ISBN (online)", paper.electronicIsbn],
+    ["ISSN" + (paper.eissn ? " (print)" : ""), paper.issn], ["ISSN (online)", paper.eissn],
+    ["ISBN", paper.volumeIsbn], [ru ? "ISBN сборника" : "Set ISBN", paper.setIsbn], ["ISBN (online)", paper.electronicIsbn],
   ].filter(([, value]) => value);
 }
 
 function Citation({ paper, language }) {
   const ru = language === "ru";
   const [status, setStatus] = useState("");
-  const citation = [
-    paper.author[language],
-    paper.title[language] + " // " + paper.venueTitle[language],
-    paper.conference && paper.publisher?.[language],
-    yearOf(paper),
-    paper.issue?.[language],
-    paper.pages && (ru ? "С. " : "Pp. ") + paper.pages,
-  ].filter(Boolean).join(". ") + "." + (paper.doi ? " DOI: " + paper.doi : "");
+  const citation = paper.citation;
 
   async function copy() {
     try {
@@ -128,10 +128,10 @@ export default function PublicationsView({ theme, language, text, publicationId,
             {fields(current, language).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
             <Citation key={current.id + language} paper={current} language={language} />
           </dl>
-          <div className="publication-actions">
-            <DocumentButton {...documentProps} label={ru ? "Текст статьи" : "Full article"} file={current.pdf} />
-            {current.conference && <DocumentButton {...documentProps} label={ru ? "Программа конференции" : "Conference program"} file={current.program} />}
-          </div>
+          {(current.pdf || current.program) && <div className="publication-actions">
+            {current.pdf && <DocumentButton {...documentProps} label={ru ? "Текст статьи" : "Full article"} file={current.pdf} />}
+            {current.program && <DocumentButton {...documentProps} label={ru ? "Программа конференции" : "Conference program"} file={current.program} />}
+          </div>}
         </article>
       </>
     );
@@ -141,7 +141,7 @@ export default function PublicationsView({ theme, language, text, publicationId,
   const results = publications.filter((paper) => {
     if (options.years.length && !options.years.includes(yearOf(paper))) return false;
     if (!terms.length) return true;
-    const searchable = [paper.title.ru, paper.title.en, paper.datePublished, ...fields(paper, language).flat()].join(" ").toLowerCase();
+    const searchable = [paper.title.ru, paper.title.en, paper.datePublished, paper.citation, ...fields(paper, language).flat()].join(" ").toLowerCase();
     return terms.every((term) => searchable.includes(term));
   });
   const byName = options.sort.startsWith("name");
