@@ -299,6 +299,7 @@ h1 { margin-bottom: 10px; color: var(--text); font-family: "Manrope", Arial, san
 .search-options__group legend { padding: 0 0 4px; font-size: 11px; font-weight: 750; }
 .search-options__group label { display: flex; min-height: 28px; align-items: center; gap: 7px; cursor: pointer; }
 .search-options__group input { flex: 0 0 auto; width: 15px; height: 15px; margin: 0; accent-color: var(--text); }
+.page-shell[data-theme="dark"] .search-options__group input { color-scheme: dark; accent-color: #585b52; }
 .search-options__years { display: flex; flex-wrap: wrap; gap: 0 12px; }
 .search-options__reset { min-height: 28px; margin-top: 6px; padding: 2px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); background: var(--soft); font-size: 11px; font-weight: 650; cursor: pointer; }
 .search-options__reset:hover { background: var(--soft-hover); }
