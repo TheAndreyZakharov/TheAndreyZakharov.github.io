@@ -270,64 +270,55 @@ function ResumeActionIcon({ preview }) {
   );
 }
 
-function ResumeTable({ text, onPreview }) {
+function ResumeList({ text, onPreview }) {
+  const [selectedLanguage, setSelectedLanguage] = useState("en");
   const actions = [{ label: text.resumePreview, preview: true }, { label: text.download, preview: false }];
+
   return (
-    <div className="resume-table-frame">
-      <table className="resume-table" aria-label={text.resumePageTitle}>
-        <colgroup><col /></colgroup>
-        {resumeLanguages.map((version) => <colgroup key={version} className="resume-table__language-columns"><col /><col /></colgroup>)}
-        <thead>
-          <tr>
-            <th scope="col" rowSpan="2" className="resume-table__role-heading"><LanguageText>{text.resumeRole}</LanguageText></th>
-            {resumeLanguages.map((version) => (
-              <th scope="colgroup" colSpan="2" key={version} aria-label={text.resumeLanguages[version]}>
-                <span className="resume-table__language-name"><LanguageText>{text.resumeLanguages[version]}</LanguageText></span>
-                <span className="resume-table__language-code" aria-hidden="true">{version.toUpperCase()}</span>
-              </th>
-            ))}
-          </tr>
-          <tr>
-            {resumeLanguages.flatMap((version) => actions.map(({ label, preview }) => (
-              <th scope="col" className="resume-table__action-heading" key={version + label} aria-label={label}>
-                <LanguageText>{label}</LanguageText>
-                <ResumeActionIcon preview={preview} />
-              </th>
-            )))}
-          </tr>
-        </thead>
-        <tbody>
-          {resumes.map((resume) => (
-            <tr key={resume.key}>
-              <th scope="row" className="resume-table__role" lang="en">{resume.title}</th>
-              {resumeLanguages.flatMap((version) => {
-                const language = resume.files[version] ? version : "en";
-                const filename = resume.files[language];
-                const file = `/resumes/${filename}`;
-                return actions.map(({ label, preview }) => {
-                  const actionLabel = `${label} — ${resume.title} — ${text.resumeLanguages[version]}`;
+    <div className="resume-library">
+      <div className={`resume-language-control control-group control-group--language control-group--${selectedLanguage}`} role="group" aria-label={text.resumeFileLanguage}>
+        <span className="control-group__indicator" aria-hidden="true" />
+        {resumeLanguages.map((version) => (
+          <button key={version} type="button" className={`control-button${selectedLanguage === version ? " control-button--active" : ""}`} aria-pressed={selectedLanguage === version} onClick={() => setSelectedLanguage(version)}>
+            <LanguageText>{text.resumeLanguages[version]}</LanguageText>
+          </button>
+        ))}
+      </div>
+      <ul className="resume-list" role="list" aria-label={text.resumePageTitle}>
+        {resumes.map((resume) => {
+          const language = resume.files[selectedLanguage] ? selectedLanguage : "en";
+          const filename = resume.files[language];
+          const file = `/resumes/${filename}`;
+          return (
+            <li className="resume-list__row" key={resume.key}>
+              <span className="resume-list__role" lang="en">{resume.title}</span>
+              <div className="resume-list__actions">
+                {actions.map(({ label, preview }) => {
+                  const actionLabel = `${label} — ${resume.title} — ${text.resumeLanguages[language]}`;
                   return (
-                    <td key={version + label}>
-                      <a
-                        className="resume-table__action"
-                        href={file}
-                        aria-label={actionLabel}
-                        title={actionLabel}
-                        download={preview ? undefined : filename}
-                        target={preview ? "_blank" : undefined}
-                        rel={preview ? "noopener noreferrer" : undefined}
-                        onClick={preview ? (event) => handleInternalLink(event, () => {
-                          onPreview({ title: resume.title, language, file, downloadName: filename }, event.currentTarget);
-                        }) : undefined}
-                      ><ResumeActionIcon preview={preview} /></a>
-                    </td>
+                    <a
+                      key={preview ? "preview" : "download"}
+                      className="resume-list__action"
+                      href={file}
+                      aria-label={actionLabel}
+                      title={actionLabel}
+                      download={preview ? undefined : filename}
+                      target={preview ? "_blank" : undefined}
+                      rel={preview ? "noopener noreferrer" : undefined}
+                      onClick={preview ? (event) => handleInternalLink(event, () => {
+                        onPreview({ title: resume.title, language, file, downloadName: filename }, event.currentTarget);
+                      }) : undefined}
+                    >
+                      <ResumeActionIcon preview={preview} />
+                      <span className="resume-list__action-label" aria-hidden="true"><LanguageText>{label}</LanguageText></span>
+                    </a>
                   );
-                });
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+                })}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
@@ -681,7 +672,7 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
         <main className={`page-shell ${activeResume && !resumeViewerClosing ? "page-shell--viewer-open" : ""}`} data-theme={theme} inert={Boolean(activeResume)}>
         <section className="profile-card resume-page">
           <header className="resume-page-header"><h1><LanguageText>{text.resumePageTitle}</LanguageText></h1></header>
-          <ResumeTable text={text} onPreview={(selectedResume, trigger) => {
+          <ResumeList text={text} onPreview={(selectedResume, trigger) => {
             resumeTrigger.current = trigger;
             setResumeViewerClosing(false);
             setActiveResume(selectedResume);

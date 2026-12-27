@@ -73,7 +73,7 @@ export default {
     resumePageTitle: "Профильные резюме",
     resumeViewerAuthor: "Андрей Захаров",
     resumeLanguages: { en: "Английский", ru: "Русский" },
-    resumeRole: "Роль",
+    resumeFileLanguage: "Язык резюме",
     resumePreview: "Смотреть",
     resumeOpenPdf: "Открыть PDF",
     openResumes: "Открыть резюме",

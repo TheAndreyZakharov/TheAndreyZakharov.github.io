@@ -73,7 +73,7 @@ export default {
     resumePageTitle: "Resumes",
     resumeViewerAuthor: "Andrey Zakharov",
     resumeLanguages: { en: "English", ru: "Russian" },
-    resumeRole: "Role",
+    resumeFileLanguage: "Resume language",
     resumePreview: "Preview",
     resumeOpenPdf: "Open PDF",
     openResumes: "Open resumes",
