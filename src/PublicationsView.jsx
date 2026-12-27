@@ -9,7 +9,7 @@ const defaults = { sort: "newest", years: [] };
 const yearOf = (paper) => Number(paper.datePublished.slice(0, 4));
 const years = [...new Set(publications.map(yearOf))].sort((a, b) => b - a);
 const countConferences = (papers) => new Set(papers.map((paper) => paper.eventName).filter(Boolean)).size;
-const conferenceCount = countConferences(publications);
+const conferencePaperCount = publications.filter((paper) => paper.conference).length;
 const journalCount = publications.filter((paper) => !paper.conference).length;
 
 function fields(paper, language) {
@@ -178,7 +178,7 @@ export default function PublicationsView({ theme, language, text, publicationId,
             <span className="language-text">{ru ? "Всего работ" : "Total publications"}</span>
           </div>
           <div><strong>{journalCount}</strong><span className="language-text">{ru ? "Статьи" : "Articles"}</span></div>
-          <div><strong>{conferenceCount}</strong><span className="language-text">{ru ? "Конференции" : "Conferences"}</span></div>
+          <div><strong>{conferencePaperCount}</strong><span className="language-text">{ru ? "Конференции" : "Conferences"}</span></div>
         </div>
       </header>
       <div className="projects-catalog__toolbar">
