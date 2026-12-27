@@ -672,7 +672,7 @@ const records = [
     "eventPlace": "Санкт-Петербург, 14–17.04.2026",
     "publisherName": "Санкт-Петербург, ГУАП",
     "supervisor": {
-      "ru": "Михаил Лейзерович Кричевский",
+      "ru": "Кричевский Михаил Лейзерович",
       "en": "Mikhail Leyzerovich Krichevsky"
     },
     "romanizedVenue": "79th SUAI International Student Scientific Conference. Part 4: Humanities",
