@@ -60,6 +60,26 @@ for (const route of routes) {
         !graph.some((node) => node["@id"] === page?.mainEntity?.["@id"])) {
       errors.push(`${path}: missing JSON-LD main entity`);
     }
+    if (view === "projects" && id) {
+      const entity = graph.find((node) => node["@id"] === page.mainEntity["@id"]);
+      if (!entity?.keywords?.length || JSON.stringify(entity.keywords) !== JSON.stringify(projectDetails[id].stack)) {
+        errors.push(`${path}: project technology metadata mismatch`);
+      }
+    }
+    if (view === "publications" && id && !noindex) {
+      const article = graph.find((node) => node["@type"] === "ScholarlyArticle");
+      const pdf = pathFor(view, "ru", id) + "article.pdf";
+      if (!article?.keywords || !article.abstract?.["@value"] || article.abstract["@language"] !== language ||
+          article.encoding?.contentUrl !== siteOrigin + pdf) errors.push(`${path}: incomplete article metadata`);
+      if (language === "ru") {
+        for (const key of ["title", "author", "publication_date", "pdf_url"]) {
+          if (!html.includes(`name="citation_${key}" content="`)) errors.push(`${path}: missing citation_${key}`);
+        }
+        const original = await readFile(join(dist, "publications", id + ".pdf"));
+        if (!html.includes(`name="citation_pdf_url" content="${siteOrigin}${pdf}"`) ||
+            !original.equals(await readFile(join(dist, pdf)))) errors.push(`${path}: citation PDF mismatch`);
+      }
+    }
     if (view === "resumes") {
       const pdfs = graph.find((node) => node["@type"] === "ItemList")?.itemListElement ?? [];
       if (pdfs.length === 0) errors.push(`${path}: missing resume PDFs in structured data`);

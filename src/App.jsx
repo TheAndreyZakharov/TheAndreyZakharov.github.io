@@ -663,11 +663,11 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
   useEffect(() => {
     document.documentElement.lang = language;
     const template = document.createElement("template");
-    template.innerHTML = headMarkup(view, language, view === "projects" ? projectId : publicationId);
+    template.innerHTML = headMarkup(view, language, view === "projects" ? projectId : publicationId, projectDetails?.[projectId]?.stack);
     document.head.querySelectorAll("[data-seo]").forEach((node) => node.remove());
     // Only insert the tagged elements. Formatting whitespace would accumulate on every navigation.
     document.head.append(...template.content.children);
-  }, [view, language, projectId, publicationId]);
+  }, [view, language, projectId, publicationId, projectDetails]);
 
   useEffect(() => {
     if (!document.fonts?.load) return;

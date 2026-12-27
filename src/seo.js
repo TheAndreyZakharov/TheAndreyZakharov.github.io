@@ -1,3 +1,4 @@
+import paperDetails from "./publicationDetails.json" with { type: "json" };
 import projects, { projectRepositories } from "./projects.js";
 import projectSearchCopy from "./projectSearchCopy.js";
 import researchPublications from "./publications.js";
@@ -84,19 +85,20 @@ function itemList(id, items) {
   };
 }
 
-export function structuredData(view, language, detailId = null) {
+export function structuredData(view, language, detailId = null, stack) {
   const meta = pageMeta(view, language, detailId);
   const project = view === "projects" && detailId ? projects.find((item) => item.id === detailId) : null;
   const publication = view === "publications" && detailId ? researchPublications.find((item) => item.id === detailId) : null;
   const person = {
     ...personIdentity,
     name: authorName[language],
-    alternateName: [authorName[language === "ru" ? "en" : "ru"], "TheAndreyZakharov"],
+    alternateName: [authorName[language === "ru" ? "en" : "ru"], "TheAndreyZakharov", "Andrey Sergeevich Zakharov", "Захаров Андрей Сергеевич"],
+    alumniOf: { "@type": "CollegeOrUniversity", name: "Saint Petersburg State University of Aerospace Instrumentation", alternateName: ["SUAI", "ГУАП", "Санкт-Петербургский государственный университет аэрокосмического приборостроения"] },
     jobTitle: jobTitle[language],
     description: pageCopy[language].home[1],
     knowsAbout: language === "ru"
-      ? ["Программная инженерия", "Бэкенд-разработка", "Настольные приложения", "Машинное обучение", "Анализ данных"]
-      : ["Software engineering", "Backend development", "Desktop applications", "Machine learning", "Data analysis"],
+      ? ["Программная инженерия", "Бэкенд-разработка", "Настольные приложения", "Машинное обучение", "Анализ данных", "Искусственный интеллект", "Прикладные исследования", "Геоинформационные системы"]
+      : ["Software engineering", "Backend development", "Desktop applications", "Machine learning", "Data analysis", "Artificial intelligence", "Applied research", "Geographic information systems"],
   };
   const reference = (id) => ({ "@id": id });
   const website = {
@@ -131,6 +133,7 @@ export function structuredData(view, language, detailId = null) {
     const id = `${meta.url}#project`;
     graph.push({
       "@type": hasSoftware ? "SoftwareSourceCode" : "CreativeWork", "@id": id,
+      keywords: stack,
       name: project.name, alternateName: project.expandedName, description: project.summary[language],
       url: meta.url, inLanguage: language, creator: reference(person["@id"]),
       ...(hasSoftware ? { codeRepository: repositories } : { sameAs: repositories }),
@@ -158,7 +161,11 @@ export function structuredData(view, language, detailId = null) {
     const id = `${meta.url}#article`;
     graph.push({
       "@type": "ScholarlyArticle", "@id": id, url: meta.url,
-      headline: publication.title.ru,
+      name: publication.title.ru, headline: publication.title.ru,
+      keywords: paperDetails[detailId].keywords[language],
+      abstract: { "@value": paperDetails[detailId].abstract[language], "@language": language },
+      encoding: { "@type": "MediaObject", contentUrl: paperPdf(detailId), encodingFormat: "application/pdf", inLanguage: "ru" },
+      publisher: { "@type": "Organization", name: publication.publisher[language] },
       genre: publication.publicationType[language],
       alternateName: publication.title.en,
       inLanguage: "ru", author: reference(person["@id"]),
@@ -168,7 +175,7 @@ export function structuredData(view, language, detailId = null) {
       isPartOf: {
         "@type": publication.proceedings ? "Book" : "Periodical",
         name: publication.venueTitle[language], isbn: publication.volumeIsbn,
-        issn: publication.issn || publication.eissn,
+        issn: publication.proceedings ? undefined : [publication.issn, publication.eissn].filter(Boolean),
       },
     });
     page.mainEntity = reference(id);
@@ -182,16 +189,40 @@ export function structuredData(view, language, detailId = null) {
   return { "@context": "https://schema.org", "@graph": graph };
 }
 
+// Scholar expects the full text in the same directory as the original-language abstract.
+function paperPdf(id) {
+  return siteOrigin + pathFor("publications", "ru", id) + "article.pdf";
+}
+
+function citationTags(id) {
+  const paper = researchPublications.find((item) => item.id === id);
+  if (!paper || paper.demo) return [];
+  const [firstpage, lastpage] = paper.pages?.split("–") ?? [];
+  const fields = {
+    title: paper.title.ru, author: paper.author.ru, author_institution: paper.affiliation.ru,
+    publication_date: paper.datePublished.replaceAll("-", "/"), language: "ru",
+    journal_title: paper.proceedings ? undefined : paper.venue,
+    conference_title: paper.conference?.ru,
+    issue: paper.issue?.ru.match(/№\s*([^,]+)/)?.[1],
+    volume: paper.issue?.ru.match(/т\. (\d+)/)?.[1],
+    issn: paper.issn || paper.eissn, isbn: paper.volumeIsbn,
+    firstpage, lastpage, doi: paper.doi, pdf_url: paperPdf(id),
+  };
+  return Object.entries(fields).filter(([, value]) => value).map(([key, value]) =>
+    `<meta data-seo name="citation_${key}" content="${escapeHtml(value)}" />`);
+}
+
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 }
 
-export function headMarkup(view, language, detailId = null) {
+export function headMarkup(view, language, detailId = null, stack) {
   const meta = pageMeta(view, language, detailId);
   const other = language === "ru" ? "en" : "ru";
   const image = `${siteOrigin}/social-preview.png`;
-  const json = JSON.stringify(structuredData(view, language, detailId)).replace(/</g, "\\u003c");
+  const json = JSON.stringify(structuredData(view, language, detailId, stack)).replace(/</g, "\\u003c");
   return [
+    ...(view === "publications" && detailId && language === "ru" ? citationTags(detailId) : []),
     `<title data-seo>${escapeHtml(meta.title)}</title>`,
     `<meta data-seo name="description" content="${escapeHtml(meta.description)}" />`,
     `<meta data-seo name="author" content="${authorName[language]}" />`,

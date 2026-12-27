@@ -1,8 +1,9 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import React from "react";
 import { renderToString } from "react-dom/server";
 import { createServer } from "vite";
+import paperDetails from "../src/publicationDetails.json" with { type: "json" };
 import projects from "../src/projects.js";
 import researchPublications from "../src/publications.js";
 import { headMarkup, siteRoutes } from "../src/seo.js";
@@ -26,11 +27,14 @@ try {
     }));
     const page = template
       .replace('<html lang="en">', `<html lang="${language}">`)
-      .replace(/<!-- SEO_HEAD_START -->[\s\S]*?<!-- SEO_HEAD_END -->/, () => headMarkup(view, language, id))
+      .replace(/<!-- SEO_HEAD_START -->[\s\S]*?<!-- SEO_HEAD_END -->/, () => headMarkup(view, language, id, projectDetails[id]?.stack))
       .replace('<div id="root"></div>', () => `<div id="root">${html}</div>`);
     const destination = join(dist, path, "index.html");
     await mkdir(join(dist, path), { recursive: true });
     await writeFile(destination, page);
+    if (view === "publications" && id && language === "ru") {
+      await copyFile(join(dist, "publications", id + ".pdf"), join(dist, path, "article.pdf"));
+    }
   }
 } finally {
   await vite.close();
@@ -47,6 +51,10 @@ function formatLink({ view, id, title, description, url, language }) {
   const label = id && view === "projects" ? projectNames.get(id)
     : id && view === "publications" ? publicationNames.get(id)[language]
       : title;
+  if (view === "publications" && id) {
+    const paper = researchPublications.find((item) => item.id === id);
+    description = [paper.venueTitle[language], paper.datePublished.slice(0, 4), paper.doi && "DOI " + paper.doi, paperDetails[id].keywords[language]].filter(Boolean).join(" · ");
+  }
   return `- [${label.replace(/[\[\]\\]/g, "\\$&")}](${url}): ${description}`;
 }
 
@@ -54,6 +62,9 @@ const llms = [
   "# Andrey Zakharov / Андрей Захаров",
   "",
   "> Official bilingual portfolio of Andrey Zakharov (TheAndreyZakharov), Research and Development Software Engineer. Официальное двуязычное портфолио Андрея Захарова, инженера по исследованиям и разработке программного обеспечения.",
+  "",
+  "Andrey Sergeevich Zakharov / Захаров Андрей Сергеевич · ORCID 0009-0005-4280-8352 · SUAI / ГУАП.",
+  "Each publication page includes an abstract, keywords and a citation. Original papers are in Russian. Страницы публикаций содержат аннотации, ключевые слова и выходные данные.",
   "",
   "English and Russian pages have separate URLs. Project pages cover the problem, roles, technologies, implementation, results and links to the source repositories.",
   "Русские и английские страницы имеют отдельные адреса. На страницах проектов указаны задачи, роли, технологии, выполненные работы, результаты и ссылки на исходный код.",
