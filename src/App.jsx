@@ -417,6 +417,44 @@ function ResumeViewer({ resume, initialLanguage, theme, text, onClose, onStartCl
 }
 
 function SiteHeader({ language, theme, themeMode, setThemeMode, changeLanguage, view, projectId, publicationId, text, onNavigate }) {
+  const innerRef = useRef(null);
+  useLayoutEffect(() => {
+    const inner = innerRef.current;
+    const header = inner.parentElement;
+    const nav = inner.querySelector(".site-nav");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let previous;
+    let movement;
+    let expansion;
+
+    const observer = new ResizeObserver(() => {
+      // Layout offsets exclude transforms, even when a resize reverses mid-animation.
+      const row = getComputedStyle(nav).gridRowStart;
+      const height = inner.offsetHeight + header.offsetHeight - header.clientHeight;
+      const x = nav.offsetLeft + (nav.offsetWidth - header.clientWidth) / 2;
+      const y = nav.offsetTop;
+      if (previous && previous.row !== row && !reducedMotion.matches) {
+        const matrix = getComputedStyle(nav).transform;
+        const transform = new DOMMatrixReadOnly(matrix === "none" ? undefined : matrix);
+        const dx = previous.x - x + transform.m41;
+        const dy = previous.y - y + transform.m42;
+        const startHeight = expansion?.playState === "running" ? header.offsetHeight : previous.height;
+        movement?.cancel();
+        expansion?.cancel();
+        const timing = { duration: 340, easing: "cubic-bezier(.22, .75, .25, 1)" };
+        movement = nav.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], timing);
+        expansion = header.animate([{ height: `${startHeight}px` }, { height: `${height}px` }], timing);
+      }
+      previous = { x, y, height, row };
+    });
+    observer.observe(inner);
+    return () => {
+      observer.disconnect();
+      movement?.cancel();
+      expansion?.cancel();
+    };
+  }, []);
+
   const activeView = view;
   const navigation = [
     ["socials", text.socialsPageTitle, language === "ru" ? "Соцсети" : "Socials"],
@@ -433,7 +471,7 @@ function SiteHeader({ language, theme, themeMode, setThemeMode, changeLanguage, 
 
   return (
     <header className="site-header" data-theme={theme}>
-      <div className="site-header__inner">
+      <div className="site-header__inner" ref={innerRef}>
         <a className={`site-brand ${activeView === "home" ? "site-brand--active" : ""}`} href={pathFor("home", language)} onClick={(event) => handleInternalLink(event, () => onNavigate("home"))} aria-label={language === "ru" ? "На главную — Андрей Захаров" : "Home — Andrey Zakharov"} aria-current={activeView === "home" ? "page" : undefined}>
           <span className="site-brand__logo" aria-hidden="true">
             <img className="site-brand__logo-light" src="/logo.png" alt="" />
