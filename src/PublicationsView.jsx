@@ -16,15 +16,25 @@ function fields(paper, language) {
   return [
     [!ru && "Original title", !ru && paper.title.ru],
     [ru ? "Авторы" : "Authors", paper.author[language]],
+    ["Original authors", !ru && paper.author?.ru !== paper.author?.en && paper.author?.ru],
     [ru ? "Организация" : "Affiliation", paper.affiliation?.[language]],
+    ["Original affiliation", !ru && paper.affiliation?.ru !== paper.affiliation?.en && paper.affiliation?.ru],
     [ru ? "Научный руководитель" : "Supervisor", paper.supervisor?.[language]],
+    ["Original supervisor", !ru && paper.supervisor?.ru !== paper.supervisor?.en && paper.supervisor?.ru],
     [ru ? "Конференция" : "Conference", paper.conference?.[language]],
+    ["Original conference", !ru && paper.conference?.ru !== paper.conference?.en && paper.conference?.ru],
     [ru ? "Место и даты" : "Location and dates", paper.event?.[language]],
+    ["Original location and dates", !ru && paper.event?.ru !== paper.event?.en && paper.event?.ru],
     [ru ? "Издание" : "Publication", paper.venueTitle[language]],
+    ["Original publication", !ru && paper.venueTitle?.ru !== paper.venueTitle?.en && paper.venueTitle?.ru],
     [ru ? "Издательство" : "Publisher", paper.publisher?.[language]],
+    ["Original publisher", !ru && paper.publisher?.ru !== paper.publisher?.en && paper.publisher?.ru],
     [ru ? "Выпуск" : "Issue", paper.issue?.[language]],
-    [ru ? "Рубрика" : "Section", paper.section],
-    [ru ? "Ответственный редактор" : "Editor", paper.editor],
+    ["Original issue", !ru && paper.issue?.ru !== paper.issue?.en && paper.issue?.ru],
+    [ru ? "Рубрика" : "Section", paper.section?.[language]],
+    ["Original section", !ru && paper.section?.ru !== paper.section?.en && paper.section?.ru],
+    [ru ? "Ответственный редактор" : "Editor", paper.editor?.[language]],
+    ["Original editor", !ru && paper.editor?.ru !== paper.editor?.en && paper.editor?.ru],
     [ru ? "Страница программы" : "Program page", paper.programPage],
     [ru ? "Размещение в eLIBRARY" : "Added to eLIBRARY", paper.indexed],
     [paper.dateLabel?.[language] ?? (ru ? "Дата публикации" : "Published"), new Intl.DateTimeFormat(ru ? "ru-RU" : "en-GB", { year: "numeric", month: paper.datePublished.length >= 7 ? "long" : undefined, day: paper.datePublished.length === 10 ? "numeric" : undefined, timeZone: "UTC" }).format(new Date(paper.datePublished))],
@@ -38,10 +48,10 @@ function fields(paper, language) {
   ].filter(([, value]) => value);
 }
 
-function Citation({ paper, language }) {
+function Citation({ paper, language, original }) {
   const ru = language === "ru";
   const [status, setStatus] = useState("");
-  const citation = paper.citation;
+  const citation = ru || original ? paper.citation : paper.citationEn;
 
   async function copy() {
     try {
@@ -54,9 +64,9 @@ function Citation({ paper, language }) {
 
   return (
     <div>
-      <dt>{ru ? "Выходные данные" : "Citation"}</dt>
+      <dt>{ru ? "Выходные данные" : original ? "Original citation" : "Citation"}</dt>
       <dd className="publication-citation">
-        <span>{citation}</span>
+        <span lang={original ? "ru" : language}>{citation}</span>
         <button type="button" className="publication-document" data-copied={status === "copied"} onClick={copy} aria-live="polite">
           {status === "copied" ? (ru ? "Скопировано" : "Copied") : status || (ru ? "Скопировать" : "Copy")}
         </button>
@@ -127,6 +137,7 @@ export default function PublicationsView({ theme, language, text, publicationId,
           <dl className="research-publication__details">
             {fields(current, language).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
             <Citation key={current.id + language} paper={current} language={language} />
+            {!ru && <Citation key={current.id + "-original"} paper={current} language={language} original />}
           </dl>
           {(current.pdf || current.program) && <div className="publication-actions">
             {current.pdf && <DocumentButton {...documentProps} label={ru ? "Текст статьи" : "Full article"} file={current.pdf} />}
