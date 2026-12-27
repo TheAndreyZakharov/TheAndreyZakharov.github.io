@@ -815,7 +815,7 @@ export default records.map((record) => {
     citationEn,
     section: localized(record.section),
     editor: localized(record.editor),
-    author: { ru: "Захаров Андрей Сергеевич", en: "Andrey S. Zakharov" },
+    author: { ru: "Захаров Андрей Сергеевич", en: "Andrey Sergeevich Zakharov" },
     affiliation: {
       ru: "Санкт-Петербургский государственный университет аэрокосмического приборостроения (ГУАП)",
       en: "Saint Petersburg State University of Aerospace Instrumentation (SUAI)",
@@ -827,7 +827,7 @@ export default records.map((record) => {
     publisher: localized(record.publisherName),
     metaDescription: {
       ru: record.citation,
-      en: `Andrey S. Zakharov. ${record.title.en}. ${translations[record.venue]}, ${translations[record.issue]}.`,
+      en: `Andrey Sergeevich Zakharov. ${record.title.en}. ${translations[record.venue]}, ${translations[record.issue]}.`,
     },
   };
 });
