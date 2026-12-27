@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import "./App.css";
 import ProjectsView from "./ProjectsView.jsx";
-import researchPublications from "./publications.js";
+import PublicationsView from "./PublicationsView.jsx";
 import resumes from "./resumes.js";
 import en from "./locales/en.js";
 import ru from "./locales/ru.js";
@@ -783,28 +783,8 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
       <>
         <SiteHeader language={language} theme={theme} themeMode={themeMode} setThemeMode={setThemeMode} changeLanguage={changeLanguage} view={view} publicationId={publicationId} text={text} onNavigate={navigateView} />
         <main className="page-shell" data-theme={theme}>
-          <section className="profile-card section-page">
-          <header className="resume-page-header"><h1><LanguageText>{text.publicationsTitle}</LanguageText></h1></header>
-          <div className="research-publications">
-            {researchPublications.length === 0 && <p className="section-page__intro"><LanguageText>{text.publicationsPlaceholder}</LanguageText></p>}
-            {researchPublications.filter((publication) => !publicationId || publication.id === publicationId).map((publication) => (
-              <article className="research-publication" id={publication.id} key={publication.id}>
-                <header className="research-publication__header">
-                  <span className="research-publication__type"><LanguageText>{publication.type[language]}</LanguageText></span>
-                  <time className="research-publication__date"><LanguageText>{publication.proceedingsDate[language]}</LanguageText></time>
-                  <h2><LanguageText>{publicationId ? publication.title[language] : <a href={pathFor("publications", language, publication.id)} onClick={(event) => handleInternalLink(event, () => navigatePublication(publication.id))}>{publication.title[language]}</a>}</LanguageText></h2>
-                </header>
-                <dl className="research-publication__details">
-                  <div><dt><LanguageText>{text.researchAuthor}</LanguageText></dt><dd><LanguageText>{publication.author[language]}</LanguageText></dd></div>
-                  <div><dt><LanguageText>{text.researchSupervisor}</LanguageText></dt><dd><LanguageText>{publication.supervisor[language]}</LanguageText></dd></div>
-                  <div><dt><LanguageText>{text.researchPublishedIn}</LanguageText></dt><dd><LanguageText>{publication.publishedIn[language]}</LanguageText></dd></div>
-                  <div><dt><LanguageText>{text.researchIsbn}</LanguageText></dt><dd><LanguageText>{publication.isbn[language]}</LanguageText></dd></div>
-                  <div><dt><LanguageText>{text.researchUdc}</LanguageText></dt><dd><LanguageText>{publication.udc}</LanguageText></dd></div>
-                </dl>
-              </article>
-            ))}
-          </div>
-          </section>
+          <PublicationsView language={language} text={text} publicationId={publicationId}
+            onOpen={(event, id) => handleInternalLink(event, () => navigatePublication(id))} />
         </main>
       </>
     );

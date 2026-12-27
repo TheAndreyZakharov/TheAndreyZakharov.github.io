@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef } from "react";
 import projects, { projectRepositories } from "./projects.js";
 import { pathFor } from "./seo.js";
 import ProjectGallery from "./ProjectGallery.jsx";
-import SearchOptions from "./SearchOptions.jsx";
+import CatalogSearch from "./CatalogSearch.jsx";
 
 const projectLogos = {
   "prism-ai": "prism-ai.webp",
@@ -137,7 +137,6 @@ function ProjectCatalog({ language, text, details, searchUnavailable, query, onQ
       .map((term) => term.replace(/[.*+?^$(){}|[\]\\]/g, "\\$&")).join("|") + ")", "giu")
     : null;
   const waitingForStack = searching && !details && !searchUnavailable;
-  const hasActiveOptions = options.years.length > 0 || options.sort !== "newest";
   const results = projects.flatMap((project) => {
     const { start, end } = projectPeriodById.get(project.id);
     if (options.years.length && !options.years.some((year) => start <= year && year <= end)) return [];
@@ -168,31 +167,8 @@ function ProjectCatalog({ language, text, details, searchUnavailable, query, onQ
         <ProjectSummary text={text} language={language} />
       </header>
       <div className="projects-catalog__toolbar">
-        <SearchOptions label={text.projectSearchOptions} active={hasActiveOptions} search={(
-          <label className="project-search">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3" /><path d="m15.5 15.5 5 5" /></svg>
-            <input className="language-text-control" type="search" value={query} onChange={(event) => onQuery(event.target.value)} placeholder={text.projectsSearch} aria-label={text.projectsSearch} />
-          </label>
-        )}>
-          <fieldset className="search-options__group">
-            <legend>{text.projectSortLabel}</legend>
-            {Object.entries(text.projectSortOptions).map(([value, label]) => (
-              <label key={value}><input type="radio" name="project-sort" value={value} checked={options.sort === value} onChange={() => onOptions((current) => ({ ...current, sort: value }))} />{label}</label>
-            ))}
-          </fieldset>
-          <fieldset className="search-options__group">
-            <legend>{text.projectFilterYears}</legend>
-            <div className="search-options__years">
-              {projectCountsByYear.map(({ year }) => (
-                <label key={year}><input type="checkbox" checked={options.years.includes(year)} onChange={() => onOptions((current) => ({
-                  ...current,
-                  years: current.years.includes(year) ? current.years.filter((item) => item !== year) : [...current.years, year],
-                }))} />{year}</label>
-              ))}
-            </div>
-          </fieldset>
-          {hasActiveOptions && <button className="search-options__reset" type="button" onClick={() => onOptions({ sort: "newest", years: [] })}>{text.searchOptionsReset}</button>}
-        </SearchOptions>
+        <CatalogSearch text={text} query={query} onQuery={onQuery} options={options} onOptions={onOptions}
+          years={projectCountsByYear.map(({ year }) => year)} sortLabel={text.projectSortLabel} yearLabel={text.projectFilterYears} />
         <p className="search-options__results" role="status">
           {(searching || options.years.length > 0) && <LanguageText>{waitingForStack ? text.projectsSearchLoading : text.projectsResults + " " + results.length + " / " + projects.length}</LanguageText>}
         </p>

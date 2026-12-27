@@ -42,11 +42,11 @@ export function pageMeta(view, language, detailId = null) {
     title: `${publication.title[language]} — ${authorName[language]}`,
     description: publication.metaDescription[language],
     url: `${siteOrigin}${pathFor(view, language, detailId)}`,
-    noindex: false,
+    noindex: Boolean(publication.demo),
   };
   const [title, description] = pageCopy[language][view];
   // The patents section is a placeholder until it has its own records.
-  const noindex = view === "patents" || (view === "publications" && researchPublications.length === 0);
+  const noindex = view === "patents" || (view === "publications" && researchPublications.every((item) => item.demo));
   return { title, description, url: `${siteOrigin}${pathFor(view, language)}`, noindex };
 }
 
@@ -154,7 +154,7 @@ export function structuredData(view, language, detailId = null) {
     )));
     page.mainEntity = reference(id);
   }
-  if (publication) {
+  if (publication && !publication.demo) {
     const id = `${meta.url}#article`;
     graph.push({
       "@type": "ScholarlyArticle", "@id": id, url: meta.url,
@@ -165,9 +165,9 @@ export function structuredData(view, language, detailId = null) {
       isPartOf: { "@type": "Book", name: publication.venueTitle[language], isbn: publication.volumeIsbn },
     });
     page.mainEntity = reference(id);
-  } else if (view === "publications" && researchPublications.length > 0) {
+  } else if (view === "publications" && !meta.noindex) {
     const id = `${meta.url}#publications`;
-    graph.push(itemList(id, researchPublications.map((item) => ({
+    graph.push(itemList(id, researchPublications.filter((item) => !item.demo).map((item) => ({
       name: item.title[language], url: `${siteOrigin}${pathFor("publications", language, item.id)}`,
     }))));
     page.mainEntity = reference(id);
@@ -194,7 +194,7 @@ export function headMarkup(view, language, detailId = null) {
     `<link data-seo rel="alternate" hreflang="${other}" href="${siteOrigin}${pathFor(view, other, detailId)}" />`,
     `<link data-seo rel="alternate" hreflang="x-default" href="${siteOrigin}${pathFor(view, "en", detailId)}" />`,
     `<link data-seo rel="describedby" type="text/plain" href="/llms.txt" />`,
-    `<meta data-seo property="og:type" content="${view === "home" ? "profile" : view === "publications" && detailId ? "article" : "website"}" />`,
+    `<meta data-seo property="og:type" content="${view === "home" ? "profile" : view === "publications" && detailId && !meta.noindex ? "article" : "website"}" />`,
     `<meta data-seo property="og:site_name" content="Andrey Zakharov" />`,
     `<meta data-seo property="og:locale" content="${language === "ru" ? "ru_RU" : "en_US"}" />`,
     `<meta data-seo property="og:locale:alternate" content="${language === "ru" ? "en_US" : "ru_RU"}" />`,
