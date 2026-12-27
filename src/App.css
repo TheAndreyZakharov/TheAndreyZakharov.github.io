@@ -283,7 +283,7 @@ h1 { margin-bottom: 10px; color: var(--text); font-family: "Manrope", Arial, san
   inset-block-start: calc(100% + 7px);
   inset-inline-end: 0;
   display: grid;
-  grid-template-rows: 1fr;
+  grid-template-rows: 0fr;
   width: min(100%, 370px);
   border-radius: 16px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, .14);
@@ -857,7 +857,7 @@ html[data-theme="dark"]::view-transition, html[data-theme="dark"]::view-transiti
 @media (max-width: 680px) {
   .projects-page { padding: 14px 14px 26px; }
   .projects-page.project-card { padding-top: 48px; }
-  .search-options__panel { position: static; grid-column: 1 / -1; grid-template-rows: 0fr; width: 100%; box-shadow: none; transform: none; }
+  .search-options__panel { position: static; grid-column: 1 / -1; width: 100%; box-shadow: none; transform: none; }
   .search-options__panel-content { max-height: none; margin-top: 7px; }
   .project-list { gap: 10px; }
   .project-card__head { flex-wrap: wrap; gap: 9px; }
