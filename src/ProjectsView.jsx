@@ -1,3 +1,4 @@
+import animateLayout from "./animateLayout.js";
 import { Fragment, useRef } from "react";
 import CatalogBack from "./CatalogBack.jsx";
 import projects, { projectRepositories } from "./projects.js";
@@ -50,7 +51,7 @@ function ProjectSummary({ text, language }) {
   const yearUnit = text.projectsYearUnits[new Intl.PluralRules(language).select(duration)];
 
   return (
-    <div className="projects-summary">
+    <div ref={animateLayout} className="projects-summary">
       <div><strong>{projects.length}</strong><LanguageText>{text.projectsTotal}</LanguageText></div>
       <div>
         <strong>{duration}<span className="projects-summary__duration-unit language-text">&nbsp;{yearUnit}</span></strong>
@@ -176,7 +177,7 @@ function ProjectCatalog({ language, text, details, searchUnavailable, query, onQ
       </div>
       {searchUnavailable && searching && !details && <p className="projects-catalog__empty"><LanguageText>{text.projectsSearchUnavailable}</LanguageText></p>}
       {waitingForStack ? null : results.length > 0 ? (
-        <div className="project-list" data-search-active={searching ? "" : undefined}>
+        <div ref={animateLayout} className="project-list" data-search-active={searching ? "" : undefined}>
           {results.map(({ project, matchingTags }, index) => (
             <article className="project-tile" id={project.id} key={project.id}>
               <div className="project-tile__surface">

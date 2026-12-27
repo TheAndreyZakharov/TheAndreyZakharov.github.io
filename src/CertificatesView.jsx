@@ -1,3 +1,4 @@
+import animateLayout from "./animateLayout.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import certificateManifest from "./certificates.json";
 
@@ -269,7 +270,7 @@ function CertificatesView({ theme, text, language }) {
       <section className="profile-card certificate-page">
         <div className="certificate-page__content">
         <header className="certificate-page-header"><h1><LanguageText>{text.certificatePageTitle}</LanguageText></h1></header>
-        <div className="certificate-summary">
+        <div ref={animateLayout} className="certificate-summary">
           <div><strong>{certificateManifest.totalDocuments}</strong><span><LanguageText>{text.totalDocuments}</LanguageText></span></div>
           <div><strong>{certificateManifest.providers.length}</strong><span><LanguageText>{text.totalPlatforms}</LanguageText></span></div>
           <div><strong>{certificateManifest.totalPages}</strong><span><LanguageText>{text.totalPages}</LanguageText></span></div>
@@ -297,7 +298,7 @@ function CertificatesView({ theme, text, language }) {
             {visibleProviders.map((provider) => (
               <section className="certificate-group" id={`certificate-provider-${provider.originalIndex}`} key={provider.name}>
                 <div className="certificate-group__heading"><h2>{highlightSearchMatch(provider.name, matchPattern)}</h2><span>{provider.documents.length}</span></div>
-                <div className="certificate-grid">
+                <div ref={animateLayout} className="certificate-grid">
                   {provider.documents.map((certificate) => {
                     const dimensions = certificate.pageDimensions?.[0] ?? { width: 1400, height: 1000 };
                     return (

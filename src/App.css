@@ -179,6 +179,8 @@ button { border: 0; }
 .profile-card.home-page { --home-space: 28px; width: min(100%, 1040px); padding: var(--home-space); }
 .home-page .top-controls { position: static; }
 .home-page .profile-header { padding-top: 16px; }
+/* Keep card offsets local to each responsive group. */
+:is(.home-hero, .projects-summary, .certificate-summary, .social-card-grid, .certificate-grid, .project-list, .research-publications) { position: relative; }
 .home-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(245px, .6fr); align-items: start; gap: var(--home-space); }
 .home-hero__copy { display: flex; min-width: 0; flex-direction: column; justify-content: center; }
 .home-hero .professional-summary { --professional-summary-space: 15px; margin: 0; padding: 0; border: 0; background: transparent; }
@@ -264,6 +266,7 @@ h1 { margin-bottom: 10px; color: var(--text); font-family: "Manrope", Arial, san
 .projects-catalog__toolbar { margin-bottom: var(--section-spacing); }
 .search-options__results, .projects-catalog__empty { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
 .search-options__results:empty { display: none; }
+.search-options__results:not(:empty), .search-options__reset, .projects-catalog__empty { animation: card-in .25s ease; }
 .projects-catalog__empty { padding: 15px 0; text-align: center; }
 .project-search { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 42px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: var(--soft); }
 .project-search:focus-within { border-color: var(--text); color: var(--text); background: var(--soft-hover); }
@@ -747,6 +750,8 @@ h2 { margin: 0; color: var(--text); font-family: "Manrope", Arial, sans-serif; f
 html:has(.publication-viewer[open]) { overflow: hidden; }
 .publication-viewer:not([open]) { display: none; }
 dialog.publication-viewer { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; background: transparent; border: 0; }
+.publication-viewer[open]::backdrop { animation: viewer-in .38s ease; }
+.publication-viewer.certificate-viewer--closing::backdrop { animation: viewer-out .3s ease both; }
 .publication-viewer::backdrop { background: rgba(15,15,15,.72); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .publication-viewer .certificate-viewer__panel { width: min(100%, 840px); height: 100%; max-height: none; grid-template-rows: auto minmax(0, 1fr); overflow-wrap: anywhere; }
 .publication-sheet { overflow: hidden; border-radius: 12px; background: white; }

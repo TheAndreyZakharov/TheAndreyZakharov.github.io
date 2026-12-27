@@ -1,3 +1,4 @@
+import animateLayout from "./animateLayout.js";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import "./App.css";
 import ProjectsView from "./ProjectsView.jsx";
@@ -230,7 +231,7 @@ function SocialsView({ theme, text, language }) {
 
         <section className="social-section" aria-labelledby="main-contacts-title">
           <div className="section-divider"><span id="main-contacts-title"><LanguageText>{text.mainContacts}</LanguageText></span></div>
-          <nav className="social-links social-card-grid" aria-label={text.mainContacts}>
+          <nav ref={animateLayout} className="social-links social-card-grid" aria-label={text.mainContacts}>
             {contactLinks.map((link) => <SocialCard key={link.name} language={language} link={link.name === "Email" ? { ...link, name: text.email } : link} />)}
           </nav>
         </section>
@@ -244,7 +245,7 @@ function SocialsView({ theme, text, language }) {
               </button>
             </div>
           </div>
-          <div className="other-links-panel" id="other-links-panel"><div className="other-links-panel__inner"><p className="other-links-panel__intro"><LanguageText>{text.otherAccountsIntro}</LanguageText><br /><span className="other-links-panel__note"><LanguageText>{text.otherAccountsNote}</LanguageText></span></p><nav className="social-links social-card-grid" aria-label={text.otherAccounts}>{otherLinks.map((link, index) => <SocialCard key={link.url} language={language} link={link} style={otherCardStyle(index)} />)}</nav></div></div>
+          <div className="other-links-panel" id="other-links-panel"><div className="other-links-panel__inner"><p className="other-links-panel__intro"><LanguageText>{text.otherAccountsIntro}</LanguageText><br /><span className="other-links-panel__note"><LanguageText>{text.otherAccountsNote}</LanguageText></span></p><nav ref={animateLayout} className="social-links social-card-grid" aria-label={text.otherAccounts}>{otherLinks.map((link, index) => <SocialCard key={link.url} language={language} link={link} style={otherCardStyle(index)} />)}</nav></div></div>
         </section>
       </section>
     </main>
@@ -847,7 +848,7 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
       <SiteHeader language={language} theme={theme} themeMode={themeMode} setThemeMode={setThemeMode} changeLanguage={changeLanguage} view={view} text={text} onNavigate={navigateView} />
       <main className={`page-shell ${languageTransitioning ? "language-transitioning" : ""}`} data-theme={theme}>
         <section className="profile-card home-page">
-          <div className="home-hero">
+          <div ref={animateLayout} className="home-hero">
             <div className="home-hero__copy">
               <section className="professional-summary" aria-label={language === "ru" ? "Обо мне" : "About me"}>
                 <div className="professional-summary__content">

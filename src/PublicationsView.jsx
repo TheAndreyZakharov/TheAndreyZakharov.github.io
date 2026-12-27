@@ -1,3 +1,4 @@
+import animateLayout from "./animateLayout.js";
 import CatalogBack from "./CatalogBack.jsx";
 import { useRef, useState } from "react";
 import CatalogSearch from "./CatalogSearch.jsx";
@@ -32,14 +33,26 @@ function fields(paper, language) {
 
 function DocumentButton({ label, file, theme, text, title }) {
   const dialog = useRef(null);
+  const [closing, setClosing] = useState(false);
+  const close = () => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) dialog.current.close();
+    else setClosing(true);
+  };
   return (
     <>
       <button className="publication-document" type="button" aria-haspopup="dialog" onClick={() => dialog.current.showModal()}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h4" /></svg>
         {label}
       </button>
-      <dialog ref={dialog} className="publication-viewer certificate-viewer" data-theme={theme} aria-label={label}
-        onClick={(event) => { if (event.target === dialog.current) dialog.current.close(); }}>
+      <dialog ref={dialog} className={`publication-viewer certificate-viewer${closing ? " certificate-viewer--closing" : ""}`} data-theme={theme} aria-label={label}
+        onCancel={(event) => { event.preventDefault(); close(); }}
+        onAnimationEnd={(event) => {
+          if (event.target === dialog.current && event.animationName === "viewer-out") {
+            dialog.current.close();
+            setClosing(false);
+          }
+        }}
+        onClick={(event) => { if (event.target === dialog.current) close(); }}>
         <div className="certificate-viewer__panel">
           <div className="certificate-viewer__header">
             <div><strong>{label}</strong><small>{title}</small></div>
@@ -47,7 +60,7 @@ function DocumentButton({ label, file, theme, text, title }) {
               {file && <a className="resume-viewer__action" href={file} download aria-label={text.download} title={text.download}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" /></svg>
               </a>}
-              <button type="button" className="resume-viewer__action" aria-label={text.close} title={text.close} onClick={() => dialog.current.close()}>
+              <button type="button" className="resume-viewer__action" aria-label={text.close} title={text.close} onClick={close}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
               </button>
             </div>
@@ -105,7 +118,7 @@ export default function PublicationsView({ theme, language, text, publicationId,
     <section className="profile-card section-page projects-page publication-index">
       <header className="resume-page-header">
         <h1><span className="language-text">{text.publicationsTitle}</span></h1>
-        <div className="projects-summary">
+        <div ref={animateLayout} className="projects-summary">
           <div>
             <strong>{publications.length}</strong>
             <span className="language-text">{ru ? "Всего работ" : "Total publications"}</span>
@@ -121,7 +134,7 @@ export default function PublicationsView({ theme, language, text, publicationId,
           {Boolean(terms.length || options.years.length) && `${text.projectsResults} ${results.length} / ${publications.length}`}
         </p>
       </div>
-      <div className="research-publications">
+      <div ref={animateLayout} className="research-publications">
         {results.map((paper) => (
           <a key={paper.id} className="publication-row" href={pathFor("publications", language, paper.id)} onClick={(event) => onOpen(event, paper.id)}>
             <time dateTime={paper.datePublished}>{yearOf(paper)}</time>
