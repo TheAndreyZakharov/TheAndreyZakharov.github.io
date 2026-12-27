@@ -310,7 +310,6 @@ function ResumeList({ text, onPreview }) {
                       }) : undefined}
                     >
                       <ResumeActionIcon preview={preview} />
-                      <span className="resume-list__action-label" aria-hidden="true"><LanguageText>{label}</LanguageText></span>
                     </a>
                   );
                 })}

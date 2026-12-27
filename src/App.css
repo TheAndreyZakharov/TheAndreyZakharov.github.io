@@ -548,10 +548,10 @@ h2 { margin: 0; color: var(--text); font-family: "Manrope", Arial, sans-serif; f
 .resume-list__row + .resume-list__row { border-block-start: 1px solid var(--line); }
 .resume-list__role { font-family: "Manrope", sans-serif; font-size: clamp(13px, 1.5vw, 16px); font-weight: 720; line-height: 1.3; letter-spacing: -.025em; overflow-wrap: anywhere; }
 .resume-list__actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
-.resume-list__action { display: inline-flex; min-height: 36px; align-items: center; justify-content: center; gap: 6px; padding: 0 10px; border: 1px solid transparent; border-radius: 999px; color: var(--text); background: var(--soft); font-size: 12px; font-weight: 650; white-space: nowrap; transition: background-color .2s ease, border-color .2s ease; }
+.resume-list__action { display: grid; width: 38px; height: 38px; place-items: center; border: 1px solid transparent; border-radius: 50%; color: var(--text); background: var(--soft); transition: background-color .2s ease, border-color .2s ease; }
 .resume-list__action:is(:hover, :focus-visible) { border-color: var(--line); background: var(--soft-hover); }
 .resume-list__action:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-.resume-list__action svg { flex: 0 0 17px; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+.resume-list__action svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
 .certificate-page { position: relative; }
 .certificate-page { -webkit-backdrop-filter: none; backdrop-filter: none; }
 .certificate-page__content { opacity: 1; animation: certificate-content-in .52s cubic-bezier(.22, 1, .36, 1) both; }
@@ -815,8 +815,6 @@ html[data-theme="dark"]::view-transition, html[data-theme="dark"]::view-transiti
   .project-list { grid-template-columns: minmax(0, 1fr); }
   .project-tile { grid-column: auto; }
   .project-tile__surface { min-height: 200px; }
-  .resume-list__action { width: 38px; min-height: 38px; padding: 0; }
-  .resume-list__action-label { display: none; }
 }
 
 @media (max-width: 680px) {
