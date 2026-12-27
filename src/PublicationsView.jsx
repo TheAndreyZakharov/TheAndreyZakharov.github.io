@@ -13,19 +13,21 @@ const journalCount = publications.filter((paper) => !paper.conference).length;
 
 function fields(paper, language) {
   const ru = language === "ru";
-  const issue = paper.issue[language];
   const year = yearOf(paper);
-  const separateEvent = paper.eventName && paper.eventName !== paper.venue && !paper.proceedings;
+  const withYear = (issue) => issue.includes(String(year)) ? issue : year + " · " + issue;
+  const row = (label, value) => [label, value?.[language], !ru && value?.ru !== value?.en && value?.ru];
   return [
-    ["Original title", !ru && paper.title.ru],
-    [ru ? "Автор" : "Author", paper.author[language]],
-    [ru ? "Научный руководитель" : "Supervisor", paper.supervisor?.[language]],
-    [ru ? "Конференция" : "Conference", separateEvent && paper.conference[language]],
-    [ru ? "Сборник" : "Proceedings", paper.proceedings && paper.venueTitle[language]],
-    [ru ? "Журнал" : "Journal", !paper.proceedings && paper.venueTitle[language]],
-    ["Original publication", !ru && paper.venue !== paper.venueTitle.en && paper.venue],
-    [ru ? "Выпуск" : "Issue", issue.includes(String(year)) ? issue : year + " · " + issue],
-    [ru ? "Объём" : "Length", paper.extent && paper.extent + (ru ? " с." : " pp.")],
+    !ru && row("Title", paper.title),
+    row(ru ? "Тип публикации" : "Type", paper.publicationType),
+    row(ru ? "Язык публикации" : "Language", paper.publicationLanguage),
+    row(ru ? "Автор" : "Author", paper.author),
+    row(ru ? "Научный руководитель" : "Supervisor", paper.supervisor),
+    !paper.proceedings && row(ru ? "Конференция" : "Conference", paper.conference),
+    row(paper.proceedings ? (ru ? "Сборник" : "Proceedings") : (ru ? "Журнал" : "Journal"), paper.venueTitle),
+    row(ru ? "Выпуск" : "Issue", { ru: withYear(paper.issue.ru), en: withYear(paper.issue.en) }),
+    row(ru ? "Издательство" : "Publisher", paper.publisher),
+    row(ru ? "Место издания" : "Place of publication", paper.place),
+    paper.extent && row(ru ? "Объём" : "Length", { ru: paper.extent + " с.", en: paper.extent + " pp." }),
     [ru ? "Страницы" : "Pages", paper.pages],
     ["DOI", paper.doi],
     [paper.proceedings ? (ru ? "DOI сборника" : "Proceedings DOI") : (ru ? "DOI выпуска" : "Issue DOI"), paper.issueDoi],
@@ -36,7 +38,7 @@ function fields(paper, language) {
     [paper.setIsbn ? (ru ? "ISBN части" : "Part ISBN") : "ISBN", paper.volumeIsbn],
     [ru ? "ISBN сборника" : "Set ISBN", paper.setIsbn],
     [ru ? "ISBN (эл.)" : "ISBN (online)", paper.electronicIsbn],
-  ].filter(([, value]) => value);
+  ].filter((item) => item?.[1]);
 }
 
 function Citation({ paper, language, original }) {
@@ -126,7 +128,15 @@ export default function PublicationsView({ theme, language, text, publicationId,
         <article ref={cardRef} className="profile-card section-page projects-page publication-detail">
           <header className="resume-page-header"><h1>{current.title[language]}</h1></header>
           <dl className="research-publication__details">
-            {fields(current, language).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+            {!ru && <div className="publication-columns publication-columns--heading">
+              <dt>Details</dt><dd>English</dd><dd>Original (Russian)</dd>
+            </div>}
+            {fields(current, language).map(([label, value, original]) => (
+              <div key={label} className={original ? "publication-columns" : undefined}>
+                <dt>{label}</dt><dd>{value}</dd>
+                {original && <dd lang="ru">{original}</dd>}
+              </div>
+            ))}
             <Citation key={current.id + language} paper={current} language={language} />
             {!ru && <Citation key={current.id + "-original"} paper={current} language={language} original />}
           </dl>
@@ -143,7 +153,7 @@ export default function PublicationsView({ theme, language, text, publicationId,
   const results = publications.filter((paper) => {
     if (options.years.length && !options.years.includes(yearOf(paper))) return false;
     if (!terms.length) return true;
-    const searchable = [paper.title.ru, paper.title.en, paper.datePublished, paper.citation, paper.citationEn, paper.section?.[language], paper.publisher?.[language], paper.affiliation?.[language], paper.eventName, ...fields(paper, language).flat()].join(" ").toLowerCase();
+    const searchable = [paper.title.ru, paper.title.en, paper.datePublished, paper.citation, paper.citationEn, paper.section?.[language], paper.publisher?.[language], paper.affiliation?.[language], paper.eventName, ...fields(paper, language).flat().filter(Boolean)].join(" ").toLowerCase();
     return terms.every((term) => searchable.includes(term));
   });
   const byName = options.sort.startsWith("name");

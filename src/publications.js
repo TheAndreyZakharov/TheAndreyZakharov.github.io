@@ -12,7 +12,15 @@ const records = [
     "citation": "Захаров А. С. Генеративный искусственный интеллект и промышленные революции: сравнение механизмов влияния на труд // Инновационная наука. 2026. № 11-2-2. С. 76–80.",
     "issn": "2410-6070",
     "udc": "331.5:004.8",
-    "romanizedVenue": "Innovatsionnaya nauka"
+    "romanizedVenue": "Innovatsionnaya nauka",
+    "place": {
+      "ru": "Уфа, Россия",
+      "en": "Ufa, Russia"
+    },
+    "publisher": {
+      "ru": "Аэтерна",
+      "en": "Aeterna"
+    }
   },
   {
     "id": "2026-making-software-development-more-accessible-with-generative",
@@ -26,9 +34,17 @@ const records = [
     "pages": "1241–1251",
     "citation": "Захаров А. С. Доступность разработки программного обеспечения с применением генеративного искусственного интеллекта // Вестник науки. 2026. № 11 (104), т. 4. С. 1241–1251. DOI: 10.68367/34266.",
     "doi": "10.68367/34266",
+    "publisher": {
+      "ru": "ИП Рассказова Любовь Федоровна",
+      "en": "Lyubov F. Rasskazova, sole proprietor"
+    },
     "issn": "2712-8849",
     "udc": "004",
-    "romanizedVenue": "Vestnik nauki"
+    "romanizedVenue": "Vestnik nauki",
+    "place": {
+      "ru": "Тольятти, Россия",
+      "en": "Tolyatti, Russia"
+    }
   },
   {
     "id": "2026-generative-ai-in-recruitment-changing-practices-of",
@@ -49,7 +65,15 @@ const records = [
     },
     "issn": "2072-0297",
     "issnL": "2072-0297",
-    "romanizedVenue": "Molodoy uchenyy"
+    "romanizedVenue": "Molodoy uchenyy",
+    "place": {
+      "ru": "Казань, Россия",
+      "en": "Kazan, Russia"
+    },
+    "publisher": {
+      "ru": "Молодой ученый",
+      "en": "Young Scientist"
+    }
   },
   {
     "id": "2026-how-ai-agents-transform-the-software-development",
@@ -64,7 +88,15 @@ const records = [
     "citation": "Захаров А. С. Трансформация процесса разработки программного обеспечения при использовании агентов искусственного интеллекта // Научный Лидер. 2026. № 47 (300). С. 13–16.",
     "section": "Информационные технологии",
     "eissn": "2713-3168",
-    "romanizedVenue": "Nauchnyy lider"
+    "romanizedVenue": "Nauchnyy lider",
+    "place": {
+      "ru": "Тюмень, Россия",
+      "en": "Tyumen, Russia"
+    },
+    "publisher": {
+      "ru": "Международный издательский дом «ВОРЛДСАЙПАБЛ»",
+      "en": "WorldSciPubl International Publishing House"
+    }
   },
   {
     "id": "2026-the-impact-of-generative-ai-on-learning",
@@ -79,7 +111,15 @@ const records = [
     "citation": "Захаров А. С. Влияние генеративного искусственного интеллекта на практики обучения // Студенческий вестник. 2026. № 42 (422). С. 79–82.",
     "issn": "2686-9810",
     "section": "Педагогика",
-    "romanizedVenue": "Studencheskiy vestnik"
+    "romanizedVenue": "Studencheskiy vestnik",
+    "place": {
+      "ru": "Москва, Россия",
+      "en": "Moscow, Russia"
+    },
+    "publisher": {
+      "ru": "Интернаука",
+      "en": "Internauka"
+    }
   },
   {
     "id": "2026-accelerating-software-development-with-generative-ai-benefits",
@@ -94,7 +134,15 @@ const records = [
     "citation": "Захаров А. С. Ускорение разработки программного обеспечения с применением генеративного искусственного интеллекта: преимущества и ограничения // Актуальные исследования. 2026. № 47 (333), ч. I. С. 18–23. DOI: 10.51635/AI-47-333_Pcio0.",
     "doi": "10.51635/AI-47-333_Pcio0",
     "issn": "2713-1513",
-    "romanizedVenue": "Aktualnye issledovaniya"
+    "romanizedVenue": "Aktualnye issledovaniya",
+    "place": {
+      "ru": "Белгород, Россия",
+      "en": "Belgorod, Russia"
+    },
+    "publisher": {
+      "ru": "Агентство перспективных научных исследований",
+      "en": "Agency for Advanced Research"
+    }
   },
   {
     "id": "2026-trends-in-the-use-of-digital-technologies",
@@ -109,7 +157,15 @@ const records = [
     "issn": "2225-1545",
     "extent": 9,
     "udc": "338:004(470+571)",
-    "romanizedVenue": "Ekonomika i sotsium"
+    "romanizedVenue": "Ekonomika i sotsium",
+    "place": {
+      "ru": "Саратов, Россия",
+      "en": "Saratov, Russia"
+    },
+    "publisher": {
+      "ru": "Институт управления и социально-экономического развития",
+      "en": "Institute of Management and Socioeconomic Development"
+    }
   },
   {
     "id": "2026-changes-in-knowledge-assessment-in-the-age",
@@ -123,7 +179,15 @@ const records = [
     "pages": "122–127",
     "citation": "Захаров А. С. Изменение форм контроля знаний в условиях доступности генеративного искусственного интеллекта // Студенческий. 2026. № 37 (375). С. 122–127.",
     "issn": "2541-9412",
-    "romanizedVenue": "Studencheskiy"
+    "romanizedVenue": "Studencheskiy",
+    "place": {
+      "ru": "Новосибирск, Россия",
+      "en": "Novosibirsk, Russia"
+    },
+    "publisher": {
+      "ru": "СибАК",
+      "en": "SibAK"
+    }
   },
   {
     "id": "2026-digital-and-ai-literacy-requirements-for-using",
@@ -138,7 +202,15 @@ const records = [
     "citation": "Захаров А. С. Требования к цифровой и ИИ-грамотности при использовании генеративных моделей // Студенческий форум. 2026. № 37 (388). С. 6–10.",
     "issn": "2542-2162",
     "section": "Педагогика",
-    "romanizedVenue": "Studencheskiy forum"
+    "romanizedVenue": "Studencheskiy forum",
+    "place": {
+      "ru": "Москва, Россия",
+      "en": "Moscow, Russia"
+    },
+    "publisher": {
+      "ru": "МЦНО",
+      "en": "International Centre for Science and Education"
+    }
   },
   {
     "id": "2026-game-worlds-as-a-tool-for-visualising",
@@ -154,7 +226,15 @@ const records = [
     "doi": "10.58351/2949-2041.2026.40.11.010",
     "issn": "2949-2041",
     "issueDoi": "10.58351/2949-2041.2026.40.11.001",
-    "romanizedVenue": "Vektor nauchnoy mysli"
+    "romanizedVenue": "Vektor nauchnoy mysli",
+    "place": {
+      "ru": "Санкт-Петербург, Россия",
+      "en": "Saint Petersburg, Russia"
+    },
+    "publisher": {
+      "ru": "МИПИ им. Ломоносова",
+      "en": "Lomonosov International Institute for Advanced Research"
+    }
   },
   {
     "id": "2026-comparing-local-and-cloud-based-ai-models",
@@ -169,7 +249,15 @@ const records = [
     "issn": "2412-9682",
     "extent": 9,
     "udc": "004.8",
-    "romanizedVenue": "Teoriya i praktika sovremennoy nauki"
+    "romanizedVenue": "Teoriya i praktika sovremennoy nauki",
+    "place": {
+      "ru": "Саратов, Россия",
+      "en": "Saratov, Russia"
+    },
+    "publisher": {
+      "ru": "Институт управления и социально-экономического развития",
+      "en": "Institute of Management and Socioeconomic Development"
+    }
   },
   {
     "id": "2026-a-hybrid-personal-computing-model-interaction-between",
@@ -184,7 +272,15 @@ const records = [
     "issn": "2500-4050",
     "extent": 9,
     "udc": "004.8",
-    "romanizedVenue": "Forum molodykh uchenykh"
+    "romanizedVenue": "Forum molodykh uchenykh",
+    "place": {
+      "ru": "Саратов, Россия",
+      "en": "Saratov, Russia"
+    },
+    "publisher": {
+      "ru": "Институт управления и социально-экономического развития",
+      "en": "Institute of Management and Socioeconomic Development"
+    }
   },
   {
     "id": "2026-changing-models-of-personal-computer-ownership-drivers",
@@ -200,7 +296,15 @@ const records = [
     "issn": "2587-6244",
     "udc": "004.382.7",
     "section": "Информационные и коммуникативные технологии",
-    "romanizedVenue": "Alleya nauki"
+    "romanizedVenue": "Alleya nauki",
+    "place": {
+      "ru": "Россия",
+      "en": "Russia"
+    },
+    "publisher": {
+      "ru": "Аллея Науки",
+      "en": "Alley of Science"
+    }
   },
   {
     "id": "2026-cloud-service-adoption-in-the-russian-economy",
@@ -215,7 +319,15 @@ const records = [
     "citation": "Захаров А. С. Распространение облачных сервисов в российской экономике: динамика и место среди других цифровых технологий // Научные высказывания. 2026. № 19 (106). С. 39–42. URL: https://nvjournal.ru/article/1276-rasprostranenie-oblachnikh-servisov-v-rossijs/ (дата обращения: 19.12.2026).",
     "issn": "2782-3121",
     "section": "Экономика и управление",
-    "romanizedVenue": "Nauchnye vyskazyvaniya"
+    "romanizedVenue": "Nauchnye vyskazyvaniya",
+    "place": {
+      "ru": "Москва, Россия",
+      "en": "Moscow, Russia"
+    },
+    "publisher": {
+      "ru": "ИП Румянцев Антон Алексеевич",
+      "en": "Anton A. Rumyantsev, sole proprietor"
+    }
   },
   {
     "id": "2026-ai-adoption-and-applications-in-russian-organisations",
@@ -231,7 +343,15 @@ const records = [
     "doi": "10.37539/2949-1991.2026.46.11.021",
     "issn": "2949-1991",
     "issueDoi": "10.37539/2949-1991.2026.46.11.001",
-    "romanizedVenue": "Flagman nauki"
+    "romanizedVenue": "Flagman nauki",
+    "place": {
+      "ru": "Санкт-Петербург, Россия",
+      "en": "Saint Petersburg, Russia"
+    },
+    "publisher": {
+      "ru": "ГНИИ «Нацразвитие»",
+      "en": "National Development Research Institute"
+    }
   },
   {
     "id": "2026-digital-technology-use-in-russia-trends-and",
@@ -246,7 +366,15 @@ const records = [
     "citation": "Захаров А. С. Использование цифровых технологий населением России: динамика и возрастные различия // Матрица научного познания. 2026. № 11-2. С. 277–284.",
     "issn": "2541-8084",
     "udc": "316.77",
-    "romanizedVenue": "Matritsa nauchnogo poznaniya"
+    "romanizedVenue": "Matritsa nauchnogo poznaniya",
+    "place": {
+      "ru": "Уфа, Россия",
+      "en": "Ufa, Russia"
+    },
+    "publisher": {
+      "ru": "Омега сайнс",
+      "en": "Omega Science"
+    }
   },
   {
     "id": "2026-changing-patterns-of-internet-use-in-russia",
@@ -261,7 +389,15 @@ const records = [
     "citation": "Захаров А. С. Изменение практик использования интернета населением России // Академическая публицистика. 2026. № 11-2. С. 730–738.",
     "issn": "2541-8076",
     "udc": "316.77",
-    "romanizedVenue": "Akademicheskaya publitsistika"
+    "romanizedVenue": "Akademicheskaya publitsistika",
+    "place": {
+      "ru": "Уфа, Россия",
+      "en": "Ufa, Russia"
+    },
+    "publisher": {
+      "ru": "Аэтерна",
+      "en": "Aeterna"
+    }
   },
   {
     "id": "2026-chiplet-architecture-as-a-direction-for-modern",
@@ -278,7 +414,15 @@ const records = [
     "eventPlace": "Казань",
     "section": "Естественные науки, технические науки и медицина",
     "eissn": "2310-7006",
-    "romanizedVenue": "Science Time"
+    "romanizedVenue": "Science Time",
+    "place": {
+      "ru": "Казань, Россия",
+      "en": "Kazan, Russia"
+    },
+    "publisher": {
+      "ru": "Общество науки и творчества",
+      "en": "Society of Science and Creativity"
+    }
   },
   {
     "id": "2026-sleep-physical-activity-and-nutrition-as-factors",
@@ -295,7 +439,15 @@ const records = [
     "eventName": "Международная научно-практическая конференция «Актуальные вопросы практического здравоохранения»",
     "eventPlace": "Казань",
     "section": "Тема номера",
-    "romanizedVenue": "Vestnik nauki i tvorchestva"
+    "romanizedVenue": "Vestnik nauki i tvorchestva",
+    "place": {
+      "ru": "Казань, Россия",
+      "en": "Kazan, Russia"
+    },
+    "publisher": {
+      "ru": "Общество науки и творчества",
+      "en": "Society of Science and Creativity"
+    }
   },
   {
     "id": "2026-russia-s-digital-economy-in-2017-2024",
@@ -312,7 +464,15 @@ const records = [
     "issn": "2413-2101",
     "eissn": "2542-078X",
     "udc": "338:004(470+571)",
-    "romanizedVenue": "Problemy nauki"
+    "romanizedVenue": "Problemy nauki",
+    "place": {
+      "ru": "Москва, Россия",
+      "en": "Moscow, Russia"
+    },
+    "publisher": {
+      "ru": "Проблемы науки",
+      "en": "Problems of Science"
+    }
   },
   {
     "id": "2026-balancing-specialisation-and-interdisciplinary-training-amid-technological",
@@ -331,7 +491,15 @@ const records = [
     "publisherName": "Москва, Интернаука",
     "programPage": "2",
     "romanizedVenue": "Molodoy issledovatel: vyzovy i perspektivy",
-    "proceedings": true
+    "proceedings": true,
+    "place": {
+      "ru": "Москва, Россия",
+      "en": "Moscow, Russia"
+    },
+    "publisher": {
+      "ru": "Интернаука",
+      "en": "Internauka"
+    }
   },
   {
     "id": "2026-voluntary-solitude-and-individual-productivity-opportunities-and",
@@ -351,7 +519,15 @@ const records = [
     "issueDoi": "10.34660/INF.2026.65.59.047",
     "editor": "Д. Р. Хисматуллин",
     "romanizedVenue": "Vysshaya shkola: nauchnye issledovaniya",
-    "proceedings": true
+    "proceedings": true,
+    "place": {
+      "ru": "Москва, Россия",
+      "en": "Moscow, Russia"
+    },
+    "publisher": {
+      "ru": "Инфинити",
+      "en": "Infinity"
+    }
   },
   {
     "id": "2026-managing-young-professionals-in-multigenerational-teams-adaptation",
@@ -369,7 +545,15 @@ const records = [
     "udc": "331.108",
     "section": "Экономические науки",
     "printOnlyConfirmed": true,
-    "romanizedVenue": "Vestnik nauki i obrazovaniya"
+    "romanizedVenue": "Vestnik nauki i obrazovaniya",
+    "place": {
+      "ru": "Москва, Россия",
+      "en": "Moscow, Russia"
+    },
+    "publisher": {
+      "ru": "Проблемы науки",
+      "en": "Problems of Science"
+    }
   },
   {
     "id": "2026-synthetic-data-in-digital-technologies-generation-methods",
@@ -384,7 +568,15 @@ const records = [
     "citation": "Захаров А. С. Синтетические данные в цифровых технологиях: методы создания, применение и ограничения // Символ науки. 2026. № 11-2. С. 25–29.",
     "issn": "2410-700X",
     "udc": "004.8",
-    "romanizedVenue": "Simvol nauki"
+    "romanizedVenue": "Simvol nauki",
+    "place": {
+      "ru": "Уфа, Россия",
+      "en": "Ufa, Russia"
+    },
+    "publisher": {
+      "ru": "Омега сайнс",
+      "en": "Omega Science"
+    }
   },
   {
     "id": "2026-monolithic-and-microservice-architectures-use-cases-benefits",
@@ -398,7 +590,15 @@ const records = [
     "pages": "91–100",
     "citation": "Захаров А. С. Монолитная и микросервисная архитектуры: условия применения, преимущества и ограничения // Инновации. Наука. Образование. 2026. № 142. С. 91–100.",
     "issn": "2687-1068",
-    "romanizedVenue": "Innovatsii. Nauka. Obrazovanie"
+    "romanizedVenue": "Innovatsii. Nauka. Obrazovanie",
+    "place": {
+      "ru": "Россия",
+      "en": "Russia"
+    },
+    "publisher": {
+      "ru": "Инновации. Наука. Образование",
+      "en": "Innovation. Science. Education"
+    }
   },
   {
     "id": "2026-declining-entry-level-opportunities-and-workforce-renewal",
@@ -418,7 +618,15 @@ const records = [
     "issueDoi": "10.34660/INF.2026.65.59.047",
     "editor": "Д. Р. Хисматуллин",
     "romanizedVenue": "Vysshaya shkola: nauchnye issledovaniya",
-    "proceedings": true
+    "proceedings": true,
+    "place": {
+      "ru": "Москва, Россия",
+      "en": "Moscow, Russia"
+    },
+    "publisher": {
+      "ru": "Инфинити",
+      "en": "Infinity"
+    }
   },
   {
     "id": "2026-electronic-public-services-in-russia-usage-trends",
@@ -435,7 +643,15 @@ const records = [
     "udc": "316.42:004.738.5",
     "section": "Социологические науки",
     "printDate": "14.01.2027",
-    "romanizedVenue": "Nauka i mir"
+    "romanizedVenue": "Nauka i mir",
+    "place": {
+      "ru": "Волгоград, Россия",
+      "en": "Volgograd, Russia"
+    },
+    "publisher": {
+      "ru": "Научное обозрение",
+      "en": "Scientific Survey"
+    }
   },
   {
     "id": "2026-foundational-knowledge-as-the-basis-for-critical",
@@ -452,7 +668,15 @@ const records = [
     "section": "Высшее профессиональное образование",
     "printDate": "21.12.2026",
     "printOnlyConfirmed": true,
-    "romanizedVenue": "Obrazovanie i vospitanie"
+    "romanizedVenue": "Obrazovanie i vospitanie",
+    "place": {
+      "ru": "Казань, Россия",
+      "en": "Kazan, Russia"
+    },
+    "publisher": {
+      "ru": "Молодой ученый",
+      "en": "Young Scientist"
+    }
   },
   {
     "id": "2026-technical-debt-in-software-systems-causes-consequences",
@@ -470,7 +694,15 @@ const records = [
     "eissn": "2413-4635",
     "udc": "004.4",
     "section": "Экономические науки",
-    "romanizedVenue": "Problemy sovremennoy nauki i obrazovaniya"
+    "romanizedVenue": "Problemy sovremennoy nauki i obrazovaniya",
+    "place": {
+      "ru": "Москва, Россия",
+      "en": "Moscow, Russia"
+    },
+    "publisher": {
+      "ru": "Проблемы науки",
+      "en": "Problems of Science"
+    }
   },
   {
     "id": "2026-management-decisions-under-uncertainty-the-role-of",
@@ -486,7 +718,15 @@ const records = [
     "eventName": "Международная научно-практическая конференция «Экономика, управление и финансы в XXI веке: прогнозы, факты, тенденции развития»",
     "eventPlace": "Казань",
     "eissn": "2310-7006",
-    "romanizedVenue": "Science Time"
+    "romanizedVenue": "Science Time",
+    "place": {
+      "ru": "Казань, Россия",
+      "en": "Kazan, Russia"
+    },
+    "publisher": {
+      "ru": "Общество науки и творчества",
+      "en": "Society of Science and Creativity"
+    }
   },
   {
     "id": "2026-digitalisation-of-organisations-and-innovation-activity-in",
@@ -502,7 +742,15 @@ const records = [
     "issn": "2949-3706",
     "publisherName": "Самара, Научный центр «LJournal»",
     "section": "Экономические науки",
-    "romanizedVenue": "Issledovaniya. Innovatsii. Praktika"
+    "romanizedVenue": "Issledovaniya. Innovatsii. Praktika",
+    "place": {
+      "ru": "Самара, Россия",
+      "en": "Samara, Russia"
+    },
+    "publisher": {
+      "ru": "Научный центр «LJournal»",
+      "en": "LJournal Research Centre"
+    }
   },
   {
     "id": "2026-open-source-software-as-the-infrastructure-of",
@@ -518,7 +766,15 @@ const records = [
     "eissn": "2687-0142",
     "issn": "2542-0348",
     "issnL": "2542-0348",
-    "romanizedVenue": "Internauka"
+    "romanizedVenue": "Internauka",
+    "place": {
+      "ru": "Москва, Россия",
+      "en": "Moscow, Russia"
+    },
+    "publisher": {
+      "ru": "Интернаука",
+      "en": "Internauka"
+    }
   },
   {
     "id": "2026-career-stability-and-the-risk-of-skills",
@@ -533,7 +789,15 @@ const records = [
     "citation": "Захаров А. С. Профессиональная стабильность и риск утраты компетенций: условия развития и профессиональной стагнации // Тенденции развития науки и образования. 2026. № 140. Ч. 1. С. 8–12.",
     "publisherName": "Самара, НЦ «LJournal»",
     "section": "Раздел I. Педагогика",
-    "romanizedVenue": "Tendentsii razvitiya nauki i obrazovaniya"
+    "romanizedVenue": "Tendentsii razvitiya nauki i obrazovaniya",
+    "place": {
+      "ru": "Самара, Россия",
+      "en": "Samara, Russia"
+    },
+    "publisher": {
+      "ru": "Научный центр «LJournal»",
+      "en": "LJournal Research Centre"
+    }
   },
   {
     "id": "2026-fully-autonomous-transport-and-road-infrastructure-designed",
@@ -550,7 +814,15 @@ const records = [
     "publisherName": "Йошкар-Ола, ООО «Коллоквиум»",
     "section": "Технические науки",
     "printOnlyConfirmed": true,
-    "romanizedVenue": "Vestnik magistratury"
+    "romanizedVenue": "Vestnik magistratury",
+    "place": {
+      "ru": "Йошкар-Ола, Россия",
+      "en": "Yoshkar-Ola, Russia"
+    },
+    "publisher": {
+      "ru": "Коллоквиум",
+      "en": "Colloquium"
+    }
   },
   {
     "id": "2026-lifelong-learning-as-a-prerequisite-for-professional",
@@ -566,7 +838,15 @@ const records = [
     "issn": "2518-1793",
     "publisherName": "Москва, НИЦ «Институт стратегических исследований»",
     "indexed": "07.12.2026",
-    "romanizedVenue": "Voprosy pedagogiki"
+    "romanizedVenue": "Voprosy pedagogiki",
+    "place": {
+      "ru": "Москва, Россия",
+      "en": "Moscow, Russia"
+    },
+    "publisher": {
+      "ru": "НИЦ «Институт стратегических исследований»",
+      "en": "Institute for Strategic Studies Research Centre"
+    }
   },
   {
     "id": "2026-orbital-data-centres-technical-feasibility-advantages-limitations",
@@ -583,7 +863,15 @@ const records = [
     "eissn": "2219-1437",
     "publisherName": "Уфа, Инфинити",
     "section": "Технические науки",
-    "romanizedVenue": "Nauchnaya perspektiva"
+    "romanizedVenue": "Nauchnaya perspektiva",
+    "place": {
+      "ru": "Уфа, Россия",
+      "en": "Ufa, Russia"
+    },
+    "publisher": {
+      "ru": "Инфинити",
+      "en": "Infinity"
+    }
   },
   {
     "id": "2026-the-role-of-exact-and-natural-sciences",
@@ -598,7 +886,15 @@ const records = [
     "citation": "Захаров А. С. Роль точных и естественных наук в развитии системного мышления и решении комплексных задач // Вопросы науки и образования. 2026. № 14 (214). С. 32–41.",
     "eissn": "2542-081X",
     "section": "Юридические науки",
-    "romanizedVenue": "Voprosy nauki i obrazovaniya"
+    "romanizedVenue": "Voprosy nauki i obrazovaniya",
+    "place": {
+      "ru": "Москва, Россия",
+      "en": "Moscow, Russia"
+    },
+    "publisher": {
+      "ru": "Научные публикации",
+      "en": "Scientific Publications"
+    }
   },
   {
     "id": "2026-research-as-a-foundation-for-professional-development",
@@ -619,7 +915,15 @@ const records = [
     "editor": "Д. Р. Хисматуллин",
     "issueDoi": "10.34660/INF.2026.77.96.039",
     "romanizedVenue": "Sovremennye issledovaniya. Prikladnoy aspekt",
-    "proceedings": true
+    "proceedings": true,
+    "place": {
+      "ru": "Москва, Россия",
+      "en": "Moscow, Russia"
+    },
+    "publisher": {
+      "ru": "НОП «ГЕНЕЗИС»",
+      "en": "Genesis Educational and Research Portal"
+    }
   },
   {
     "id": "2026-biological-computing-using-cultured-neural-networks-learning",
@@ -634,7 +938,15 @@ const records = [
     "issn": "2225-1545",
     "extent": 11,
     "udc": "004.8:612.82",
-    "romanizedVenue": "Ekonomika i sotsium"
+    "romanizedVenue": "Ekonomika i sotsium",
+    "place": {
+      "ru": "Саратов, Россия",
+      "en": "Saratov, Russia"
+    },
+    "publisher": {
+      "ru": "Институт управления и социально-экономического развития",
+      "en": "Institute of Management and Socioeconomic Development"
+    }
   },
   {
     "id": "2026-memory-management-for-large-language-model-agents",
@@ -652,7 +964,15 @@ const records = [
     "eventPlace": "Казань, ноябрь 2026",
     "publisherName": "Казань, Молодой ученый",
     "romanizedVenue": "Issledovaniya molodykh uchenykh",
-    "proceedings": true
+    "proceedings": true,
+    "place": {
+      "ru": "Казань, Россия",
+      "en": "Kazan, Russia"
+    },
+    "publisher": {
+      "ru": "Молодой ученый",
+      "en": "Young Scientist"
+    }
   },
   {
     "id": "2026-integrating-ai-tools-into-management-processes-opportunities",
@@ -676,7 +996,15 @@ const records = [
       "en": "Mikhail Leyzerovich Krichevsky"
     },
     "romanizedVenue": "79th SUAI International Student Scientific Conference. Part 4: Humanities",
-    "proceedings": true
+    "proceedings": true,
+    "place": {
+      "ru": "Санкт-Петербург, Россия",
+      "en": "Saint Petersburg, Russia"
+    },
+    "publisher": {
+      "ru": "ГУАП",
+      "en": "SUAI"
+    }
   }
 ];
 
@@ -824,7 +1152,10 @@ export default records.map((record) => {
     issue: localized(record.issue),
     conference: localized(record.eventName),
     event: localized(record.eventPlace),
-    publisher: localized(record.publisherName),
+    publicationType: record.proceedings
+      ? { ru: "Статья в сборнике конференции", en: "Conference paper" }
+      : { ru: "Статья в журнале", en: "Journal article" },
+    publicationLanguage: { ru: "Русский", en: "Russian" },
     metaDescription: {
       ru: record.citation,
       en: `Andrey Sergeevich Zakharov. ${record.title.en}. ${translations[record.venue]}, ${translations[record.issue]}.`,
