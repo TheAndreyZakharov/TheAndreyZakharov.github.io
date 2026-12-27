@@ -127,6 +127,9 @@ NODE
 echo "Generating 320 px certificate thumbnails and recording original dimensions..."
 node "$PROJECT_ROOT/scripts/generate-certificate-assets.mjs" "$STAGING_DIR" "$STAGING_MANIFEST_FILE"
 
+echo "Rebuilding sitemap and document indexes..."
+node "$PROJECT_ROOT/scripts/generate-indexes.mjs" "$STAGING_MANIFEST_FILE" "$STAGING_DIR" "$TEMP_ROOT"
+
 certificate_count="$(find "$STAGING_DIR" -type f ! -name '*.thumb.jpg' | wc -l | tr -d ' ')"
 thumbnail_count="$(find "$STAGING_DIR" -type f -name '*.thumb.jpg' | wc -l | tr -d ' ')"
 
@@ -135,6 +138,7 @@ if [ -e "$TARGET_DIR" ]; then
 fi
 mv "$STAGING_DIR" "$TARGET_DIR"
 cp "$STAGING_MANIFEST_FILE" "$MANIFEST_FILE"
+cp "$TEMP_ROOT/sitemap.xml" "$TEMP_ROOT/llms.txt" "$TEMP_ROOT/certificates.md" "$PROJECT_ROOT/public/"
 
 echo "Synchronized $certificate_count certificate pages and $thumbnail_count thumbnails into public/certificates."
 echo "Generated URL-safe certificate paths and manifest: src/certificates.json"

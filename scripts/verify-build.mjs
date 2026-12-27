@@ -5,6 +5,9 @@ import projectSearchCopy from "../src/projectSearchCopy.js";
 import { pathFor, siteOrigin, siteRoutes } from "../src/seo.js";
 
 const dist = new URL("../dist/", import.meta.url).pathname;
+const manifest = JSON.parse(await readFile("src/certificates.json", "utf8"));
+const documents = manifest.providers.flatMap(({ name, documents }) => documents.map(doc => ({ ...doc, provider: name })));
+const images = documents.flatMap(doc => doc.pages.map(page => siteOrigin + page));
 const routes = siteRoutes();
 const expectedUrls = new Set(routes.filter(({ noindex }) => !noindex).map(({ url }) => url));
 const errors = [];
@@ -80,6 +83,15 @@ for (const route of routes) {
             !original.equals(await readFile(join(dist, pdf)))) errors.push(`${path}: citation PDF mismatch`);
       }
     }
+    if (view === "certificates") {
+      const data = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1]);
+      const items = data.mainEntity.itemListElement;
+      if (data["@id"] !== page["@id"] || items.length !== documents.length || documents.some((doc, i) =>
+        items[i].name !== doc.title || items[i].publisher.name !== doc.provider ||
+        JSON.stringify(items[i].image) !== JSON.stringify(doc.pages.map(page => siteOrigin + page)))) {
+        errors.push(path + ": incorrect certificate metadata");
+      }
+    }
     if (view === "resumes") {
       const pdfs = graph.find((node) => node["@type"] === "ItemList")?.itemListElement ?? [];
       if (pdfs.length === 0) errors.push(`${path}: missing resume PDFs in structured data`);
@@ -118,11 +130,23 @@ const sitemap = await readFile(join(dist, "sitemap.xml"), "utf8");
 const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
 const llms = await readFile(join(dist, "llms.txt"), "utf8");
 const agentUrls = [...llms.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map((match) => match[1]);
+const catalog = await readFile(join(dist, "certificates.md"), "utf8");
+const catalogImages = [...catalog.matchAll(/\]\((https:\/\/[^)]+\.(?:webp|avif|png|jpe?g))\)/g)].map(match => match[1]);
+if (JSON.stringify(images) !== JSON.stringify(catalogImages)) errors.push("Certificate catalog links mismatch");
+for (const language of ["en", "ru"]) {
+  const url = siteOrigin + pathFor("certificates", language);
+  const entries = sitemap.split("<url>").filter(entry => entry.startsWith(`<loc>${url}</loc>`));
+  const listed = entries.flatMap(entry => [...entry.matchAll(/<image:loc>([^<]+)</g)].map(match => match[1]));
+  if (JSON.stringify(images) !== JSON.stringify(listed)) errors.push(url + ": sitemap images mismatch");
+}
 for (const [name, urls] of [["sitemap.xml", sitemapUrls], ["llms.txt", agentUrls]]) {
   const actual = new Set(urls);
-  if (urls.length !== actual.size) errors.push(`${name}: duplicate URLs`);
-  for (const url of expectedUrls) if (!actual.has(url)) errors.push(`${name}: missing indexable URL ${url}`);
-  for (const url of actual) if (!expectedUrls.has(url)) errors.push(`${name}: unexpected URL ${url}`);
+  const expected = new Set(expectedUrls);
+  if (name === "llms.txt") expected.add(siteOrigin + "/certificates.md");
+  const extra = name === "sitemap.xml" ? 2 * (Math.ceil(images.length / 1000) - 1) : 0;
+  if (urls.length !== actual.size + extra) errors.push(`${name}: duplicate URLs`);
+  for (const url of expected) if (!actual.has(url)) errors.push(`${name}: missing indexable URL ${url}`);
+  for (const url of actual) if (!expected.has(url)) errors.push(`${name}: unexpected URL ${url}`);
 }
 const robots = await readFile(join(dist, "robots.txt"), "utf8");
 if (!robots.split(/\r?\n/).includes(`Sitemap: ${siteOrigin}/sitemap.xml`)) errors.push("robots.txt: canonical sitemap is missing");

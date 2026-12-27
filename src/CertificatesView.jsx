@@ -1,6 +1,29 @@
 import animateLayout from "./animateLayout.js";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import certificateManifest from "./certificates.json";
+
+import { siteOrigin, pathFor } from "./seo.js";
+
+// Keep the archive metadata in this lazy-loaded view, including when prerendering.
+const documents = certificateManifest.providers.flatMap(({ name, documents }) =>
+  documents.map(({ title, pages }) => ({
+    "@type": "DigitalDocument", name: title,
+    publisher: { "@type": "Organization", name },
+    about: { "@id": siteOrigin + "/#person" },
+    image: pages.map((page) => siteOrigin + page),
+  }))
+);
+
+const CertificateMetadata = memo(function CertificateMetadata({ language }) {
+  const url = siteOrigin + pathFor("certificates", language);
+  const data = {
+    "@context": "https://schema.org",
+    "@id": url + "#webpage",
+    "@type": "CollectionPage",
+    mainEntity: { "@type": "ItemList", numberOfItems: documents.length, itemListElement: documents },
+  };
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
+});
 
 const mobileRenderingQuery = "(max-width: 680px), (hover: none) and (pointer: coarse)";
 
@@ -266,6 +289,7 @@ function CertificatesView({ theme, text, language }) {
 
   return (
     <>
+      <CertificateMetadata language={language} />
       <main className={`page-shell page-shell--certificates ${activeCertificate && !viewerClosing ? "page-shell--viewer-open" : ""}`} data-theme={theme}>
       <section className="profile-card certificate-page">
         <div className="certificate-page__content">
@@ -302,8 +326,8 @@ function CertificatesView({ theme, text, language }) {
                   {provider.documents.map((certificate) => {
                     const dimensions = certificate.pageDimensions?.[0] ?? { width: 1400, height: 1000 };
                     return (
-                    <button className="certificate-card" type="button" onClick={() => openCertificate(provider.name, certificate)} key={`${provider.name}-${certificate.title}`}>
-                      <img loading={isMobileArchive ? "eager" : "lazy"} decoding="async" width={dimensions.width} height={dimensions.height} src={certificate.thumbnails?.[0] ?? certificate.pages[0]} alt="" />
+                    <button className="certificate-card" type="button" aria-label={`${certificate.title}, ${pageCountLabel(certificate.pages.length, language)}`} onClick={() => openCertificate(provider.name, certificate)} key={`${provider.name}-${certificate.title}`}>
+                      <img loading={isMobileArchive ? "eager" : "lazy"} decoding="async" width={dimensions.width} height={dimensions.height} src={certificate.thumbnails?.[0] ?? certificate.pages[0]} alt={`${certificate.title} — ${provider.name}`} />
                       <span>{highlightSearchMatch(certificate.title, matchPattern)}</span>
                       <small><LanguageText>{pageCountLabel(certificate.pages.length, language)}</LanguageText></small>
                     </button>

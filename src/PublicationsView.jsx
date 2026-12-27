@@ -3,7 +3,7 @@ import CatalogBack from "./CatalogBack.jsx";
 import { useRef, useState } from "react";
 import CatalogSearch from "./CatalogSearch.jsx";
 import publications from "./publications.js";
-import details from "./publicationDetails.json";
+import details from "./publicationDetails.json" with { type: "json" };
 import pageRatios from "./publicationPages.json";
 import { pathFor } from "./seo.js";
 

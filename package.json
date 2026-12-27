@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/prerender.mjs",
+    "build": "node scripts/generate-indexes.mjs src/certificates.json public/certificates public && vite build && node scripts/prerender.mjs",
     "verify:build": "node scripts/verify-build.mjs",
     "lint": "eslint .",
     "preview": "vite preview"

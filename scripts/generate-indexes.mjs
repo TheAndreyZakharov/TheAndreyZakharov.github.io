@@ -1,0 +1,107 @@
+import { readFile, writeFile, access } from "node:fs/promises";
+import { join } from "node:path";
+import { siteOrigin, siteRoutes } from "../src/seo.js";
+import paperDetails from "../src/publicationDetails.json" with { type: "json" };
+import projects from "../src/projects.js";
+import researchPublications from "../src/publications.js";
+
+// Sync passes the staged archive. Production builds use the checked-in manifest.
+const [manifestFile, archive, ...outputs] = process.argv.slice(2);
+if (!outputs.length) throw new Error("Expected manifest, archive and output directory");
+const manifest = JSON.parse(await readFile(manifestFile, "utf8"));
+const pages = [];
+let documents = 0;
+const clean = (value) => value.replace(/\s+/g, " ").replace(/([\[\]\\*_`<>])/g, "\\$1");
+const catalog = [
+  "# Andrey Zakharov — Diplomas and certificates / Андрей Захаров — Дипломы и сертификаты",
+  "", `[English](${siteOrigin}/certificates/) · [Русский](${siteOrigin}/ru/certificates/)`, "",
+  `Documents / Документы: ${manifest.totalDocuments} · Providers / Организации и платформы: ${manifest.providers.length} · Pages / Страницы: ${manifest.totalPages}`,
+  "",
+];
+for (const provider of manifest.providers) {
+  catalog.push("## " + clean(provider.name), "");
+  for (const doc of provider.documents) {
+    if (!doc.pages.length || doc.pages.length !== doc.thumbnails.length) throw new Error(doc.title);
+    documents++;
+    const links = [];
+    for (const [i, page] of doc.pages.entries()) {
+      for (const file of [page, doc.thumbnails[i]]) {
+        if (!/^\/certificates\/[a-z0-9-]+\/[a-z0-9.-]+$/.test(file)) throw new Error("Invalid certificate path: " + file);
+        await access(join(archive, file.slice("/certificates/".length)));
+      }
+      pages.push(siteOrigin + page);
+      links.push(`[p. ${i + 1}](${siteOrigin}${page})`);
+    }
+    catalog.push(`- ${clean(doc.title)} — ${links.join(" · ")}`);
+  }
+  catalog.push("");
+}
+if (!documents || documents !== manifest.totalDocuments || pages.length !== manifest.totalPages ||
+    new Set(pages).size !== pages.length) throw new Error("Invalid certificate manifest totals or duplicate pages");
+
+const routes = siteRoutes();
+const xmlEscape = (value) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const indexableRoutes = routes.filter(({ noindex }) => !noindex);
+const entries = indexableRoutes.map(({ url, view }) => {
+  const loc = `  <url><loc>${xmlEscape(url)}</loc>`;
+  if (view !== "certificates") return loc + "</url>";
+  // A sitemap URL can reference at most 1,000 images per entry.
+  const chunks = [];
+  for (let i = 0; i < pages.length; i += 1000) {
+    const images = pages.slice(i, i + 1000).map((page) =>
+      `    <image:image><image:loc>${xmlEscape(page)}</image:loc></image:image>`);
+    chunks.push([loc, ...images, "  </url>"].join("\n"));
+  }
+  return chunks.join("\n");
+});
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${entries.join("\n")}\n</urlset>\n`;
+
+const projectNames = new Map(projects.map(({ id, name }) => [id, name]));
+const publicationNames = new Map(researchPublications.map(({ id, title }) => [id, title]));
+function formatLink({ view, id, title, description, url, language }) {
+  const label = id && view === "projects" ? projectNames.get(id)
+    : id && view === "publications" ? publicationNames.get(id)[language]
+      : title;
+  if (view === "publications" && id) {
+    const paper = researchPublications.find((item) => item.id === id);
+    description = [paper.venueTitle[language], paper.datePublished.slice(0, 4), paper.doi && "DOI " + paper.doi, paperDetails[id].keywords[language]].filter(Boolean).join(" · ");
+  }
+  return `- [${label.replace(/[\[\]\\]/g, "\\$&")}](${url}): ${description}`;
+}
+
+const llms = [
+  "# Andrey Zakharov / Андрей Захаров",
+  "",
+  "> Official bilingual portfolio of Andrey Zakharov (TheAndreyZakharov), Research and Development Software Engineer. Официальное двуязычное портфолио Андрея Захарова, инженера по исследованиям и разработке программного обеспечения.",
+  "",
+  "Andrey Sergeevich Zakharov / Захаров Андрей Сергеевич · ORCID 0009-0005-4280-8352 · SUAI / ГУАП.",
+  "Each publication page includes an abstract, keywords and a citation. Original papers are in Russian. Страницы публикаций содержат аннотации, ключевые слова и выходные данные.",
+  "",
+  "## Credentials / Дипломы и сертификаты", "",
+  `- [Document catalog / Каталог документов](${siteOrigin}/certificates.md): ${documents} documents, ${manifest.providers.length} providers, ${pages.length} original pages. Названия, организации и ссылки на все страницы оригиналов.`, "",
+  "English and Russian pages have separate URLs. Project pages cover the problem, roles, technologies, implementation, results and links to the source repositories.",
+  "Русские и английские страницы имеют отдельные адреса. На страницах проектов указаны задачи, роли, технологии, выполненные работы, результаты и ссылки на исходный код.",
+  "",
+];
+
+for (const [language, titles] of [
+  ["en", ["English pages", "Projects in English", "Publications in English"]],
+  ["ru", ["Страницы на русском", "Проекты на русском", "Публикации на русском"]],
+]) {
+  const localized = indexableRoutes.filter((route) => route.language === language);
+  const groups = [
+    localized.filter(({ id }) => !id),
+    localized.filter(({ view, id }) => view === "projects" && id),
+    localized.filter(({ view, id }) => view === "publications" && id),
+  ];
+  groups.forEach((group, index) => {
+    if (group.length) llms.push(`## ${titles[index]}`, "", ...group.map(formatLink), "");
+  });
+}
+
+for (const output of outputs) {
+  await writeFile(join(output, "sitemap.xml"), sitemap);
+  await writeFile(join(output, "llms.txt"), llms.join("\n"));
+  await writeFile(join(output, "certificates.md"), catalog.join("\n"));
+}
+console.log(`Indexed ${documents} documents and ${pages.length} original pages from ${manifest.providers.length} providers.`);

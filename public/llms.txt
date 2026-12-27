@@ -5,6 +5,10 @@
 Andrey Sergeevich Zakharov / Захаров Андрей Сергеевич · ORCID 0009-0005-4280-8352 · SUAI / ГУАП.
 Each publication page includes an abstract, keywords and a citation. Original papers are in Russian. Страницы публикаций содержат аннотации, ключевые слова и выходные данные.
 
+## Credentials / Дипломы и сертификаты
+
+- [Document catalog / Каталог документов](https://theandreyzakharov.com/certificates.md): 345 documents, 103 providers, 403 original pages. Названия, организации и ссылки на все страницы оригиналов.
+
 English and Russian pages have separate URLs. Project pages cover the problem, roles, technologies, implementation, results and links to the source repositories.
 Русские и английские страницы имеют отдельные адреса. На страницах проектов указаны задачи, роли, технологии, выполненные работы, результаты и ссылки на исходный код.
 
