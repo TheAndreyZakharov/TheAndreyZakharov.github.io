@@ -11,13 +11,6 @@ const years = [...new Set(publications.map(yearOf))].sort((a, b) => b - a);
 const conferences = new Set(publications.map((paper) => paper.conference?.en).filter(Boolean));
 const journalCount = publications.filter((paper) => !paper.conference).length;
 
-const originalLabels = {
-  Title: "Название", Type: "Тип публикации", Language: "Язык", Author: "Автор",
-  Supervisor: "Научный руководитель", Conference: "Конференция", Proceedings: "Сборник",
-  Journal: "Журнал", Issue: "Выпуск", Publisher: "Издательство",
-  "Place of publication": "Место издания", Length: "Объём",
-};
-
 function fields(paper, language) {
   const ru = language === "ru";
   const year = yearOf(paper);
@@ -135,15 +128,13 @@ export default function PublicationsView({ theme, language, text, publicationId,
           onBack={(event) => onOpen(event, null)} cardRef={cardRef} />
         <article ref={cardRef} className="profile-card section-page projects-page publication-detail">
           <header className="resume-page-header"><h1>{current.title[language]}</h1></header>
-          {!ru && <div className="publication-comparison">
-            <div className="publication-comparison__heading"><strong>English</strong><strong>Original (Russian)</strong></div>
+          {!ru && <dl className="research-publication__details publication-comparison">
             {rows.filter(([, , original]) => original).map(([label, value, original]) => (
               <div key={label}>
-                <dl><dt>{label}</dt><dd>{value}</dd></dl>
-                <dl lang="ru"><dt>{originalLabels[label]}</dt><dd>{original}</dd></dl>
+                <dt>{label}</dt><dd>{value}</dd><dd lang="ru">{original}</dd>
               </div>
             ))}
-          </div>}
+          </dl>}
           <dl className="research-publication__details">
             {rows.filter(([, , original]) => !original).map(([label, value]) => (
               <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
