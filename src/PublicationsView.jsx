@@ -8,7 +8,8 @@ import { pathFor } from "./seo.js";
 const defaults = { sort: "newest", years: [] };
 const yearOf = (paper) => Number(paper.datePublished.slice(0, 4));
 const years = [...new Set(publications.map(yearOf))].sort((a, b) => b - a);
-const conferences = new Set(publications.map((paper) => paper.conference?.en).filter(Boolean));
+const countConferences = (papers) => new Set(papers.map((paper) => paper.eventName).filter(Boolean)).size;
+const conferenceCount = countConferences(publications);
 const journalCount = publications.filter((paper) => !paper.conference).length;
 
 function fields(paper, language) {
@@ -153,6 +154,11 @@ export default function PublicationsView({ theme, language, text, publicationId,
     const searchable = [paper.title.ru, paper.title.en, paper.datePublished, paper.citation, paper.citationEn, paper.section?.[language], paper.publisher?.[language], paper.affiliation?.[language], paper.eventName, ...fields(paper, language).flat().filter(Boolean)].join(" ").toLowerCase();
     return terms.every((term) => searchable.includes(term));
   });
+  const conferencesOnly = options.types?.length === 1 && options.types[0] === "conference";
+  const resultStatus = conferencesOnly
+    ? (ru ? `Работ: ${results.length} · Конференций: ${countConferences(results)}`
+      : `Papers: ${results.length} · Conferences: ${countConferences(results)}`)
+    : `${text.projectsResults} ${results.length} / ${publications.length}`;
   const byName = options.sort.startsWith("name");
   const reverse = options.sort === "oldest" || options.sort === "name-desc";
   results.sort((a, b) => {
@@ -172,17 +178,15 @@ export default function PublicationsView({ theme, language, text, publicationId,
             <span className="language-text">{ru ? "Всего работ" : "Total publications"}</span>
           </div>
           <div><strong>{journalCount}</strong><span className="language-text">{ru ? "Статьи" : "Articles"}</span></div>
-          <div><strong>{conferences.size}</strong><span className="language-text">{ru ? "Конференции" : "Conferences"}</span></div>
+          <div><strong>{conferenceCount}</strong><span className="language-text">{ru ? "Конференции" : "Conferences"}</span></div>
         </div>
       </header>
       <div className="projects-catalog__toolbar">
-        <CatalogSearch text={text} query={query} onQuery={setQuery} options={options} onOptions={setOptions}
+        <CatalogSearch resultStatus={resultStatus}
+          text={text} query={query} onQuery={setQuery} options={options} onOptions={setOptions}
           typeLabel={ru ? "Тип публикации" : "Publication type"}
           types={{ article: ru ? "Статьи" : "Articles", conference: ru ? "Конференции" : "Conferences" }}
           years={years} sortLabel={ru ? "Порядок публикаций" : "Publication order"} yearLabel={ru ? "Год публикации" : "Publication year"} />
-        <p className="search-options__results" role="status">
-          {Boolean(terms.length || options.years.length || options.types?.length) && `${text.projectsResults} ${results.length} / ${publications.length}`}
-        </p>
       </div>
       <div ref={animateLayout} className="research-publications">
         {results.map((paper) => (

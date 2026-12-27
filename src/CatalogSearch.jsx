@@ -1,6 +1,6 @@
 import SearchOptions from "./SearchOptions.jsx";
 
-export default function CatalogSearch({ text, query, onQuery, options, onOptions, years, sortLabel, yearLabel, types, typeLabel }) {
+export default function CatalogSearch({ text, query, onQuery, options, onOptions, years, sortLabel, yearLabel, types, typeLabel, resultStatus }) {
   const hasActiveOptions = Boolean(options.types?.length) || options.years.length > 0 || options.sort !== "newest";
   return (
     <SearchOptions label={text.projectSearchOptions} active={hasActiveOptions} search={(
@@ -39,6 +39,7 @@ export default function CatalogSearch({ text, query, onQuery, options, onOptions
         ))}
       </fieldset>}
       {hasActiveOptions && <button className="search-options__reset" type="button" onClick={() => onOptions({ sort: "newest", years: [] })}>{text.searchOptionsReset}</button>}
+      <p className="search-options__results" role="status">{resultStatus}</p>
     </SearchOptions>
   );
 }

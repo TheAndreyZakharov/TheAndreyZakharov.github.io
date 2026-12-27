@@ -169,11 +169,9 @@ function ProjectCatalog({ language, text, details, searchUnavailable, query, onQ
         <ProjectSummary text={text} language={language} />
       </header>
       <div className="projects-catalog__toolbar">
-        <CatalogSearch text={text} query={query} onQuery={onQuery} options={options} onOptions={onOptions}
+        <CatalogSearch resultStatus={<LanguageText>{waitingForStack ? text.projectsSearchLoading : text.projectsResults + " " + results.length + " / " + projects.length}</LanguageText>}
+          text={text} query={query} onQuery={onQuery} options={options} onOptions={onOptions}
           years={projectCountsByYear.map(({ year }) => year)} sortLabel={text.projectSortLabel} yearLabel={text.projectFilterYears} />
-        <p className="search-options__results" role="status">
-          {(searching || options.years.length > 0) && <LanguageText>{waitingForStack ? text.projectsSearchLoading : text.projectsResults + " " + results.length + " / " + projects.length}</LanguageText>}
-        </p>
       </div>
       {searchUnavailable && searching && !details && <p className="projects-catalog__empty"><LanguageText>{text.projectsSearchUnavailable}</LanguageText></p>}
       {waitingForStack ? null : results.length > 0 ? (
