@@ -13,38 +13,32 @@ const journalCount = publications.filter((paper) => !paper.conference).length;
 
 function fields(paper, language) {
   const ru = language === "ru";
+  const issue = paper.issue[language];
+  const year = yearOf(paper);
+  const separateEvent = paper.eventName && paper.eventName !== paper.venue && !paper.proceedings;
   return [
-    [!ru && "Original title", !ru && paper.title.ru],
-    [ru ? "Авторы" : "Authors", paper.author[language]],
-    ["Original authors", !ru && paper.author?.ru !== paper.author?.en && paper.author?.ru],
-    [ru ? "Организация" : "Affiliation", paper.affiliation?.[language]],
-    ["Original affiliation", !ru && paper.affiliation?.ru !== paper.affiliation?.en && paper.affiliation?.ru],
+    ["Original title", !ru && paper.title.ru],
+    [ru ? "Автор" : "Author", paper.author[language]],
     [ru ? "Научный руководитель" : "Supervisor", paper.supervisor?.[language]],
-    ["Original supervisor", !ru && paper.supervisor?.ru !== paper.supervisor?.en && paper.supervisor?.ru],
-    [ru ? "Конференция" : "Conference", paper.conference?.[language]],
-    ["Original conference", !ru && paper.conference?.ru !== paper.conference?.en && paper.conference?.ru],
-    [ru ? "Место и даты" : "Location and dates", paper.event?.[language]],
-    ["Original location and dates", !ru && paper.event?.ru !== paper.event?.en && paper.event?.ru],
-    [ru ? "Издание" : "Publication", paper.venueTitle[language]],
-    ["Original publication", !ru && paper.venueTitle?.ru !== paper.venueTitle?.en && paper.venueTitle?.ru],
-    [ru ? "Издательство" : "Publisher", paper.publisher?.[language]],
-    ["Original publisher", !ru && paper.publisher?.ru !== paper.publisher?.en && paper.publisher?.ru],
-    [ru ? "Выпуск" : "Issue", paper.issue?.[language]],
-    ["Original issue", !ru && paper.issue?.ru !== paper.issue?.en && paper.issue?.ru],
-    [ru ? "Рубрика" : "Section", paper.section?.[language]],
-    ["Original section", !ru && paper.section?.ru !== paper.section?.en && paper.section?.ru],
-    [ru ? "Ответственный редактор" : "Editor", paper.editor?.[language]],
-    ["Original editor", !ru && paper.editor?.ru !== paper.editor?.en && paper.editor?.ru],
-    [ru ? "Страница программы" : "Program page", paper.programPage],
-    [ru ? "Размещение в eLIBRARY" : "Added to eLIBRARY", paper.indexed],
-    [paper.dateLabel?.[language] ?? (ru ? "Дата публикации" : "Published"), new Intl.DateTimeFormat(ru ? "ru-RU" : "en-GB", { year: "numeric", month: paper.datePublished.length >= 7 ? "long" : undefined, day: paper.datePublished.length === 10 ? "numeric" : undefined, timeZone: "UTC" }).format(new Date(paper.datePublished))],
-    [ru ? "Печатный выпуск" : "Print release", paper.printDate],
+    [ru ? "Конференция" : "Conference", separateEvent && paper.conference[language]],
+    [ru ? "Сборник" : "Proceedings", paper.proceedings && paper.venueTitle[language]],
+    [ru ? "Журнал" : "Journal", !paper.proceedings && paper.venueTitle[language]],
+    ["Original publication", !ru && paper.venue !== paper.venueTitle.en && paper.venue],
+    [ru ? "Выпуск" : "Issue", issue.includes(String(year)) ? issue : year + " · " + issue],
     [ru ? "Объём" : "Length", paper.extent && paper.extent + (ru ? " с." : " pp.")],
     [ru ? "Страницы" : "Pages", paper.pages],
-    ["DOI", paper.doi], ["EDN", paper.edn], ["eLIBRARY ID", paper.elibrary],
-    ["Article ID", paper.articleId], [ru ? "УДК" : "UDC", paper.udc],
-    ["ISSN" + (paper.eissn ? " (print)" : ""), paper.issn], ["ISSN (online)", paper.eissn],
-    ["ISBN", paper.volumeIsbn], [ru ? "ISBN сборника" : "Set ISBN", paper.setIsbn], ["ISBN (online)", paper.electronicIsbn],
+    ["DOI", paper.doi],
+    [paper.proceedings ? (ru ? "DOI сборника" : "Proceedings DOI") : (ru ? "DOI выпуска" : "Issue DOI"), paper.issueDoi],
+    ["EDN", paper.edn], ["eLIBRARY ID", paper.elibrary],
+    [ru ? "ID статьи" : "Article ID", paper.articleId],
+    [ru ? "ID в архиве" : "Archive ID", paper.archiveId],
+    [ru ? "УДК" : "UDC", paper.udc],
+    [paper.eissn || paper.printOnlyConfirmed ? (ru ? "ISSN (печ.)" : "ISSN (print)") : "ISSN", paper.issn],
+    [ru ? "ISSN (эл.)" : "ISSN (online)", paper.eissn],
+    ["ISSN-L", paper.issnL],
+    [paper.setIsbn ? (ru ? "ISBN части" : "Part ISBN") : "ISBN", paper.volumeIsbn],
+    [ru ? "ISBN сборника" : "Set ISBN", paper.setIsbn],
+    [ru ? "ISBN (эл.)" : "ISBN (online)", paper.electronicIsbn],
   ].filter(([, value]) => value);
 }
 
@@ -152,7 +146,7 @@ export default function PublicationsView({ theme, language, text, publicationId,
   const results = publications.filter((paper) => {
     if (options.years.length && !options.years.includes(yearOf(paper))) return false;
     if (!terms.length) return true;
-    const searchable = [paper.title.ru, paper.title.en, paper.datePublished, paper.citation, ...fields(paper, language).flat()].join(" ").toLowerCase();
+    const searchable = [paper.title.ru, paper.title.en, paper.datePublished, paper.citation, paper.citationEn, paper.section?.[language], paper.publisher?.[language], paper.affiliation?.[language], paper.eventName, ...fields(paper, language).flat()].join(" ").toLowerCase();
     return terms.every((term) => searchable.includes(term));
   });
   const byName = options.sort.startsWith("name");

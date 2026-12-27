@@ -11,7 +11,8 @@ const records = [
     "pages": "76–80",
     "citation": "Захаров А. С. Генеративный искусственный интеллект и промышленные революции: сравнение механизмов влияния на труд // Инновационная наука. 2026. № 11-2-2. С. 76–80.",
     "issn": "2410-6070",
-    "udc": "331.5:004.8"
+    "udc": "331.5:004.8",
+    "romanizedVenue": "Innovatsionnaya nauka"
   },
   {
     "id": "2026-making-software-development-more-accessible-with-generative",
@@ -27,7 +28,8 @@ const records = [
     "doi": "10.68367/34266",
     "issn": "2712-8849",
     "udc": "004",
-    "articleId": "34266"
+    "articleId": "34266",
+    "romanizedVenue": "Vestnik nauki"
   },
   {
     "id": "2026-generative-ai-in-recruitment-changing-practices-of",
@@ -46,7 +48,10 @@ const records = [
     "dateLabel": {
       "ru": "Карточка статьи",
       "en": "Article record"
-    }
+    },
+    "issn": "2072-0297",
+    "issnL": "2072-0297",
+    "romanizedVenue": "Molodoy uchenyy"
   },
   {
     "id": "2026-how-ai-agents-transform-the-software-development",
@@ -59,9 +64,10 @@ const records = [
     "datePublished": "2026-11",
     "pages": "13–16",
     "citation": "Захаров А. С. Трансформация процесса разработки программного обеспечения при использовании агентов искусственного интеллекта // Научный Лидер. 2026. № 47 (300). С. 13–16.",
-    "issn": "2713-3168",
     "articleId": "13310",
-    "section": "Информационные технологии"
+    "section": "Информационные технологии",
+    "eissn": "2713-3168",
+    "romanizedVenue": "Nauchnyy lider"
   },
   {
     "id": "2026-the-impact-of-generative-ai-on-learning",
@@ -75,7 +81,8 @@ const records = [
     "pages": "79–82",
     "citation": "Захаров А. С. Влияние генеративного искусственного интеллекта на практики обучения // Студенческий вестник. 2026. № 42 (422). С. 79–82.",
     "issn": "2686-9810",
-    "section": "Педагогика"
+    "section": "Педагогика",
+    "romanizedVenue": "Studencheskiy vestnik"
   },
   {
     "id": "2026-accelerating-software-development-with-generative-ai-benefits",
@@ -90,7 +97,8 @@ const records = [
     "citation": "Захаров А. С. Ускорение разработки программного обеспечения с применением генеративного искусственного интеллекта: преимущества и ограничения // Актуальные исследования. 2026. № 47 (333), ч. I. С. 18–23. DOI: 10.51635/AI-47-333_Pcio0.",
     "doi": "10.51635/AI-47-333_Pcio0",
     "issn": "2713-1513",
-    "articleId": "16422"
+    "articleId": "16422",
+    "romanizedVenue": "Aktualnye issledovaniya"
   },
   {
     "id": "2026-trends-in-the-use-of-digital-technologies",
@@ -104,7 +112,8 @@ const records = [
     "citation": "Захаров А. С. Динамика использования цифровых технологий российскими организациями в 2003–2024 годах // Экономика и социум. 2026. № 11 (150). URL: https://www.iupr.ru/_files/ugd/b06fdc_b8d2b959fbc64fc6a50dc76df42eb541.pdf?index=true (дата обращения: 08.12.2026).",
     "issn": "2225-1545",
     "extent": 9,
-    "udc": "338:004(470+571)"
+    "udc": "338:004(470+571)",
+    "romanizedVenue": "Ekonomika i sotsium"
   },
   {
     "id": "2026-changes-in-knowledge-assessment-in-the-age",
@@ -118,7 +127,8 @@ const records = [
     "pages": "122–127",
     "citation": "Захаров А. С. Изменение форм контроля знаний в условиях доступности генеративного искусственного интеллекта // Студенческий. 2026. № 37 (375). С. 122–127.",
     "issn": "2541-9412",
-    "articleId": "433826"
+    "articleId": "433826",
+    "romanizedVenue": "Studencheskiy"
   },
   {
     "id": "2026-digital-and-ai-literacy-requirements-for-using",
@@ -133,7 +143,8 @@ const records = [
     "citation": "Захаров А. С. Требования к цифровой и ИИ-грамотности при использовании генеративных моделей // Студенческий форум. 2026. № 37 (388). С. 6–10.",
     "issn": "2542-2162",
     "articleId": "192405",
-    "section": "Педагогика"
+    "section": "Педагогика",
+    "romanizedVenue": "Studencheskiy forum"
   },
   {
     "id": "2026-game-worlds-as-a-tool-for-visualising",
@@ -147,7 +158,9 @@ const records = [
     "pages": "176–179",
     "citation": "Захаров А. С. Игровые пространства как средство визуализации геопространственных данных: возможности и ограничения // Вектор научной мысли. 2026. № 11 (40). С. 176–179. DOI: 10.58351/2949-2041.2026.40.11.010.",
     "doi": "10.58351/2949-2041.2026.40.11.010",
-    "issn": "2949-2041"
+    "issn": "2949-2041",
+    "issueDoi": "10.58351/2949-2041.2026.40.11.001",
+    "romanizedVenue": "Vektor nauchnoy mysli"
   },
   {
     "id": "2026-comparing-local-and-cloud-based-ai-models",
@@ -161,7 +174,8 @@ const records = [
     "citation": "Захаров А. С. Сравнительный анализ локальных и облачных моделей искусственного интеллекта // Теория и практика современной науки. 2026. № 11 (137). URL: https://www.modern-j.ru/_files/ugd/b06fdc_b99324c2fb404de09fa6457d16d62315.pdf?index=true (дата обращения: 08.12.2026).",
     "issn": "2412-9682",
     "extent": 9,
-    "udc": "004.8"
+    "udc": "004.8",
+    "romanizedVenue": "Teoriya i praktika sovremennoy nauki"
   },
   {
     "id": "2026-a-hybrid-personal-computing-model-interaction-between",
@@ -175,7 +189,8 @@ const records = [
     "citation": "Захаров А. С. Гибридная модель персональных вычислений: взаимодействие локальных устройств, облачных сервисов и ИИ-агентов // Форум молодых ученых. 2026. № 11 (123). URL: https://rus.forum-nauka.ru/_files/ugd/b06fdc_e72d1d88a5664418aaf181387667283b.pdf?index=true (дата обращения: 08.12.2026).",
     "issn": "2500-4050",
     "extent": 9,
-    "udc": "004.8"
+    "udc": "004.8",
+    "romanizedVenue": "Forum molodykh uchenykh"
   },
   {
     "id": "2026-changing-models-of-personal-computer-ownership-drivers",
@@ -190,7 +205,8 @@ const records = [
     "citation": "Захаров А. С. Трансформация модели владения персональными компьютерами: факторы и возможные сценарии // Аллея Науки. 2026. № 11 (122). Т. 1. С. 1073–1078.",
     "issn": "2587-6244",
     "udc": "004.382.7",
-    "section": "Информационные и коммуникативные технологии"
+    "section": "Информационные и коммуникативные технологии",
+    "romanizedVenue": "Alleya nauki"
   },
   {
     "id": "2026-cloud-service-adoption-in-the-russian-economy",
@@ -205,7 +221,8 @@ const records = [
     "citation": "Захаров А. С. Распространение облачных сервисов в российской экономике: динамика и место среди других цифровых технологий // Научные высказывания. 2026. № 19 (106). С. 39–42. URL: https://nvjournal.ru/article/1276-rasprostranenie-oblachnikh-servisov-v-rossijs/ (дата обращения: 19.12.2026).",
     "issn": "2782-3121",
     "articleId": "1276",
-    "section": "Экономика и управление"
+    "section": "Экономика и управление",
+    "romanizedVenue": "Nauchnye vyskazyvaniya"
   },
   {
     "id": "2026-ai-adoption-and-applications-in-russian-organisations",
@@ -219,7 +236,9 @@ const records = [
     "pages": "772–777",
     "citation": "Захаров А. С. Использование искусственного интеллекта российскими организациями: распространённость и направления применения // Флагман науки. 2026. № 11 (46). С. 772–777. DOI: 10.37539/2949-1991.2026.46.11.021.",
     "doi": "10.37539/2949-1991.2026.46.11.021",
-    "issn": "2949-1991"
+    "issn": "2949-1991",
+    "issueDoi": "10.37539/2949-1991.2026.46.11.001",
+    "romanizedVenue": "Flagman nauki"
   },
   {
     "id": "2026-digital-technology-use-in-russia-trends-and",
@@ -233,7 +252,8 @@ const records = [
     "pages": "277–284",
     "citation": "Захаров А. С. Использование цифровых технологий населением России: динамика и возрастные различия // Матрица научного познания. 2026. № 11-2. С. 277–284.",
     "issn": "2541-8084",
-    "udc": "316.77"
+    "udc": "316.77",
+    "romanizedVenue": "Matritsa nauchnogo poznaniya"
   },
   {
     "id": "2026-changing-patterns-of-internet-use-in-russia",
@@ -247,7 +267,8 @@ const records = [
     "pages": "730–738",
     "citation": "Захаров А. С. Изменение практик использования интернета населением России // Академическая публицистика. 2026. № 11-2. С. 730–738.",
     "issn": "2541-8076",
-    "udc": "316.77"
+    "udc": "316.77",
+    "romanizedVenue": "Akademicheskaya publitsistika"
   },
   {
     "id": "2026-chiplet-architecture-as-a-direction-for-modern",
@@ -260,10 +281,11 @@ const records = [
     "datePublished": "2026-11-27",
     "pages": "101–104",
     "citation": "Захаров А. С. Архитектура чиплетов как направление развития современных микропроцессоров // Science Time. 2026. № 11 (154). С. 101–104.",
-    "issn": "2310-7006",
     "eventName": "Международная научно-практическая конференция «Естественные и технические науки как области интегративного научного знания: современный подход»",
     "eventPlace": "Казань",
-    "section": "Естественные науки, технические науки и медицина"
+    "section": "Естественные науки, технические науки и медицина",
+    "eissn": "2310-7006",
+    "romanizedVenue": "Science Time"
   },
   {
     "id": "2026-sleep-physical-activity-and-nutrition-as-factors",
@@ -279,7 +301,8 @@ const records = [
     "issn": "2413-6395",
     "eventName": "Международная научно-практическая конференция «Актуальные вопросы практического здравоохранения»",
     "eventPlace": "Казань",
-    "section": "Тема номера"
+    "section": "Тема номера",
+    "romanizedVenue": "Vestnik nauki i tvorchestva"
   },
   {
     "id": "2026-russia-s-digital-economy-in-2017-2024",
@@ -295,7 +318,8 @@ const records = [
     "doi": "10.24412/2413-2101-2026-10701",
     "issn": "2413-2101",
     "eissn": "2542-078X",
-    "udc": "338:004(470+571)"
+    "udc": "338:004(470+571)",
+    "romanizedVenue": "Problemy nauki"
   },
   {
     "id": "2026-balancing-specialisation-and-interdisciplinary-training-amid-technological",
@@ -312,7 +336,9 @@ const records = [
     "eventName": "Молодой исследователь: вызовы и перспективы",
     "eventPlace": "Москва, ноябрь 2026",
     "publisherName": "Москва, Интернаука",
-    "programPage": "2"
+    "programPage": "2",
+    "romanizedVenue": "Molodoy issledovatel: vyzovy i perspektivy",
+    "proceedings": true
   },
   {
     "id": "2026-voluntary-solitude-and-individual-productivity-opportunities-and",
@@ -328,7 +354,11 @@ const records = [
     "doi": "10.34660/INF.2026.81.81.110",
     "eventName": "Высшая школа: научные исследования",
     "eventPlace": "Москва, 26.11.2026",
-    "publisherName": "Москва, Инфинити"
+    "publisherName": "Москва, Инфинити",
+    "issueDoi": "10.34660/INF.2026.65.59.047",
+    "editor": "Д. Р. Хисматуллин",
+    "romanizedVenue": "Vysshaya shkola: nauchnye issledovaniya",
+    "proceedings": true
   },
   {
     "id": "2026-managing-young-professionals-in-multigenerational-teams-adaptation",
@@ -344,7 +374,9 @@ const records = [
     "doi": "10.24412/2312-8089-2026-11105",
     "issn": "2312-8089",
     "udc": "331.108",
-    "section": "Экономические науки"
+    "section": "Экономические науки",
+    "printOnlyConfirmed": true,
+    "romanizedVenue": "Vestnik nauki i obrazovaniya"
   },
   {
     "id": "2026-synthetic-data-in-digital-technologies-generation-methods",
@@ -358,7 +390,8 @@ const records = [
     "pages": "25–29",
     "citation": "Захаров А. С. Синтетические данные в цифровых технологиях: методы создания, применение и ограничения // Символ науки. 2026. № 11-2. С. 25–29.",
     "issn": "2410-700X",
-    "udc": "004.8"
+    "udc": "004.8",
+    "romanizedVenue": "Simvol nauki"
   },
   {
     "id": "2026-monolithic-and-microservice-architectures-use-cases-benefits",
@@ -371,7 +404,8 @@ const records = [
     "datePublished": "2026-11",
     "pages": "91–100",
     "citation": "Захаров А. С. Монолитная и микросервисная архитектуры: условия применения, преимущества и ограничения // Инновации. Наука. Образование. 2026. № 142. С. 91–100.",
-    "issn": "2687-1068"
+    "issn": "2687-1068",
+    "romanizedVenue": "Innovatsii. Nauka. Obrazovanie"
   },
   {
     "id": "2026-declining-entry-level-opportunities-and-workforce-renewal",
@@ -387,7 +421,11 @@ const records = [
     "doi": "10.34660/INF.2026.96.58.081",
     "eventName": "Высшая школа: научные исследования",
     "eventPlace": "Москва, 26.11.2026",
-    "publisherName": "Москва, Инфинити"
+    "publisherName": "Москва, Инфинити",
+    "issueDoi": "10.34660/INF.2026.65.59.047",
+    "editor": "Д. Р. Хисматуллин",
+    "romanizedVenue": "Vysshaya shkola: nauchnye issledovaniya",
+    "proceedings": true
   },
   {
     "id": "2026-electronic-public-services-in-russia-usage-trends",
@@ -403,7 +441,8 @@ const records = [
     "issn": "2308-4804",
     "udc": "316.42:004.738.5",
     "section": "Социологические науки",
-    "printDate": "14.01.2027"
+    "printDate": "14.01.2027",
+    "romanizedVenue": "Nauka i mir"
   },
   {
     "id": "2026-foundational-knowledge-as-the-basis-for-critical",
@@ -419,7 +458,10 @@ const records = [
     "issn": "2410-4515",
     "articleId": "11418",
     "section": "Высшее профессиональное образование",
-    "printDate": "21.12.2026"
+    "printDate": "21.12.2026",
+    "printOnlyConfirmed": true,
+    "archiveId": "341",
+    "romanizedVenue": "Obrazovanie i vospitanie"
   },
   {
     "id": "2026-technical-debt-in-software-systems-causes-consequences",
@@ -436,7 +478,8 @@ const records = [
     "issn": "2304-2338",
     "eissn": "2413-4635",
     "udc": "004.4",
-    "section": "Экономические науки"
+    "section": "Экономические науки",
+    "romanizedVenue": "Problemy sovremennoy nauki i obrazovaniya"
   },
   {
     "id": "2026-management-decisions-under-uncertainty-the-role-of",
@@ -449,9 +492,10 @@ const records = [
     "datePublished": "2026-11-27",
     "pages": "44–49",
     "citation": "Захаров А. С. Управленческие решения в условиях неопределенности: роль системного анализа и научного мышления // Science Time. 2026. № 10 (153). С. 44–49.",
-    "issn": "2310-7006",
     "eventName": "Международная научно-практическая конференция «Экономика, управление и финансы в XXI веке: прогнозы, факты, тенденции развития»",
-    "eventPlace": "Казань"
+    "eventPlace": "Казань",
+    "eissn": "2310-7006",
+    "romanizedVenue": "Science Time"
   },
   {
     "id": "2026-digitalisation-of-organisations-and-innovation-activity-in",
@@ -466,7 +510,8 @@ const records = [
     "citation": "Захаров А. С. Цифровизация организаций и инновационная активность в России: анализ статистических тенденций // Исследования. Инновации. Практика. 2026. № 6 (25). С. 6–11.",
     "issn": "2949-3706",
     "publisherName": "Самара, Научный центр «LJournal»",
-    "section": "Экономические науки"
+    "section": "Экономические науки",
+    "romanizedVenue": "Issledovaniya. Innovatsii. Praktika"
   },
   {
     "id": "2026-open-source-software-as-the-infrastructure-of",
@@ -479,7 +524,10 @@ const records = [
     "datePublished": "2026-11-30",
     "pages": "54–61",
     "citation": "Захаров А. С. Программное обеспечение с открытым исходным кодом как инфраструктура современной разработки // Интернаука. 2026. № 43 (454). С. 54–61.",
-    "issn": "2687-0142"
+    "eissn": "2687-0142",
+    "issn": "2542-0348",
+    "issnL": "2542-0348",
+    "romanizedVenue": "Internauka"
   },
   {
     "id": "2026-career-stability-and-the-risk-of-skills",
@@ -493,7 +541,8 @@ const records = [
     "pages": "8–12",
     "citation": "Захаров А. С. Профессиональная стабильность и риск утраты компетенций: условия развития и профессиональной стагнации // Тенденции развития науки и образования. 2026. № 140. Ч. 1. С. 8–12.",
     "publisherName": "Самара, НЦ «LJournal»",
-    "section": "Раздел I. Педагогика"
+    "section": "Раздел I. Педагогика",
+    "romanizedVenue": "Tendentsii razvitiya nauki i obrazovaniya"
   },
   {
     "id": "2026-fully-autonomous-transport-and-road-infrastructure-designed",
@@ -508,7 +557,9 @@ const records = [
     "citation": "Захаров А. С. Полностью автономный транспорт и дорожная инфраструктура, созданная для человека: пределы адаптации и сценарии цифровой перестройки // Вестник магистратуры. 2026. № 11-1 (182). С. 8–11.",
     "issn": "2223-4047",
     "publisherName": "Йошкар-Ола, ООО «Коллоквиум»",
-    "section": "Технические науки"
+    "section": "Технические науки",
+    "printOnlyConfirmed": true,
+    "romanizedVenue": "Vestnik magistratury"
   },
   {
     "id": "2026-lifelong-learning-as-a-prerequisite-for-professional",
@@ -525,7 +576,8 @@ const records = [
     "edn": "XCCCNA",
     "elibrary": "93762848",
     "publisherName": "Москва, НИЦ «Институт стратегических исследований»",
-    "indexed": "07.12.2026"
+    "indexed": "07.12.2026",
+    "romanizedVenue": "Voprosy pedagogiki"
   },
   {
     "id": "2026-orbital-data-centres-technical-feasibility-advantages-limitations",
@@ -541,7 +593,8 @@ const records = [
     "issn": "2077-3153",
     "eissn": "2219-1437",
     "publisherName": "Уфа, Инфинити",
-    "section": "Технические науки"
+    "section": "Технические науки",
+    "romanizedVenue": "Nauchnaya perspektiva"
   },
   {
     "id": "2026-the-role-of-exact-and-natural-sciences",
@@ -555,7 +608,8 @@ const records = [
     "pages": "32–41",
     "citation": "Захаров А. С. Роль точных и естественных наук в развитии системного мышления и решении комплексных задач // Вопросы науки и образования. 2026. № 14 (214). С. 32–41.",
     "eissn": "2542-081X",
-    "section": "Юридические науки"
+    "section": "Юридические науки",
+    "romanizedVenue": "Voprosy nauki i obrazovaniya"
   },
   {
     "id": "2026-research-as-a-foundation-for-professional-development",
@@ -573,7 +627,10 @@ const records = [
     "eventPlace": "Москва, 10.12.2026",
     "publisherName": "Москва, НОП «ГЕНЕЗИС»",
     "section": "Педагогические науки",
-    "editor": "Д. Р. Хисматуллин"
+    "editor": "Д. Р. Хисматуллин",
+    "issueDoi": "10.34660/INF.2026.77.96.039",
+    "romanizedVenue": "Sovremennye issledovaniya. Prikladnoy aspekt",
+    "proceedings": true
   },
   {
     "id": "2026-biological-computing-using-cultured-neural-networks-learning",
@@ -587,7 +644,8 @@ const records = [
     "citation": "Захаров А. С. Биологические вычисления на основе культивируемых нейронных сетей: возможности обучения, энергоэффективность и технологические ограничения // Экономика и социум. 2026. № 11 (150). URL: https://www.iupr.ru/11-150-2026 (дата обращения: 08.12.2026).",
     "issn": "2225-1545",
     "extent": 11,
-    "udc": "004.8:612.82"
+    "udc": "004.8:612.82",
+    "romanizedVenue": "Ekonomika i sotsium"
   },
   {
     "id": "2026-memory-management-for-large-language-model-agents",
@@ -604,7 +662,10 @@ const records = [
     "articleId": "19681",
     "eventName": "Исследования молодых ученых",
     "eventPlace": "Казань, ноябрь 2026",
-    "publisherName": "Казань, Молодой ученый"
+    "publisherName": "Казань, Молодой ученый",
+    "archiveId": "567",
+    "romanizedVenue": "Issledovaniya molodykh uchenykh",
+    "proceedings": true
   },
   {
     "id": "2026-integrating-ai-tools-into-management-processes-opportunities",
@@ -624,9 +685,11 @@ const records = [
     "eventPlace": "Санкт-Петербург, 14–17.04.2026",
     "publisherName": "Санкт-Петербург, ГУАП",
     "supervisor": {
-      "ru": "М. Л. Кричевский, доктор технических наук, профессор",
-      "en": "M. L. Krichevsky, Doctor of Technical Sciences, Professor"
-    }
+      "ru": "Михаил Лейзерович Кричевский",
+      "en": "Mikhail Leyzerovich Krichevsky"
+    },
+    "romanizedVenue": "79th SUAI International Student Scientific Conference. Part 4: Humanities",
+    "proceedings": true
   }
 ];
 
@@ -745,18 +808,22 @@ const translations = {
 
 const localized = (value) => value ? { ru: value, en: translations[value] } : undefined;
 export default records.map((record) => {
+  const year = record.datePublished.slice(0, 4);
+  const issue = translations[record.issue]
+    .replace(/, (?:November|December)( 2026)?/, "")
+    .replace(/, 2026$/, "")
+    .replace(/^No\. (.+), Vol\. (\d+)$/, "$2($1)")
+    .replace(/^No\. ([^,]+)(.*)$/, "($1)$2");
+  const source = record.proceedings
+    ? `In: ${record.romanizedVenue}. ${translations[record.issue]}. ${translations[record.publisherName].replace(", ", ": ")}; ${year}. p. ${record.pages}.`
+    : `${record.romanizedVenue}. ${year};${issue}${record.pages ? ":" + record.pages : ""}.`;
+  const url = record.citation.match(/URL: (\S+)/)?.[1];
   const citationEn = [
-    "Zakharov, A. S. (2026)",
-    record.title.en,
-    translations[record.venue],
-    translations[record.issue],
-    translations[record.publisherName],
-    record.pages && "pp. " + record.pages,
-    record.extent && record.extent + " pp",
-  ].filter(Boolean).join(". ") + ". [In Russian]" +
-    (record.doi ? " DOI: " + record.doi : "") +
-    (record.edn ? " EDN: " + record.edn : "") +
-    (record.citation.match(/URL: (\S+)/)?.[1] ? " URL: " + record.citation.match(/URL: (\S+)/)[1] : "");
+    `Zakharov AS. [${record.title.en}].`, source, "Russian.",
+    record.doi && "doi: " + record.doi,
+    record.edn && "EDN: " + record.edn,
+    url && "Available from: " + url,
+  ].filter(Boolean).join(" ");
   return {
     ...record,
     citationEn,
