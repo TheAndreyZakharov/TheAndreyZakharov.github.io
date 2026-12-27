@@ -107,16 +107,13 @@ function DocumentButton({ label, file, theme, text, title }) {
           <div className="certificate-viewer__header">
             <div><strong ref={heading} tabIndex={-1}>{label}</strong><small>{title}</small></div>
             <div className="resume-viewer__actions">
-              {file && <a className="resume-viewer__action" href={file} download aria-label={text.download} title={text.download}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" /></svg>
-              </a>}
               <button type="button" className="resume-viewer__action" aria-label={text.close} title={text.close} onClick={close}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
               </button>
             </div>
           </div>
           <div className="publication-sheet">
-            {mode === "pdf" && <iframe src={file} title={label} />}
+            {mode === "pdf" && <iframe src={`${file}#toolbar=0`} title={label} />}
             {mode === "pages" && <div className="publication-pages">
               {pageRatios[file].map((ratio, index) => (
                 <img key={index} src={file.slice(0, -4) + "/" + (index + 1) + ".webp"}
