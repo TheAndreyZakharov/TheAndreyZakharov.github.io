@@ -748,6 +748,11 @@ h2 { margin: 0; color: var(--text); font-family: "Manrope", Arial, sans-serif; f
 .resume-viewer__pdf a { display: inline-block; padding: 8px; text-decoration: underline; }
 
 html:has(.publication-viewer[open]) { overflow: hidden; }
+.publication-citation { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.publication-citation span { flex: 1 1 240px; user-select: text; }
+.publication-citation button { padding: 7px 12px; font-size: inherit; }
+.publication-viewer .certificate-viewer__header strong:focus,
+.publication-viewer .resume-viewer__action:focus { outline: none; }
 .publication-viewer:not([open]) { display: none; }
 dialog.publication-viewer { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; background: transparent; border: 0; }
 .publication-viewer[open]::backdrop { animation: viewer-in .38s ease; }

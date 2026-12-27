@@ -31,8 +31,43 @@ function fields(paper, language) {
   ].filter(([, value]) => value);
 }
 
+function Citation({ paper, language }) {
+  const ru = language === "ru";
+  const [status, setStatus] = useState("");
+  const citation = [
+    paper.author[language],
+    paper.title[language] + " // " + paper.venueTitle[language],
+    paper.conference && paper.publisher?.[language],
+    yearOf(paper),
+    paper.issue?.[language],
+    paper.pages && (ru ? "С. " : "Pp. ") + paper.pages,
+  ].filter(Boolean).join(". ") + "." + (paper.doi ? " DOI: " + paper.doi : "");
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(citation);
+      setStatus(ru ? "Скопировано" : "Copied");
+    } catch {
+      setStatus(ru ? "Выделите и скопируйте текст вручную" : "Select and copy the text manually");
+    }
+  }
+
+  return (
+    <div>
+      <dt>{ru ? "Выходные данные" : "Citation"}</dt>
+      <dd className="publication-citation">
+        <span>{citation}</span>
+        <button type="button" className="publication-document" onClick={copy} aria-live="polite">
+          {status || (ru ? "Скопировать" : "Copy")}
+        </button>
+      </dd>
+    </div>
+  );
+}
+
 function DocumentButton({ label, file, theme, text, title }) {
   const dialog = useRef(null);
+  const heading = useRef(null);
   const [closing, setClosing] = useState(false);
   const close = () => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) dialog.current.close();
@@ -40,7 +75,10 @@ function DocumentButton({ label, file, theme, text, title }) {
   };
   return (
     <>
-      <button className="publication-document" type="button" aria-haspopup="dialog" onClick={() => dialog.current.showModal()}>
+      <button className="publication-document" type="button" aria-haspopup="dialog" onClick={() => {
+        dialog.current.showModal();
+        heading.current.focus({ preventScroll: true });
+      }}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h4" /></svg>
         {label}
       </button>
@@ -55,7 +93,7 @@ function DocumentButton({ label, file, theme, text, title }) {
         onClick={(event) => { if (event.target === dialog.current) close(); }}>
         <div className="certificate-viewer__panel">
           <div className="certificate-viewer__header">
-            <div><strong>{label}</strong><small>{title}</small></div>
+            <div><strong ref={heading} tabIndex={-1}>{label}</strong><small>{title}</small></div>
             <div className="resume-viewer__actions">
               {file && <a className="resume-viewer__action" href={file} download aria-label={text.download} title={text.download}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" /></svg>
@@ -88,6 +126,7 @@ export default function PublicationsView({ theme, language, text, publicationId,
           <header className="resume-page-header"><h1>{current.title[language]}</h1></header>
           <dl className="research-publication__details">
             {fields(current, language).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+            <Citation key={current.id + language} paper={current} language={language} />
           </dl>
           <div className="publication-actions">
             <DocumentButton {...documentProps} label={ru ? "Текст статьи" : "Full article"} file={current.pdf} />
