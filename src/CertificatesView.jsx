@@ -88,24 +88,12 @@ function viewerPanelSize(imageRatio, pageCount, viewport) {
   };
 }
 
-function CertificatesView({ theme, text, language }) {
+// Viewer and scroll state change frequently. Keep the archive independent of both.
+const CertificateCatalog = memo(function CertificateCatalog({ language, text, openCertificate }) {
   const isMobileArchive = useMediaQuery(mobileRenderingQuery);
   const [query, setQuery] = useState("");
   const [showContents, setShowContents] = useState(false);
   const [contentsMotion, setContentsMotion] = useState("");
-  const [activeCertificate, setActiveCertificate] = useState(null);
-  const [certificateImageLoading, setCertificateImageLoading] = useState(false);
-  const [activeOrientation, setActiveOrientation] = useState("landscape");
-  const [activeImageRatio, setActiveImageRatio] = useState(1.4);
-  const [activePage, setActivePage] = useState(0);
-  const [previousPage, setPreviousPage] = useState(null);
-  const [pageDirection, setPageDirection] = useState("");
-  const [viewport, setViewport] = useState(() => ({ width: typeof window === "undefined" ? 1280 : window.innerWidth, height: typeof window === "undefined" ? 800 : window.innerHeight }));
-  const [showScrollActions, setShowScrollActions] = useState(false);
-  const [viewerClosing, setViewerClosing] = useState(false);
-  const viewerCloseTimer = useRef(null);
-  const pageFlipRequest = useRef(0);
-  const pagePreview = useRef(null);
   const providerScrollTimer = useRef(null);
   const providerScrollFrame = useRef(null);
   const normalizedQuery = query.trim().toLowerCase();
@@ -120,125 +108,10 @@ function CertificatesView({ theme, text, language }) {
     )),
   })).filter((provider) => provider.documents.length > 0);
 
-  const closeViewer = useCallback(() => {
-    if (!activeCertificate || viewerClosing) return;
-    pageFlipRequest.current += 1;
-    setViewerClosing(true);
-    viewerCloseTimer.current = window.setTimeout(() => {
-      setActiveCertificate(null);
-      setViewerClosing(false);
-      viewerCloseTimer.current = null;
-    }, 300);
-  }, [activeCertificate, viewerClosing]);
-
-  const changeViewerPage = useCallback((direction) => {
-    if (!activeCertificate || activeCertificate.pages.length < 2) return;
-    if (pagePreview.current) {
-      pagePreview.current.onload = null;
-      pagePreview.current.onerror = null;
-    }
-    const nextPage = (activePage + direction + activeCertificate.pages.length) % activeCertificate.pages.length;
-    const request = pageFlipRequest.current + 1;
-    pageFlipRequest.current = request;
-    const preview = new Image();
-    pagePreview.current = preview;
-    let finished = false;
-    const showNextPage = () => {
-      if (finished || request !== pageFlipRequest.current) return;
-      finished = true;
-      preview.onload = null;
-      preview.onerror = null;
-      if (pagePreview.current === preview) pagePreview.current = null;
-      const ratio = preview.naturalWidth > 0 && preview.naturalHeight > 0
-        ? preview.naturalWidth / preview.naturalHeight
-        : activeImageRatio;
-      setPageDirection(direction > 0 ? "next" : "previous");
-      setPreviousPage(activePage);
-      setActiveOrientation(ratio < 1 ? "portrait" : "landscape");
-      setActiveImageRatio(ratio);
-      setActivePage(nextPage);
-    };
-    preview.onerror = showNextPage;
-    preview.onload = () => {
-      if (typeof preview.decode !== "function") {
-        showNextPage();
-        return;
-      }
-      preview.decode().catch(() => {}).finally(showNextPage);
-    };
-    preview.src = activeCertificate.pages[nextPage];
-    if (preview.complete && preview.naturalWidth > 0) {
-      if (typeof preview.decode !== "function") showNextPage();
-      else preview.decode().catch(() => {}).finally(showNextPage);
-    }
-  }, [activeCertificate, activeImageRatio, activePage]);
-
   useEffect(() => () => {
-    if (viewerCloseTimer.current) window.clearTimeout(viewerCloseTimer.current);
-    pageFlipRequest.current += 1;
-    if (pagePreview.current) {
-      pagePreview.current.onload = null;
-      pagePreview.current.onerror = null;
-      pagePreview.current = null;
-    }
     if (providerScrollTimer.current) window.clearTimeout(providerScrollTimer.current);
     if (providerScrollFrame.current) window.cancelAnimationFrame(providerScrollFrame.current);
   }, []);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollTop = Math.max(
-        window.scrollY,
-        document.documentElement.scrollTop,
-        document.body.scrollTop,
-      );
-      setShowScrollActions(scrollTop > 220);
-    };
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    document.addEventListener("scroll", handleScroll, { capture: true, passive: true });
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-      document.removeEventListener("scroll", handleScroll, true);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!activeCertificate) return undefined;
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") closeViewer();
-      if (event.key === "ArrowLeft") changeViewerPage(-1);
-      if (event.key === "ArrowRight") changeViewerPage(1);
-    };
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [activeCertificate, changeViewerPage, closeViewer]);
-
-  useEffect(() => {
-    if (!activeCertificate) return undefined;
-    const handleResize = () => setViewport({ width: window.innerWidth, height: window.innerHeight });
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, [activeCertificate]);
-
-  const openCertificate = (providerName, certificate) => {
-    if (viewerCloseTimer.current) window.clearTimeout(viewerCloseTimer.current);
-    pageFlipRequest.current += 1;
-    const dimensions = certificate.pageDimensions?.[0] ?? { width: 1400, height: 1000 };
-    setViewerClosing(false);
-    setCertificateImageLoading(true);
-    setActiveOrientation(dimensions.height > dimensions.width ? "portrait" : "landscape");
-    setActiveImageRatio(dimensions.width / dimensions.height);
-    setActiveCertificate({ ...certificate, providerName });
-    setActivePage(0);
-    setPreviousPage(null);
-    setPageDirection("");
-  };
 
   const toggleContents = () => {
     setShowContents((isOpen) => {
@@ -281,6 +154,191 @@ function CertificatesView({ theme, text, language }) {
     }, showContents ? 650 : 0);
   };
 
+  return (
+    <section className="profile-card certificate-page">
+      <div className="certificate-page__content">
+      <header className="certificate-page-header"><h1><LanguageText>{text.certificatePageTitle}</LanguageText></h1></header>
+      <div ref={animateLayout} className="certificate-summary">
+        <div><strong>{certificateManifest.totalDocuments}</strong><span><LanguageText>{text.totalDocuments}</LanguageText></span></div>
+        <div><strong>{certificateManifest.providers.length}</strong><span><LanguageText>{text.totalPlatforms}</LanguageText></span></div>
+        <div><strong>{certificateManifest.totalPages}</strong><span><LanguageText>{text.totalPages}</LanguageText></span></div>
+      </div>
+      <div className="certificate-toolbar">
+        <label className="certificate-search"><SearchIcon /><input className="language-text-control" value={query} onChange={(event) => setQuery(event.target.value)} type="search" placeholder={text.certificateSearch} aria-label={text.certificateSearch} /></label>
+      </div>
+      {visibleProviders.length > 0 && <nav className={`certificate-toc ${showContents ? "certificate-toc--open" : ""}`} aria-label={text.certificateContents}>
+        <div className="certificate-toc__control">
+          <div className="certificate-toc__center" onClick={toggleContents}>
+            <h2><button className="certificate-toc-title" type="button" aria-expanded={showContents} aria-controls="certificate-toc-panel"><LanguageText>{text.certificateContents}</LanguageText></button></h2>
+            <button className="certificate-toc-toggle" type="button" aria-expanded={showContents} aria-controls="certificate-toc-panel" aria-label={text.certificateContents}>
+              <span className={`disclosure-icon ${contentsMotion}`} aria-hidden="true"><ChevronIcon /></span>
+            </button>
+          </div>
+        </div>
+        <div className="certificate-toc-panel" id="certificate-toc-panel">
+          <div className="certificate-toc-panel__inner">
+            <div>{visibleProviders.map((provider, index) => <button type="button" onClick={() => scrollToProvider(provider.originalIndex)} style={{ "--toc-delay": `${index * 22}ms`, "--toc-close-delay": `${(visibleProviders.length - index) * 12}ms` }} key={provider.name}><span>{provider.name}</span><small>{provider.documents.length}</small></button>)}</div>
+          </div>
+        </div>
+      </nav>}
+      {visibleProviders.length > 0 ? (
+        <div className="certificate-groups" data-search-active={matchPattern ? "" : undefined}>
+          {visibleProviders.map((provider) => (
+            <section className="certificate-group" id={`certificate-provider-${provider.originalIndex}`} key={provider.name}>
+              <div className="certificate-group__heading"><h2>{highlightSearchMatch(provider.name, matchPattern)}</h2><span>{provider.documents.length}</span></div>
+              <div ref={animateLayout} className="certificate-grid">
+                {provider.documents.map((certificate) => {
+                  const dimensions = certificate.pageDimensions?.[0] ?? { width: 1400, height: 1000 };
+                  return (
+                  <button className="certificate-card" type="button" aria-label={`${certificate.title}, ${pageCountLabel(certificate.pages.length, language)}`} onClick={() => openCertificate(provider.name, certificate)} key={`${provider.name}-${certificate.title}`}>
+                    <img loading={isMobileArchive ? "eager" : "lazy"} decoding="async" width={dimensions.width} height={dimensions.height} src={certificate.thumbnails?.[0] ?? certificate.pages[0]} alt={`${certificate.title} — ${provider.name}`} />
+                    <span>{highlightSearchMatch(certificate.title, matchPattern)}</span>
+                    <small><LanguageText>{pageCountLabel(certificate.pages.length, language)}</LanguageText></small>
+                  </button>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
+        </div>
+      ) : <p className="certificate-empty"><LanguageText>{text.certificatePageEmpty}</LanguageText></p>}
+      </div>
+    </section>
+  );
+});
+
+function CertificatesView({ theme, text, language }) {
+  const [activeCertificate, setActiveCertificate] = useState(null);
+  const [certificateImageLoading, setCertificateImageLoading] = useState(false);
+  const [activeOrientation, setActiveOrientation] = useState("landscape");
+  const [activeImageRatio, setActiveImageRatio] = useState(1.4);
+  const [activePage, setActivePage] = useState(0);
+  const [previousPage, setPreviousPage] = useState(null);
+  const [pageDirection, setPageDirection] = useState("");
+  const [viewport, setViewport] = useState(() => ({ width: typeof window === "undefined" ? 1280 : window.innerWidth, height: typeof window === "undefined" ? 800 : window.innerHeight }));
+  const [showScrollActions, setShowScrollActions] = useState(false);
+  const [viewerClosing, setViewerClosing] = useState(false);
+  const viewerCloseTimer = useRef(null);
+  const pageFlipRequest = useRef(0);
+  const pagePreview = useRef(null);
+  const cancelPreview = useCallback(() => {
+    pageFlipRequest.current += 1;
+    const image = pagePreview.current;
+    if (!image) return;
+    pagePreview.current = null;
+    image.onload = null;
+    image.onerror = null;
+    image.removeAttribute("src");
+  }, []);
+
+  const closeViewer = useCallback(() => {
+    if (!activeCertificate || viewerClosing) return;
+    cancelPreview();
+    setViewerClosing(true);
+    viewerCloseTimer.current = window.setTimeout(() => {
+      setActiveCertificate(null);
+      setViewerClosing(false);
+      viewerCloseTimer.current = null;
+    }, 300);
+  }, [activeCertificate, viewerClosing, cancelPreview]);
+
+  const changeViewerPage = useCallback((direction) => {
+    if (viewerClosing || !activeCertificate || activeCertificate.pages.length < 2) return;
+    cancelPreview();
+    const nextPage = (activePage + direction + activeCertificate.pages.length) % activeCertificate.pages.length;
+    const request = pageFlipRequest.current;
+    const preview = new Image();
+    pagePreview.current = preview;
+    let finished = false;
+    const showNextPage = () => {
+      if (finished || request !== pageFlipRequest.current) return;
+      finished = true;
+      preview.onload = null;
+      preview.onerror = null;
+      if (pagePreview.current === preview) pagePreview.current = null;
+      const ratio = preview.naturalWidth > 0 && preview.naturalHeight > 0
+        ? preview.naturalWidth / preview.naturalHeight
+        : activeImageRatio;
+      setPageDirection(direction > 0 ? "next" : "previous");
+      setPreviousPage(activePage);
+      setActiveOrientation(ratio < 1 ? "portrait" : "landscape");
+      setActiveImageRatio(ratio);
+      setActivePage(nextPage);
+    };
+    preview.onerror = showNextPage;
+    preview.onload = () => {
+      preview.onload = null;
+      if (typeof preview.decode !== "function") {
+        showNextPage();
+        return;
+      }
+      preview.decode().catch(() => {}).finally(showNextPage);
+    };
+    preview.src = activeCertificate.pages[nextPage];
+    if (preview.complete && preview.naturalWidth > 0) preview.onload();
+  }, [activeCertificate, activeImageRatio, activePage, cancelPreview, viewerClosing]);
+
+  useEffect(() => () => {
+    if (viewerCloseTimer.current) window.clearTimeout(viewerCloseTimer.current);
+    cancelPreview();
+  }, [cancelPreview]);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollTop = Math.max(
+        window.scrollY,
+        document.documentElement.scrollTop,
+        document.body.scrollTop,
+      );
+      setShowScrollActions(scrollTop > 220);
+    };
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    document.addEventListener("scroll", handleScroll, { capture: true, passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      document.removeEventListener("scroll", handleScroll, true);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!activeCertificate) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") closeViewer();
+      if (event.key === "ArrowLeft") changeViewerPage(-1);
+      if (event.key === "ArrowRight") changeViewerPage(1);
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [activeCertificate, changeViewerPage, closeViewer]);
+
+  useEffect(() => {
+    if (!activeCertificate) return undefined;
+    const handleResize = () => setViewport({ width: window.innerWidth, height: window.innerHeight });
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, [activeCertificate]);
+
+  const openCertificate = useCallback((providerName, certificate) => {
+    setViewport({ width: window.innerWidth, height: window.innerHeight });
+    if (viewerCloseTimer.current) window.clearTimeout(viewerCloseTimer.current);
+    pageFlipRequest.current += 1;
+    const dimensions = certificate.pageDimensions?.[0] ?? { width: 1400, height: 1000 };
+    setViewerClosing(false);
+    setCertificateImageLoading(true);
+    setActiveOrientation(dimensions.height > dimensions.width ? "portrait" : "landscape");
+    setActiveImageRatio(dimensions.width / dimensions.height);
+    setActiveCertificate({ ...certificate, providerName });
+    setActivePage(0);
+    setPreviousPage(null);
+    setPageDirection("");
+  }, []);
+
   const scrollToTop = () => {
     const scrollRoot = document.scrollingElement || document.documentElement;
     const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
@@ -291,56 +349,7 @@ function CertificatesView({ theme, text, language }) {
     <>
       <CertificateMetadata language={language} />
       <main className={`page-shell page-shell--certificates ${activeCertificate && !viewerClosing ? "page-shell--viewer-open" : ""}`} data-theme={theme}>
-      <section className="profile-card certificate-page">
-        <div className="certificate-page__content">
-        <header className="certificate-page-header"><h1><LanguageText>{text.certificatePageTitle}</LanguageText></h1></header>
-        <div ref={animateLayout} className="certificate-summary">
-          <div><strong>{certificateManifest.totalDocuments}</strong><span><LanguageText>{text.totalDocuments}</LanguageText></span></div>
-          <div><strong>{certificateManifest.providers.length}</strong><span><LanguageText>{text.totalPlatforms}</LanguageText></span></div>
-          <div><strong>{certificateManifest.totalPages}</strong><span><LanguageText>{text.totalPages}</LanguageText></span></div>
-        </div>
-        <div className="certificate-toolbar">
-          <label className="certificate-search"><SearchIcon /><input className="language-text-control" value={query} onChange={(event) => setQuery(event.target.value)} type="search" placeholder={text.certificateSearch} aria-label={text.certificateSearch} /></label>
-        </div>
-        {visibleProviders.length > 0 && <nav className={`certificate-toc ${showContents ? "certificate-toc--open" : ""}`} aria-label={text.certificateContents}>
-          <div className="certificate-toc__control">
-            <div className="certificate-toc__center" onClick={toggleContents}>
-              <h2><button className="certificate-toc-title" type="button" aria-expanded={showContents} aria-controls="certificate-toc-panel"><LanguageText>{text.certificateContents}</LanguageText></button></h2>
-              <button className="certificate-toc-toggle" type="button" aria-expanded={showContents} aria-controls="certificate-toc-panel" aria-label={text.certificateContents}>
-                <span className={`disclosure-icon ${contentsMotion}`} aria-hidden="true"><ChevronIcon /></span>
-              </button>
-            </div>
-          </div>
-          <div className="certificate-toc-panel" id="certificate-toc-panel">
-            <div className="certificate-toc-panel__inner">
-              <div>{visibleProviders.map((provider, index) => <button type="button" onClick={() => scrollToProvider(provider.originalIndex)} style={{ "--toc-delay": `${index * 22}ms`, "--toc-close-delay": `${(visibleProviders.length - index) * 12}ms` }} key={provider.name}><span>{provider.name}</span><small>{provider.documents.length}</small></button>)}</div>
-            </div>
-          </div>
-        </nav>}
-        {visibleProviders.length > 0 ? (
-          <div className="certificate-groups" data-search-active={matchPattern ? "" : undefined}>
-            {visibleProviders.map((provider) => (
-              <section className="certificate-group" id={`certificate-provider-${provider.originalIndex}`} key={provider.name}>
-                <div className="certificate-group__heading"><h2>{highlightSearchMatch(provider.name, matchPattern)}</h2><span>{provider.documents.length}</span></div>
-                <div ref={animateLayout} className="certificate-grid">
-                  {provider.documents.map((certificate) => {
-                    const dimensions = certificate.pageDimensions?.[0] ?? { width: 1400, height: 1000 };
-                    return (
-                    <button className="certificate-card" type="button" aria-label={`${certificate.title}, ${pageCountLabel(certificate.pages.length, language)}`} onClick={() => openCertificate(provider.name, certificate)} key={`${provider.name}-${certificate.title}`}>
-                      <img loading={isMobileArchive ? "eager" : "lazy"} decoding="async" width={dimensions.width} height={dimensions.height} src={certificate.thumbnails?.[0] ?? certificate.pages[0]} alt={`${certificate.title} — ${provider.name}`} />
-                      <span>{highlightSearchMatch(certificate.title, matchPattern)}</span>
-                      <small><LanguageText>{pageCountLabel(certificate.pages.length, language)}</LanguageText></small>
-                    </button>
-                    );
-                  })}
-                </div>
-              </section>
-            ))}
-          </div>
-        ) : <p className="certificate-empty"><LanguageText>{text.certificatePageEmpty}</LanguageText></p>}
-        </div>
-      </section>
-      
+        <CertificateCatalog language={language} text={text} openCertificate={openCertificate} />
       </main>
       <div className={`certificate-sticky-actions ${showScrollActions ? "certificate-sticky-actions--visible" : ""} ${activeCertificate && !viewerClosing ? "certificate-sticky-actions--viewer-open" : ""}`} data-theme={theme}>
         <button type="button" onClick={scrollToTop} aria-label={text.toTop} title={text.toTop}><ArrowUpIcon /></button>
