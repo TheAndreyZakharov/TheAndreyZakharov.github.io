@@ -1122,6 +1122,19 @@ const translations = {
 };
 
 const localized = (value) => value ? { ru: value, en: translations[value] } : undefined;
+function publicationType(record) {
+  if (record.proceedings) {
+    return { ru: "Статья в сборнике конференции", en: "Paper in conference proceedings" };
+  }
+  if (record.eventName) {
+    return {
+      ru: "Статья по материалам конференции, опубликованная в журнале",
+      en: "Conference paper published in a journal",
+    };
+  }
+  return { ru: "Статья в журнале", en: "Journal article" };
+}
+
 export default records.map((record) => {
   const year = record.datePublished.slice(0, 4);
   const issue = translations[record.issue]
@@ -1152,9 +1165,7 @@ export default records.map((record) => {
     issue: localized(record.issue),
     conference: localized(record.eventName),
     event: localized(record.eventPlace),
-    publicationType: record.proceedings
-      ? { ru: "Статья в сборнике конференции", en: "Conference paper" }
-      : { ru: "Статья в журнале", en: "Journal article" },
+    publicationType: publicationType(record),
     publicationLanguage: { ru: "Русский", en: "Russian" },
     metaDescription: {
       ru: record.citation,

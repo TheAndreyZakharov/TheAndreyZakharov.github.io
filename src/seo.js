@@ -159,13 +159,14 @@ export function structuredData(view, language, detailId = null) {
     graph.push({
       "@type": "ScholarlyArticle", "@id": id, url: meta.url,
       headline: publication.title.ru,
+      genre: publication.publicationType[language],
       alternateName: publication.title.en,
       inLanguage: "ru", author: reference(person["@id"]),
       datePublished: publication.datePublished, pagination: publication.pages,
       identifier: publication.doi,
       sameAs: publication.doi ? `https://doi.org/${publication.doi}` : undefined,
       isPartOf: {
-        "@type": publication.issn || publication.eissn ? "Periodical" : "Book",
+        "@type": publication.proceedings ? "Book" : "Periodical",
         name: publication.venueTitle[language], isbn: publication.volumeIsbn,
         issn: publication.issn || publication.eissn,
       },
