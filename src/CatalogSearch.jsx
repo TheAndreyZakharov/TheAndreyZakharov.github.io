@@ -1,7 +1,7 @@
 import SearchOptions from "./SearchOptions.jsx";
 
-export default function CatalogSearch({ text, query, onQuery, options, onOptions, years, sortLabel, yearLabel }) {
-  const hasActiveOptions = options.years.length > 0 || options.sort !== "newest";
+export default function CatalogSearch({ text, query, onQuery, options, onOptions, years, sortLabel, yearLabel, types, typeLabel }) {
+  const hasActiveOptions = Boolean(options.types?.length) || options.years.length > 0 || options.sort !== "newest";
   return (
     <SearchOptions label={text.projectSearchOptions} active={hasActiveOptions} search={(
       <label className="project-search">
@@ -26,6 +26,18 @@ export default function CatalogSearch({ text, query, onQuery, options, onOptions
           ))}
         </div>
       </fieldset>
+      {types && <fieldset className="search-options__group">
+        <legend>{typeLabel}</legend>
+        {Object.entries(types).map(([key, label]) => (
+          <label key={key}>
+            <input type="checkbox" checked={options.types?.includes(key) ?? false} onChange={() => onOptions(({ types = [], ...rest }) => ({
+              ...rest,
+              types: types.includes(key) ? types.filter((type) => type !== key) : [...types, key],
+            }))} />
+            {label}
+          </label>
+        ))}
+      </fieldset>}
       {hasActiveOptions && <button className="search-options__reset" type="button" onClick={() => onOptions({ sort: "newest", years: [] })}>{text.searchOptionsReset}</button>}
     </SearchOptions>
   );

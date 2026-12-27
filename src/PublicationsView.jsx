@@ -11,6 +11,13 @@ const years = [...new Set(publications.map(yearOf))].sort((a, b) => b - a);
 const conferences = new Set(publications.map((paper) => paper.conference?.en).filter(Boolean));
 const journalCount = publications.filter((paper) => !paper.conference).length;
 
+const originalLabels = {
+  Title: "Название", Type: "Тип публикации", Language: "Язык", Author: "Автор",
+  Supervisor: "Научный руководитель", Conference: "Конференция", Proceedings: "Сборник",
+  Journal: "Журнал", Issue: "Выпуск", Publisher: "Издательство",
+  "Place of publication": "Место издания", Length: "Объём",
+};
+
 function fields(paper, language) {
   const ru = language === "ru";
   const year = yearOf(paper);
@@ -120,6 +127,7 @@ export default function PublicationsView({ theme, language, text, publicationId,
   const current = publications.find((item) => item.id === publicationId);
   const cardRef = useRef(null);
   if (current) {
+    const rows = fields(current, language);
     const documentProps = { theme, text, title: current.title[language] };
     return (
       <>
@@ -127,15 +135,18 @@ export default function PublicationsView({ theme, language, text, publicationId,
           onBack={(event) => onOpen(event, null)} cardRef={cardRef} />
         <article ref={cardRef} className="profile-card section-page projects-page publication-detail">
           <header className="resume-page-header"><h1>{current.title[language]}</h1></header>
-          <dl className="research-publication__details">
-            {!ru && <div className="publication-columns publication-columns--heading">
-              <dt>Details</dt><dd>English</dd><dd>Original (Russian)</dd>
-            </div>}
-            {fields(current, language).map(([label, value, original]) => (
-              <div key={label} className={original ? "publication-columns" : undefined}>
-                <dt>{label}</dt><dd>{value}</dd>
-                {original && <dd lang="ru">{original}</dd>}
+          {!ru && <div className="publication-comparison">
+            <div className="publication-comparison__heading"><strong>English</strong><strong>Original (Russian)</strong></div>
+            {rows.filter(([, , original]) => original).map(([label, value, original]) => (
+              <div key={label}>
+                <dl><dt>{label}</dt><dd>{value}</dd></dl>
+                <dl lang="ru"><dt>{originalLabels[label]}</dt><dd>{original}</dd></dl>
               </div>
+            ))}
+          </div>}
+          <dl className="research-publication__details">
+            {rows.filter(([, , original]) => !original).map(([label, value]) => (
+              <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
             ))}
             <Citation key={current.id + language} paper={current} language={language} />
             {!ru && <Citation key={current.id + "-original"} paper={current} language={language} original />}
@@ -152,6 +163,7 @@ export default function PublicationsView({ theme, language, text, publicationId,
   const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const results = publications.filter((paper) => {
     if (options.years.length && !options.years.includes(yearOf(paper))) return false;
+    if (options.types?.length === 1 && options.types[0] !== (paper.conference ? "conference" : "article")) return false;
     if (!terms.length) return true;
     const searchable = [paper.title.ru, paper.title.en, paper.datePublished, paper.citation, paper.citationEn, paper.section?.[language], paper.publisher?.[language], paper.affiliation?.[language], paper.eventName, ...fields(paper, language).flat().filter(Boolean)].join(" ").toLowerCase();
     return terms.every((term) => searchable.includes(term));
@@ -180,9 +192,11 @@ export default function PublicationsView({ theme, language, text, publicationId,
       </header>
       <div className="projects-catalog__toolbar">
         <CatalogSearch text={text} query={query} onQuery={setQuery} options={options} onOptions={setOptions}
+          typeLabel={ru ? "Тип публикации" : "Publication type"}
+          types={{ article: ru ? "Статьи" : "Articles", conference: ru ? "Конференции" : "Conferences" }}
           years={years} sortLabel={ru ? "Порядок публикаций" : "Publication order"} yearLabel={ru ? "Год публикации" : "Publication year"} />
         <p className="search-options__results" role="status">
-          {Boolean(terms.length || options.years.length) && `${text.projectsResults} ${results.length} / ${publications.length}`}
+          {Boolean(terms.length || options.years.length || options.types?.length) && `${text.projectsResults} ${results.length} / ${publications.length}`}
         </p>
       </div>
       <div ref={animateLayout} className="research-publications">
