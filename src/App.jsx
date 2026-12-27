@@ -783,7 +783,7 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
       <>
         <SiteHeader language={language} theme={theme} themeMode={themeMode} setThemeMode={setThemeMode} changeLanguage={changeLanguage} view={view} publicationId={publicationId} text={text} onNavigate={navigateView} />
         <main className="page-shell" data-theme={theme}>
-          <PublicationsView language={language} text={text} publicationId={publicationId}
+          <PublicationsView theme={theme} language={language} text={text} publicationId={publicationId}
             onOpen={(event, id) => handleInternalLink(event, () => navigatePublication(id))} />
         </main>
       </>

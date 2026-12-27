@@ -1,4 +1,5 @@
-import { Fragment, useEffect, useRef } from "react";
+import { Fragment, useRef } from "react";
+import CatalogBack from "./CatalogBack.jsx";
 import projects, { projectRepositories } from "./projects.js";
 import { pathFor } from "./seo.js";
 import ProjectGallery from "./ProjectGallery.jsx";
@@ -237,47 +238,6 @@ function ProjectComparison({ comparison, language }) {
   );
 }
 
-function ProjectBack({ theme, text, language, onBack, cardRef }) {
-  const link = useRef(null);
-
-  useEffect(() => {
-    const header = document.querySelector(".site-header");
-    const card = cardRef.current;
-    if (!header || !card) return;
-    const button = link.current;
-    let frame = 0;
-    let lastTop;
-    const update = () => {
-      frame = 0;
-      const top = Math.ceil(Math.max(header.getBoundingClientRect().bottom + 10, card.getBoundingClientRect().top));
-      if (top !== lastTop) {
-        lastTop = top;
-        button.style.setProperty("--project-back-top", `${top}px`);
-      }
-    };
-    const schedule = () => {
-      if (!frame) frame = window.requestAnimationFrame(update);
-    };
-    update();
-    const observer = new ResizeObserver(schedule);
-    observer.observe(header);
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      if (frame) window.cancelAnimationFrame(frame);
-    };
-  }, [cardRef]);
-
-  return (
-    <a ref={link} className="project-back" data-theme={theme} href={pathFor("projects", language)} onClick={onBack} aria-label={text.projectsBack} title={text.projectsBack}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6 6-6-6 6-6" /></svg>
-    </a>
-  );
-}
-
 function ProjectTags({ tags, className }) {
   return (
     <div className={className}>
@@ -345,7 +305,7 @@ export default function ProjectsView({ theme, text, language, projectId, details
   if (project) {
     return (
       <>
-        <ProjectBack theme={theme} text={text} language={language} onBack={onBack} cardRef={cardRef} />
+        <CatalogBack theme={theme} label={text.projectsBack} href={pathFor("projects", language)} onBack={onBack} cardRef={cardRef} />
         <main className="page-shell page-shell--project-detail" data-theme={theme}>
           <ProjectDetail project={project} details={details?.[projectId]} text={text} language={language} cardRef={cardRef} />
         </main>

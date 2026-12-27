@@ -1,4 +1,5 @@
-import { useState } from "react";
+import CatalogBack from "./CatalogBack.jsx";
+import { useRef, useState } from "react";
 import CatalogSearch from "./CatalogSearch.jsx";
 import publications from "./publications.js";
 import { pathFor } from "./seo.js";
@@ -6,7 +7,6 @@ import { pathFor } from "./seo.js";
 const defaults = { sort: "newest", years: [] };
 const yearOf = (paper) => Number(paper.datePublished.slice(0, 4));
 const years = [...new Set(publications.map(yearOf))].sort((a, b) => b - a);
-const venues = new Set(publications.map((paper) => paper.venueTitle.en));
 const conferences = new Set(publications.map((paper) => paper.conference?.en).filter(Boolean));
 const journalCount = publications.filter((paper) => !paper.conference).length;
 
@@ -30,42 +30,58 @@ function fields(paper, language) {
   ].filter(([, value]) => value);
 }
 
-function DocumentPanel({ label, file, ru }) {
+function DocumentButton({ label, file, theme, text, title }) {
+  const dialog = useRef(null);
   return (
-    <details className="publication-document">
-      <summary>{label} · PDF</summary>
-      {file ? (
-        <>
-          <a href={file} target="_blank" rel="noopener noreferrer">{ru ? "Открыть PDF" : "Open PDF"}</a>
-          <iframe src={file} title={label} loading="lazy" />
-        </>
-      ) : <p>{ru ? "PDF будет добавлен позже." : "The PDF will be added later."}</p>}
-    </details>
+    <>
+      <button className="publication-document" type="button" aria-haspopup="dialog" onClick={() => dialog.current.showModal()}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h4" /></svg>
+        {label}
+      </button>
+      <dialog ref={dialog} className="publication-viewer certificate-viewer" data-theme={theme} aria-label={label}
+        onClick={(event) => { if (event.target === dialog.current) dialog.current.close(); }}>
+        <div className="certificate-viewer__panel">
+          <div className="certificate-viewer__header">
+            <div><strong>{label}</strong><small>{title}</small></div>
+            <div className="resume-viewer__actions">
+              {file && <a className="resume-viewer__action" href={file} download aria-label={text.download} title={text.download}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" /></svg>
+              </a>}
+              <button type="button" className="resume-viewer__action" aria-label={text.close} title={text.close} onClick={() => dialog.current.close()}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+              </button>
+            </div>
+          </div>
+          <div className="publication-sheet">{file && <iframe src={file} title={label} loading="lazy" />}</div>
+        </div>
+      </dialog>
+    </>
   );
 }
 
-export default function PublicationsView({ language, text, publicationId, onOpen }) {
+export default function PublicationsView({ theme, language, text, publicationId, onOpen }) {
   const [query, setQuery] = useState("");
   const [options, setOptions] = useState(defaults);
   const ru = language === "ru";
   const current = publications.find((item) => item.id === publicationId);
-  const sample = ru ? "Демонстрационные данные" : "Sample data";
+  const cardRef = useRef(null);
   if (current) {
+    const documentProps = { theme, text, title: current.title[language] };
     return (
-      <article className="profile-card section-page projects-page publication-detail">
-        <a className="publication-return" href={pathFor("publications", language)} onClick={(event) => onOpen(event, null)}>
-          ← {ru ? "Все публикации" : "All publications"}
-        </a>
-        <header className="resume-page-header">
-          <h1>{current.title[language]}</h1>
-          {current.demo && <small>{sample}</small>}
-        </header>
-        <dl className="research-publication__details">
-          {fields(current, language).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-        </dl>
-        <DocumentPanel label={ru ? "Текст статьи" : "Full article"} file={current.pdf} ru={ru} />
-        {current.conference && <DocumentPanel label={ru ? "Программа конференции" : "Conference program"} file={current.program} ru={ru} />}
-      </article>
+      <>
+        <CatalogBack theme={theme} label={ru ? "Все публикации" : "All publications"} href={pathFor("publications", language)}
+          onBack={(event) => onOpen(event, null)} cardRef={cardRef} />
+        <article ref={cardRef} className="profile-card section-page projects-page publication-detail">
+          <header className="resume-page-header"><h1>{current.title[language]}</h1></header>
+          <dl className="research-publication__details">
+            {fields(current, language).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+          </dl>
+          <div className="publication-actions">
+            <DocumentButton {...documentProps} label={ru ? "Текст статьи" : "Full article"} file={current.pdf} />
+            {current.conference && <DocumentButton {...documentProps} label={ru ? "Программа конференции" : "Conference program"} file={current.program} />}
+          </div>
+        </article>
+      </>
     );
   }
 
@@ -89,14 +105,12 @@ export default function PublicationsView({ language, text, publicationId, onOpen
     <section className="profile-card section-page projects-page publication-index">
       <header className="resume-page-header">
         <h1><span className="language-text">{text.publicationsTitle}</span></h1>
-        {publications.some((paper) => paper.demo) && <small>{sample}</small>}
         <div className="projects-summary">
           <div>
             <strong>{publications.length}</strong>
             <span className="language-text">{ru ? "Всего работ" : "Total publications"}</span>
-            <small>{ru ? "В журналах" : "Journal articles"} · {journalCount} / {ru ? "В сборниках" : "Conference papers"} · {publications.length - journalCount}</small>
           </div>
-          <div><strong>{venues.size}</strong><span className="language-text">{ru ? "Журналы и сборники" : "Journals and proceedings"}</span></div>
+          <div><strong>{journalCount}</strong><span className="language-text">{ru ? "Статьи" : "Articles"}</span></div>
           <div><strong>{conferences.size}</strong><span className="language-text">{ru ? "Конференции" : "Conferences"}</span></div>
         </div>
       </header>
