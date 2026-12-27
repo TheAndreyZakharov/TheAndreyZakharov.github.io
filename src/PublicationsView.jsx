@@ -136,7 +136,7 @@ export default function PublicationsView({ theme, language, text, publicationId,
   const cardRef = useRef(null);
   if (current) {
     const rows = fields(current, language);
-    const { abstract, keywords, editorial, program } = details[current.id];
+    const { abstract, keywords, program } = details[current.id];
     const documentProps = { theme, text, title: current.title[language] };
     return (
       <>
@@ -155,7 +155,6 @@ export default function PublicationsView({ theme, language, text, publicationId,
             <p>{abstract[language]}</p>
             <h2>{ru ? "Ключевые слова" : "Keywords"}</h2>
             <p>{keywords[language]}</p>
-            {editorial && <small>{ru ? "Аннотация и ключевые слова подготовлены для сайта." : "The abstract and keywords were prepared for this website."}</small>}
           </section>
           <div className="publication-actions">
             <DocumentButton key={current.id} {...documentProps} label={ru ? "Смотреть оригинал статьи" : "View original article"} file={`/publications/${current.id}.pdf`} />
