@@ -456,7 +456,7 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
   const [projectId, setProjectId] = useState(() => initialProjectId ?? (typeof window === "undefined" ? null : routeFromPath(window.location.pathname).projectId));
   const [publicationId, setPublicationId] = useState(() => initialPublicationId ?? (typeof window === "undefined" ? null : routeFromPath(window.location.pathname).publicationId));
   const [projectQuery, setProjectQuery] = useState("");
-  const [projectOptions, setProjectOptions] = useState({ sort: "catalog", years: [] });
+  const [projectOptions, setProjectOptions] = useState({ sort: "newest", years: [] });
   const [projectSearchUnavailable, setProjectSearchUnavailable] = useState(false);
   const [projectDetails, setProjectDetails] = useState(initialProjectDetails);
   const [activeResume, setActiveResume] = useState(null);

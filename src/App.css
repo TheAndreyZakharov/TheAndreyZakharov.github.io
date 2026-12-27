@@ -283,9 +283,7 @@ h1 { margin-bottom: 10px; color: var(--text); font-family: "Manrope", Arial, san
 .search-options__group label { display: flex; min-height: 28px; align-items: center; gap: 7px; cursor: pointer; }
 .search-options__group input { flex: 0 0 auto; width: 15px; height: 15px; margin: 0; accent-color: var(--text); }
 .search-options__years { display: flex; flex-wrap: wrap; gap: 0 12px; }
-.search-options__footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
 .search-options__reset { min-height: 28px; margin-top: 6px; padding: 2px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); background: var(--soft); font-size: 11px; font-weight: 650; cursor: pointer; }
-.search-options__footer .search-options__reset { margin-top: 0; }
 .search-options__reset:hover { background: var(--soft-hover); }
 .search-options :is(button, input[type="checkbox"], input[type="radio"]):focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 /* Two grid tracks per card allow a half-card offset in the final row. */
@@ -601,7 +599,6 @@ h2 { margin: 0; color: var(--text); font-family: "Manrope", Arial, sans-serif; f
 .certificate-toc-panel__inner button small { flex: 0 0 auto; color: var(--muted); font-size: 10px; }
 .certificate-toc-panel__inner button:hover, .certificate-toc-panel__inner button:focus-visible { color: var(--text); border-color: var(--line); background: var(--soft-hover); }
 .certificate-toolbar { padding: 0 0 var(--section-spacing); color: var(--muted); font-size: 11px; }
-.certificate-toolbar .search-options { --search-control-height: 38px; }
 .certificate-search { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 38px; padding: 0 13px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: var(--soft); transition: border-color .25s ease, background .25s ease, color .25s ease; }
 .certificate-search:focus-within { border-color: var(--text); color: var(--text); background: var(--soft-hover); }
 .certificate-search svg { flex: 0 0 16px; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-width: 1.45; }

@@ -137,7 +137,7 @@ function ProjectCatalog({ language, text, details, searchUnavailable, query, onQ
       .map((term) => term.replace(/[.*+?^$(){}|[\]\\]/g, "\\$&")).join("|") + ")", "giu")
     : null;
   const waitingForStack = searching && !details && !searchUnavailable;
-  const activeCount = options.years.length + Number(options.sort !== "catalog");
+  const activeCount = options.years.length + Number(options.sort !== "newest");
   const results = projects.flatMap((project) => {
     const { start, end } = projectPeriodById.get(project.id);
     if (options.years.length && !options.years.some((year) => start <= year && year <= end)) return [];
@@ -153,16 +153,12 @@ function ProjectCatalog({ language, text, details, searchUnavailable, query, onQ
       .filter(Boolean))].slice(0, 2);
     return [{ project, matchingTags }];
   });
-  if (options.sort !== "catalog") {
+  if (options.sort === "oldest") {
+    results.reverse();
+  } else if (options.sort === "name-asc" || options.sort === "name-desc") {
     const direction = options.sort.endsWith("-desc") ? -1 : 1;
     const names = new Intl.Collator(language, { sensitivity: "base", numeric: true });
-    results.sort(({ project: a }, { project: b }) => {
-      const nameOrder = names.compare(a.name, b.name);
-      if (options.sort.startsWith("name")) return direction * nameOrder;
-      const aPeriod = projectPeriodById.get(a.id);
-      const bPeriod = projectPeriodById.get(b.id);
-      return direction * (aPeriod.start - bPeriod.start || aPeriod.end - bPeriod.end) || nameOrder;
-    });
+    results.sort(({ project: a }, { project: b }) => direction * names.compare(a.name, b.name));
   }
 
   return (
@@ -195,7 +191,7 @@ function ProjectCatalog({ language, text, details, searchUnavailable, query, onQ
               ))}
             </div>
           </fieldset>
-          {activeCount > 0 && <button className="search-options__reset" type="button" onClick={() => onOptions({ sort: "catalog", years: [] })}>{text.searchOptionsReset}</button>}
+          {activeCount > 0 && <button className="search-options__reset" type="button" onClick={() => onOptions({ sort: "newest", years: [] })}>{text.searchOptionsReset}</button>}
         </SearchOptions>
         <p className="search-options__results" role="status">
           {(searching || options.years.length > 0) && <LanguageText>{waitingForStack ? text.projectsSearchLoading : text.projectsResults + " " + results.length + " / " + projects.length}</LanguageText>}
