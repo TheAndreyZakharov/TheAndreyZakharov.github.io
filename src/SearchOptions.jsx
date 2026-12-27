@@ -29,7 +29,11 @@ export default function SearchOptions({ search, label, activeCount, children }) 
         <span className="language-text">{label}</span>
         {activeCount > 0 && <small>{activeCount}</small>}
       </button>
-      <div className="search-options__panel" id={id} hidden={!open}>{open && children}</div>
+      <div className="search-options__panel" id={id} data-open={open ? "" : undefined} inert={!open}>
+        <div className="search-options__panel-clip">
+          <div className="search-options__panel-content">{children}</div>
+        </div>
+      </div>
     </div>
   );
 }

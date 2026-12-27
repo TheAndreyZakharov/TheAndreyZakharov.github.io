@@ -270,13 +270,31 @@ h1 { margin-bottom: 10px; color: var(--text); font-family: "Manrope", Arial, san
 .project-search svg { flex: 0 0 17px; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-width: 1.45; }
 .project-search input { width: 100%; min-width: 0; min-height: 40px; padding: 0; border: 0; outline: 0; color: var(--text); background: transparent; font: inherit; font-size: 16px; }
 .project-search input::placeholder { font-size: 13px; }
-.search-options { --search-control-height: 42px; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: 8px; }
+.search-options { --search-control-height: 42px; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; column-gap: 8px; }
 .search-options__trigger { display: inline-flex; min-width: var(--search-control-height); min-height: var(--search-control-height); align-items: center; justify-content: center; gap: 7px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); background: var(--soft); font-size: 12px; font-weight: 650; cursor: pointer; transition: background-color .2s ease, border-color .2s ease; }
 .search-options__trigger:is(:hover, [aria-expanded="true"], [data-active]) { border-color: var(--text); background: var(--soft-hover); }
 .search-options__trigger svg { flex: 0 0 16px; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
 .search-options__trigger small { min-width: 17px; padding: 1px 4px; border-radius: 999px; color: var(--card-solid); background: var(--text); font-size: 10px; text-align: center; }
-.search-options__panel { position: absolute; z-index: 12; inset-block-start: calc(100% + 7px); inset-inline-end: 0; width: min(100%, 370px); max-height: min(60vh, 420px); overflow: auto; overscroll-behavior: contain; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; color: var(--text); background: var(--card-solid); box-shadow: 0 12px 32px rgba(0, 0, 0, .14); font-size: 13px; }
-.search-options__panel[hidden] { display: none; }
+.search-options__panel {
+  position: absolute;
+  z-index: 12;
+  inset-block-start: calc(100% + 7px);
+  inset-inline-end: 0;
+  display: grid;
+  grid-template-rows: 1fr;
+  width: min(100%, 370px);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .14);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-5px) scale(.98);
+  transform-origin: top right;
+  transition: grid-template-rows .25s ease, opacity .18s ease, transform .25s cubic-bezier(.22, 1, .36, 1), visibility 0s linear .25s;
+}
+.search-options__panel[data-open] { grid-template-rows: 1fr; opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition-delay: 0s; }
+.search-options__panel-clip { min-height: 0; overflow: hidden; border-radius: inherit; }
+.search-options__panel-content { max-height: min(60vh, 420px); overflow: auto; overscroll-behavior: contain; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; color: var(--text); background: var(--card-solid); font-size: 13px; }
 .search-options__group { min-width: 0; margin: 0; padding: 0; border: 0; }
 .search-options__group + .search-options__group { margin-top: 12px; }
 .search-options__group legend { padding: 0 0 4px; font-size: 11px; font-weight: 750; }
@@ -820,7 +838,8 @@ html[data-theme="dark"]::view-transition, html[data-theme="dark"]::view-transiti
 @media (max-width: 680px) {
   .projects-page { padding: 14px 14px 26px; }
   .projects-page.project-card { padding-top: 48px; }
-  .search-options__panel { position: static; grid-column: 1 / -1; width: 100%; max-height: none; box-shadow: none; }
+  .search-options__panel { position: static; grid-column: 1 / -1; grid-template-rows: 0fr; width: 100%; box-shadow: none; transform: none; }
+  .search-options__panel-content { max-height: none; margin-top: 7px; }
   .project-list { gap: 10px; }
   .project-card__head { flex-wrap: wrap; gap: 9px; }
   .project-card__actions { justify-content: flex-start; }
