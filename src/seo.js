@@ -50,6 +50,7 @@ const personIdentity = {
   sameAs: [
     "https://github.com/TheAndreyZakharov",
     "https://gitlab.com/TheAndreyZakharov",
+    "https://gitverse.ru/TheAndreyZakharov",
     "https://www.linkedin.com/in/TheAndreyZakharov",
     "https://orcid.org/0009-0005-4280-8352",
     "https://huggingface.co/TheAndreyZakharov",
