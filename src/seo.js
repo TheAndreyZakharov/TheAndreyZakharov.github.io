@@ -1,5 +1,7 @@
 import projects, { projectRepositories } from "./projects.js";
+import projectSearchCopy from "./projectSearchCopy.js";
 import researchPublications from "./publications.js";
+import resumes from "./resumes.js";
 import { seo as enSeo } from "./locales/en.js";
 import { seo as ruSeo } from "./locales/ru.js";
 
@@ -7,6 +9,11 @@ export const siteOrigin = "https://theandreyzakharov.com";
 export const views = ["home", "socials", "projects", "resumes", "education", "certificates", "publications", "patents"];
 
 const pageCopy = { en: enSeo, ru: ruSeo };
+const authorName = { en: "Andrey Zakharov", ru: "Андрей Захаров" };
+const jobTitle = {
+  en: "Research and Development Software Engineer",
+  ru: "Инженер по исследованиям и разработке программного обеспечения",
+};
 
 export function pathFor(view = "home", language = "en", detailId = null) {
   const prefix = language === "ru" ? "/ru" : "";
@@ -26,21 +33,32 @@ export function routeFromPath(pathname) {
 
 export function pageMeta(view, language, detailId = null) {
   const project = view === "projects" && detailId ? projects.find((item) => item.id === detailId) : null;
-  if (project) return {
-    title: language === "ru" ? `${project.name} — проекты Андрея Захарова` : `${project.name} — Andrey Zakharov's Projects`,
-    description: project.summary[language],
-    url: `${siteOrigin}${pathFor(view, language, detailId)}`,
-    noindex: false,
-  };
+  if (project) {
+    const [title, description] = projectSearchCopy[project.id]?.[language] ?? [`${project.name} — ${authorName[language]}`, project.summary[language]];
+    return { title, description, url: `${siteOrigin}${pathFor(view, language, detailId)}`, noindex: false };
+  }
   const publication = view === "publications" && detailId ? researchPublications.find((item) => item.id === detailId) : null;
   if (publication) return {
-    title: `${publication.title[language]} — ${language === "ru" ? "Андрей Захаров" : "Andrey Zakharov"}`,
+    title: `${publication.title[language]} — ${authorName[language]}`,
     description: publication.metaDescription[language],
     url: `${siteOrigin}${pathFor(view, language, detailId)}`,
     noindex: false,
   };
   const [title, description] = pageCopy[language][view];
-  return { title, description, url: `${siteOrigin}${pathFor(view, language)}`, noindex: false };
+  // The patents section is a placeholder until it has its own records.
+  const noindex = view === "patents" || (view === "publications" && researchPublications.length === 0);
+  return { title, description, url: `${siteOrigin}${pathFor(view, language)}`, noindex };
+}
+
+export function siteRoutes() {
+  const sections = views.map((view) => ({ view, id: null }));
+  const projectPages = projects.map(({ id }) => ({ view: "projects", id }));
+  const publicationPages = researchPublications.map(({ id }) => ({ view: "publications", id }));
+  return ["en", "ru"].flatMap((language) =>
+    [...sections, ...projectPages, ...publicationPages].map(({ view, id }) => ({
+      language, view, id, path: pathFor(view, language, id), ...pageMeta(view, language, id),
+    }))
+  );
 }
 
 const personIdentity = {
@@ -57,38 +75,102 @@ const personIdentity = {
   ],
 };
 
+function itemList(id, items) {
+  return {
+    "@type": "ItemList", "@id": id, numberOfItems: items.length,
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem", position: index + 1, ...item,
+    })),
+  };
+}
+
 export function structuredData(view, language, detailId = null) {
   const meta = pageMeta(view, language, detailId);
   const project = view === "projects" && detailId ? projects.find((item) => item.id === detailId) : null;
   const publication = view === "publications" && detailId ? researchPublications.find((item) => item.id === detailId) : null;
   const person = {
     ...personIdentity,
-    name: language === "ru" ? "Андрей Захаров" : "Andrey Zakharov",
-    alternateName: language === "ru" ? ["Andrey Zakharov", "TheAndreyZakharov"] : ["Андрей Захаров", "TheAndreyZakharov"],
-    description: language === "ru" ? "Инженер по исследованиям и разработке программного обеспечения. Создаёт программные продукты и занимается научными исследованиями." : "Research and Development Software Engineer creating software products and conducting research.",
+    name: authorName[language],
+    alternateName: [authorName[language === "ru" ? "en" : "ru"], "TheAndreyZakharov"],
+    jobTitle: jobTitle[language],
+    description: pageCopy[language].home[1],
+    knowsAbout: language === "ru"
+      ? ["Программная инженерия", "Бэкенд-разработка", "Настольные приложения", "Машинное обучение", "Анализ данных"]
+      : ["Software engineering", "Backend development", "Desktop applications", "Machine learning", "Data analysis"],
   };
-  const graph = [
-    { "@type": "WebSite", "@id": `${siteOrigin}/#website`, name: "Andrey Zakharov", alternateName: "Андрей Захаров", url: `${siteOrigin}/`, inLanguage: ["en", "ru"] },
-    person,
-    { "@type": view === "home" ? "ProfilePage" : project || publication ? "WebPage" : "CollectionPage", "@id": `${meta.url}#webpage`, url: meta.url, name: meta.title, description: meta.description, inLanguage: language, isPartOf: { "@id": `${siteOrigin}/#website` }, ...(view === "home" ? { mainEntity: { "@id": person["@id"] } } : project ? { mainEntity: { "@id": `${meta.url}#project` } } : publication ? { mainEntity: { "@id": `${meta.url}#article` } } : { about: { "@id": person["@id"] } }) },
-  ];
+  const reference = (id) => ({ "@id": id });
+  const website = {
+    "@type": "WebSite", "@id": `${siteOrigin}/#website`, name: authorName.en,
+    alternateName: authorName.ru, url: `${siteOrigin}/`, inLanguage: ["en", "ru"],
+    publisher: reference(person["@id"]),
+  };
+  const page = {
+    "@type": view === "home" ? "ProfilePage" : project || publication || meta.noindex ? "WebPage" : "CollectionPage",
+    "@id": `${meta.url}#webpage`, url: meta.url, name: meta.title, description: meta.description,
+    inLanguage: language, isPartOf: reference(website["@id"]),
+    ...(view === "home" ? { mainEntity: reference(person["@id"]) } : { about: reference(person["@id"]) }),
+  };
+  const graph = [website, person, page];
+  if (view !== "home" && !meta.noindex) {
+    const section = pageMeta(view, language);
+    const sectionName = pageCopy[language][view][0].split(" — ")[0];
+    const breadcrumbs = [
+      { name: authorName[language], item: `${siteOrigin}${pathFor("home", language)}` },
+      { name: sectionName, item: section.url },
+    ];
+    if (project || publication) breadcrumbs.push({ name: project?.name ?? publication.title[language], item: meta.url });
+    const id = `${meta.url}#breadcrumbs`;
+    const trail = itemList(id, breadcrumbs);
+    graph.push({ "@type": "BreadcrumbList", "@id": id, itemListElement: trail.itemListElement });
+    page.breadcrumb = reference(id);
+  }
   if (project) {
-    const repositories = projectRepositories[project.id];
-    graph.push({ "@type": "CreativeWork", "@id": `${meta.url}#project`, name: project.name, description: project.summary[language], url: meta.url, creator: { "@id": person["@id"] }, sameAs: Array.isArray(repositories) ? repositories.map((repository) => repository.url) : repositories ? [repositories] : [] });
+    const links = projectRepositories[project.id];
+    const repositories = (Array.isArray(links) ? links.map(({ url }) => url) : [links]).filter((url) => url?.startsWith("https://github.com/"));
+    const hasSoftware = project.id !== "suai-coursework" && repositories.length > 0;
+    const id = `${meta.url}#project`;
+    graph.push({
+      "@type": hasSoftware ? "SoftwareSourceCode" : "CreativeWork", "@id": id,
+      name: project.name, alternateName: project.expandedName, description: project.summary[language],
+      url: meta.url, inLanguage: language, creator: reference(person["@id"]),
+      ...(hasSoftware ? { codeRepository: repositories } : { sameAs: repositories }),
+    });
+    page.mainEntity = reference(id);
   } else if (view === "projects") {
-    graph.push({ "@type": "ItemList", "@id": `${meta.url}#projects`, itemListElement: projects.map((item, index) => ({ "@type": "ListItem", position: index + 1, name: item.name, description: item.summary[language], url: `${siteOrigin}${pathFor("projects", language, item.id)}` })) });
+    const id = `${meta.url}#projects`;
+    graph.push(itemList(id, projects.map((item) => ({
+      name: item.name, url: `${siteOrigin}${pathFor("projects", language, item.id)}`,
+    }))));
+    page.mainEntity = reference(id);
+  } else if (view === "resumes") {
+    const id = `${meta.url}#resumes`;
+    graph.push(itemList(id, resumes.flatMap(({ title, files }) =>
+      Object.entries(files).map(([inLanguage, filename]) => ({
+        item: {
+          "@type": "DigitalDocument", name: title, url: `${siteOrigin}/resumes/${encodeURIComponent(filename)}`,
+          inLanguage, encodingFormat: "application/pdf", author: reference(person["@id"]),
+        },
+      }))
+    )));
+    page.mainEntity = reference(id);
   }
   if (publication) {
+    const id = `${meta.url}#article`;
     graph.push({
-      "@type": "ScholarlyArticle", "@id": `${meta.url}#article`, url: meta.url,
+      "@type": "ScholarlyArticle", "@id": id, url: meta.url,
       headline: publication.title.ru,
       alternateName: publication.title.en,
-      inLanguage: "ru", author: { "@id": person["@id"] },
+      inLanguage: "ru", author: reference(person["@id"]),
       datePublished: publication.datePublished, pagination: publication.pages,
       isPartOf: { "@type": "Book", name: publication.venueTitle[language], isbn: publication.volumeIsbn },
     });
+    page.mainEntity = reference(id);
   } else if (view === "publications" && researchPublications.length > 0) {
-    graph.push({ "@type": "ItemList", "@id": `${meta.url}#publications`, itemListElement: researchPublications.map((item, index) => ({ "@type": "ListItem", position: index + 1, name: item.title[language], url: `${siteOrigin}${pathFor("publications", language, item.id)}` })) });
+    const id = `${meta.url}#publications`;
+    graph.push(itemList(id, researchPublications.map((item) => ({
+      name: item.title[language], url: `${siteOrigin}${pathFor("publications", language, item.id)}`,
+    }))));
+    page.mainEntity = reference(id);
   }
   return { "@context": "https://schema.org", "@graph": graph };
 }
@@ -105,13 +187,14 @@ export function headMarkup(view, language, detailId = null) {
   return [
     `<title data-seo>${escapeHtml(meta.title)}</title>`,
     `<meta data-seo name="description" content="${escapeHtml(meta.description)}" />`,
-    `<meta data-seo name="author" content="Andrey Zakharov" />`,
+    `<meta data-seo name="author" content="${authorName[language]}" />`,
     `<meta data-seo name="robots" content="${meta.noindex ? "noindex, follow" : "index, follow, max-snippet:-1, max-image-preview:large"}" />`,
     `<link data-seo rel="canonical" href="${meta.url}" />`,
     `<link data-seo rel="alternate" hreflang="${language}" href="${meta.url}" />`,
     `<link data-seo rel="alternate" hreflang="${other}" href="${siteOrigin}${pathFor(view, other, detailId)}" />`,
     `<link data-seo rel="alternate" hreflang="x-default" href="${siteOrigin}${pathFor(view, "en", detailId)}" />`,
-    `<meta data-seo property="og:type" content="website" />`,
+    `<link data-seo rel="describedby" type="text/plain" href="/llms.txt" />`,
+    `<meta data-seo property="og:type" content="${view === "home" ? "profile" : view === "publications" && detailId ? "article" : "website"}" />`,
     `<meta data-seo property="og:site_name" content="Andrey Zakharov" />`,
     `<meta data-seo property="og:locale" content="${language === "ru" ? "ru_RU" : "en_US"}" />`,
     `<meta data-seo property="og:locale:alternate" content="${language === "ru" ? "en_US" : "ru_RU"}" />`,

@@ -1,7 +1,16 @@
-# Personal Links Website
+# Andrey Zakharov’s portfolio
 
-This is a simple one-page personal website that brings my online accounts and contact details together in one clear and convenient place. It is designed as a clean, minimal personal landing page for easy access to my profiles.
+A bilingual React portfolio with software projects, resumes, education, publications, a searchable diploma and certificate archive, and contact information. English and Russian pages are served at separate URLs. GitHub Pages hosts the generated static files at [theandreyzakharov.com](https://theandreyzakharov.com/).
 
-The page also includes a small education section and supports light, dark, and system-based themes with English and Russian interface languages.
+## Build and verify
 
-The live site is available at [https://theandreyzakharov.com/](https://theandreyzakharov.com/). GitHub Pages is used only as the hosting platform.
+```sh
+npm ci
+npm run lint
+npm run build
+npm run verify:build
+```
+
+The build prerenders each page with its canonical URL, language alternates, and structured data. It also generates `sitemap.xml` and `llms.txt` from the same indexable routes. Empty sections remain available at their URLs and stay out of those files.
+
+Section metadata lives in `src/locales/en.js` and `src/locales/ru.js`. Project metadata lives in `src/projectSearchCopy.js`. The shared rules for both are in `src/seo.js`.

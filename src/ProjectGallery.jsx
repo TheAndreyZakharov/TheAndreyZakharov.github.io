@@ -75,12 +75,13 @@ function GallerySlide({ folder, slide, language, playback, durations, onFinished
   const label = slide.label?.[language];
   const mediaProps = { folder, playback, durations, onFinished, preview };
   if (slide.kind === "comparison") {
+    const descriptions = language === "ru" ? ["Фотография", "Генерация в Minecraft"] : ["Photograph", "Generated in Minecraft"];
     return (
       <div className="project-gallery__comparison">
         {label && <p className="project-gallery__location language-text">{label}</p>}
-        {slide.media.map((file) => (
+        {slide.media.map((file, index) => (
           <figure key={file}>
-            <GalleryMedia {...mediaProps} media={file} alt="" />
+            <GalleryMedia {...mediaProps} media={file} alt={preview ? "" : `${descriptions[index]}: ${label}`} />
           </figure>
         ))}
       </div>

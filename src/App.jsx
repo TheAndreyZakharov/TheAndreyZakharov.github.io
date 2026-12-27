@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import "./App.css";
 import ProjectsView from "./ProjectsView.jsx";
 import researchPublications from "./publications.js";
+import resumes from "./resumes.js";
 import en from "./locales/en.js";
 import ru from "./locales/ru.js";
 import { headMarkup, pathFor, routeFromPath } from "./seo.js";
@@ -56,14 +57,6 @@ const contactLinks = [
   ...links.filter((link) => link.primary),
 ];
 
-const resumes = [
-  { key: "full", title: "Full-Stack Software Engineer", files: { en: "Andrey_Zakharov_Full-Stack_Software_Engineer.pdf" } },
-  { key: "backend", title: "Backend Developer", files: { en: "Andrey_Zakharov_Backend_Developer.pdf" } },
-  { key: "python-backend", title: "Python Backend Developer", files: { en: "Andrey_Zakharov_Python_Backend_Developer.pdf" } },
-  { key: "ml", title: "ML Engineer", files: { en: "Andrey_Zakharov_ML_Engineer.pdf" } },
-  { key: "ai", title: "AI Developer", files: { en: "Andrey_Zakharov_AI_Developer.pdf" } },
-  { key: "geo", title: "Geospatial Software Engineer", files: { en: "Andrey_Zakharov_Geospatial_Software_Engineer.pdf" } },
-];
 const resumeLanguages = ["en", "ru"];
 
 const educationHistory = [

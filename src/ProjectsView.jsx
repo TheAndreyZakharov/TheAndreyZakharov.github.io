@@ -235,7 +235,7 @@ function ProjectComparison({ comparison, language }) {
 
   return (
     <section className="project-card__metrics project-card__comparison">
-      <h3><LanguageText>{comparison.title[language]}</LanguageText></h3>
+      <h2><LanguageText>{comparison.title[language]}</LanguageText></h2>
       <p><LanguageText>{comparison.note[language]}</LanguageText></p>
       <table aria-label={comparison.title[language]}>
         <thead>
@@ -332,13 +332,13 @@ function ProjectDetail({ project, details, text, language, cardRef }) {
       <p className="project-card__summary"><LanguageText>{project.summary[language]}</LanguageText></p>
       <ProjectGallery key={project.id} projectId={project.id} language={language} text={text} />
       <div className="project-card__roles">
-        <span className="project-card__roles-label"><LanguageText>{text.projectRoles}</LanguageText></span>
+        <h2 className="project-card__roles-label"><LanguageText>{text.projectRoles}</LanguageText></h2>
         <ProjectTags className="project-card__role-tags" tags={project.roles[language]} />
       </div>
       {details && (
         <>
           <div className="project-card__stack">
-            <h3><LanguageText>{text.projectsStack}</LanguageText></h3>
+            <h2><LanguageText>{text.projectsStack}</LanguageText></h2>
             <ProjectTags className="project-card__tags" tags={details.stack} />
           </div>
           <div className="project-card__body">
@@ -346,7 +346,7 @@ function ProjectDetail({ project, details, text, language, cardRef }) {
           </div>
           {details.metrics?.length > 0 && (
             <section className="project-card__metrics">
-              <h3><LanguageText>{text.projectMetrics}</LanguageText></h3>
+              <h2><LanguageText>{text.projectMetrics}</LanguageText></h2>
               <div className="project-card__metrics-lines">
                 {details.metrics.map(([value, ru, en]) => (
                   <p key={en}>
