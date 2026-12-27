@@ -463,8 +463,11 @@ h1 { margin-bottom: 10px; color: var(--text); font-family: "Manrope", Arial, san
 .publication-row svg { width: 16px; fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .publication-detail h1 { overflow-wrap: anywhere; }
 .publication-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
-.publication-document { display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border-radius: 999px; color: var(--text); cursor: pointer; font-size: 13px; font-weight: 650; transition: background .25s ease, transform .2s ease; }
-.publication-document:is(:hover, :focus-visible) { background: var(--soft-hover); transform: translateY(-1px); }
+.publication-document { display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border-radius: 999px; color: var(--text); cursor: pointer; font-size: 13px; font-weight: 650; transition: color .25s ease, background .25s ease, border-color .25s ease, transform .2s ease; }
+.publication-document:is(:hover, :focus-visible, [data-copied="true"]) { background: #f4f4f0; border-color: #f4f4f0; color: #171817; }
+.page-shell[data-theme="light"] .publication-document:is(:hover, :focus-visible, [data-copied="true"]) { background: #171817; border-color: #171817; color: #f4f4f0; }
+.publication-document:is(:hover, :focus-visible) { transform: translateY(-1px); }
+.publication-document:active { transform: scale(.96); transition-duration: .08s; }
 .publication-document svg { width: 17px; height: 17px; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; fill: none; }
 .research-publication__details { display: grid; grid-template-columns: minmax(0, 1fr); margin: 7px 0 0; }
 .research-publication__details > div { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); }

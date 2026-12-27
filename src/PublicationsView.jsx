@@ -46,7 +46,7 @@ function Citation({ paper, language }) {
   async function copy() {
     try {
       await navigator.clipboard.writeText(citation);
-      setStatus(ru ? "Скопировано" : "Copied");
+      setStatus("copied");
     } catch {
       setStatus(ru ? "Выделите и скопируйте текст вручную" : "Select and copy the text manually");
     }
@@ -57,8 +57,8 @@ function Citation({ paper, language }) {
       <dt>{ru ? "Выходные данные" : "Citation"}</dt>
       <dd className="publication-citation">
         <span>{citation}</span>
-        <button type="button" className="publication-document" onClick={copy} aria-live="polite">
-          {status || (ru ? "Скопировать" : "Copy")}
+        <button type="button" className="publication-document" data-copied={status === "copied"} onClick={copy} aria-live="polite">
+          {status === "copied" ? (ru ? "Скопировано" : "Copied") : status || (ru ? "Скопировать" : "Copy")}
         </button>
       </dd>
     </div>
