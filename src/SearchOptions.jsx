@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 
-export default function SearchOptions({ search, label, activeCount, children }) {
+export default function SearchOptions({ search, label, active, children }) {
   const [open, setOpen] = useState(false);
   const id = useId();
   const toolbar = useRef(null);
@@ -24,10 +24,8 @@ export default function SearchOptions({ search, label, activeCount, children }) 
       trigger.current.focus();
     }}>
       {search}
-      <button className="search-options__trigger" ref={trigger} type="button" aria-label={label} title={label} aria-expanded={open} aria-controls={id} data-active={activeCount > 0 ? "" : undefined} onClick={() => setOpen((value) => !value)}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m4 0h3M4 12h3m4 0h9M4 17h11m4 0h1M13 5v4M7 10v4m8 1v4" /></svg>
-        <span className="language-text">{label}</span>
-        {activeCount > 0 && <small>{activeCount}</small>}
+      <button className="search-options__trigger" ref={trigger} type="button" aria-label={label} title={label} aria-expanded={open} aria-controls={id} data-active={active ? "" : undefined} onClick={() => setOpen((value) => !value)}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11M3 12h8M3 18h5m9-13v14m-3-3 3 3 3-3" /></svg>
       </button>
       <div className="search-options__panel" id={id} data-open={open ? "" : undefined} inert={!open}>
         <div className="search-options__panel-clip">

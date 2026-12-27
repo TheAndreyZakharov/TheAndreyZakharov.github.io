@@ -251,14 +251,16 @@ function SocialsView({ theme, text, language }) {
   );
 }
 
-function ResumeActionIcon({ preview }) {
+function ResumeActionIcon({ action }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      {preview ? (
+      {action === "preview" && (
         <><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z" /><circle cx="12" cy="12" r="2.5" /></>
-      ) : (
+      )}
+      {action === "download" && (
         <><path d="M12 3v12m-4-4 4 4 4-4" /><path d="M5 16v4h14v-4" /></>
       )}
+      {action === "close" && <path d="m6 6 12 12M18 6 6 18" />}
     </svg>
   );
 }
@@ -279,8 +281,8 @@ function ResumeList({ text, onPreview }) {
       </div>
       <ul className="resume-list" role="list" aria-label={text.resumePageTitle}>
         {resumes.map((resume) => {
-          const language = resume.files[selectedLanguage] ? selectedLanguage : "en";
-          const filename = resume.files[language];
+          const language = selectedLanguage;
+          const filename = resume.files[language] ?? resume.files.en;
           const file = `/resumes/${filename}`;
           return (
             <li className="resume-list__row" key={resume.key}>
@@ -299,10 +301,10 @@ function ResumeList({ text, onPreview }) {
                       target={preview ? "_blank" : undefined}
                       rel={preview ? "noopener noreferrer" : undefined}
                       onClick={preview ? (event) => handleInternalLink(event, () => {
-                        onPreview({ title: resume.title, language, file, downloadName: filename }, event.currentTarget);
+                        onPreview({ resume, language }, event.currentTarget);
                       }) : undefined}
                     >
-                      <ResumeActionIcon preview={preview} />
+                      <ResumeActionIcon action={preview ? "preview" : "download"} />
                     </a>
                   );
                 })}
@@ -315,15 +317,54 @@ function ResumeList({ text, onPreview }) {
   );
 }
 
-function ResumeViewer({ resume, theme, text, onClose, onStartClose }) {
-  const [closing, setClosing] = useState(false);
+function ResumeDocument({ title, file, text, switchingLanguage }) {
   const [previewLoaded, setPreviewLoaded] = useState(false);
-  const [previewSource, setPreviewSource] = useState(() => resumePreviewSource(resume.file));
+  const [previewSource, setPreviewSource] = useState(() => resumePreviewSource(file));
+
+  return (
+    <div className={`resume-viewer__document${switchingLanguage ? " resume-viewer__document--switching" : ""}`}>
+      {previewSource ? (
+        <img className={`resume-viewer__preview ${previewLoaded ? "resume-viewer__preview--loaded" : ""}`} onLoad={() => setPreviewLoaded(true)} onError={() => {
+          setPreviewSource(previewSource.endsWith(".webp") ? resumePreviewFallbackSource(file) : null);
+        }} src={previewSource} alt={`${title}, ${text.resumeViewerAuthor}`} />
+      ) : (
+        <object className="resume-viewer__pdf" data={file} type="application/pdf" aria-label={title}>
+          <a href={file} target="_blank" rel="noopener noreferrer"><LanguageText>{text.resumeOpenPdf}</LanguageText></a>
+        </object>
+      )}
+    </div>
+  );
+}
+
+function ResumeViewer({ resume, initialLanguage, theme, text, onClose, onStartClose }) {
+  const [closing, setClosing] = useState(false);
+  const [language, setLanguage] = useState(initialLanguage);
+  const [switchingLanguage, setSwitchingLanguage] = useState(false);
   const closeTimer = useRef(null);
+  const languageTimer = useRef(null);
   const closeButton = useRef(null);
+  const nextLanguage = language === "en" ? "ru" : "en";
+  const languageLabel = `${text.resumeFileLanguage}: ${text.resumeLanguages[nextLanguage]}`;
+  const filename = resume.files[language] ?? resume.files.en;
+  const file = `/resumes/${filename}`;
+
+  const switchLanguage = () => {
+    if (closing || languageTimer.current !== null) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setLanguage(nextLanguage);
+      return;
+    }
+    setSwitchingLanguage(true);
+    languageTimer.current = window.setTimeout(() => {
+      languageTimer.current = null;
+      setLanguage(nextLanguage);
+      setSwitchingLanguage(false);
+    }, 160);
+  };
 
   const close = useCallback(() => {
     if (closing) return;
+    window.clearTimeout(languageTimer.current);
     onStartClose();
     setClosing(true);
     closeTimer.current = window.setTimeout(onClose, 300);
@@ -346,31 +387,29 @@ function ResumeViewer({ resume, theme, text, onClose, onStartClose }) {
     closeButton.current?.focus();
     return () => {
       if (closeTimer.current) window.clearTimeout(closeTimer.current);
+      window.clearTimeout(languageTimer.current);
     };
   }, []);
 
   return (
-    <div className={`certificate-viewer ${closing ? "certificate-viewer--closing" : ""}`} data-theme={theme} role="dialog" aria-modal="true" aria-label={`${resume.title} — ${text.resumeLanguages[resume.language]}`}>
+    <div className={`certificate-viewer ${closing ? "certificate-viewer--closing" : ""}`} data-theme={theme} role="dialog" aria-modal="true" aria-label={`${resume.title} — ${text.resumeLanguages[language]}`}>
       <button className="certificate-viewer__backdrop" type="button" onClick={close} aria-label={text.close} />
       <div className="certificate-viewer__panel resume-viewer__panel">
-        <div className="certificate-viewer__header">
-          <div><strong lang="en">{resume.title}</strong><small><LanguageText>{text.resumeViewerAuthor} · {text.resumeLanguages[resume.language]}</LanguageText></small></div>
+        <div className="certificate-viewer__header resume-viewer__header">
+          <div><strong lang="en">{resume.title}</strong><small><LanguageText>{text.resumeViewerAuthor} · {text.resumeLanguages[language]}</LanguageText></small></div>
           <div className="resume-viewer__actions">
-            <a href={resume.file} download={resume.downloadName}><LanguageText>{text.download}</LanguageText></a>
-            <button ref={closeButton} type="button" onClick={close}><LanguageText>{text.close}</LanguageText></button>
+            <button className="resume-viewer__action" type="button" aria-label={languageLabel} title={languageLabel} onClick={switchLanguage}>
+              {nextLanguage.toUpperCase()}
+            </button>
+            <a className="resume-viewer__action" href={file} download={filename} aria-label={text.download} title={text.download}>
+              <ResumeActionIcon action="download" />
+            </a>
+            <button className="resume-viewer__action" ref={closeButton} type="button" aria-label={text.close} title={text.close} onClick={close}>
+              <ResumeActionIcon action="close" />
+            </button>
           </div>
         </div>
-        <div className="resume-viewer__document">
-          {previewSource ? (
-            <img className={`resume-viewer__preview ${previewLoaded ? "resume-viewer__preview--loaded" : ""}`} onLoad={() => setPreviewLoaded(true)} onError={() => {
-              setPreviewSource(previewSource.endsWith(".webp") ? resumePreviewFallbackSource(resume.file) : null);
-            }} src={previewSource} alt={`${resume.title}, ${text.resumeViewerAuthor}`} />
-          ) : (
-            <object className="resume-viewer__pdf" data={resume.file} type="application/pdf" aria-label={resume.title}>
-              <a href={resume.file} target="_blank" rel="noopener noreferrer"><LanguageText>{text.resumeOpenPdf}</LanguageText></a>
-            </object>
-          )}
-        </div>
+        <ResumeDocument key={language} title={resume.title} file={file} text={text} switchingLanguage={switchingLanguage} />
         <div className="certificate-viewer__footer"><span>{resume.title}</span><span>PDF</span></div>
       </div>
     </div>
@@ -671,7 +710,7 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
           }} />
         </section>
         </main>
-        {activeResume && <ResumeViewer key={activeResume.file} resume={activeResume} theme={theme} text={text} onStartClose={() => setResumeViewerClosing(true)} onClose={() => {
+        {activeResume && <ResumeViewer key={activeResume.resume.key} resume={activeResume.resume} initialLanguage={activeResume.language} theme={theme} text={text} onStartClose={() => setResumeViewerClosing(true)} onClose={() => {
           setActiveResume(null);
           setResumeViewerClosing(false);
           window.requestAnimationFrame(() => resumeTrigger.current?.focus());

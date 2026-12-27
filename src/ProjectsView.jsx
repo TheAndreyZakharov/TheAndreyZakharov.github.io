@@ -137,7 +137,7 @@ function ProjectCatalog({ language, text, details, searchUnavailable, query, onQ
       .map((term) => term.replace(/[.*+?^$(){}|[\]\\]/g, "\\$&")).join("|") + ")", "giu")
     : null;
   const waitingForStack = searching && !details && !searchUnavailable;
-  const activeCount = options.years.length + Number(options.sort !== "newest");
+  const hasActiveOptions = options.years.length > 0 || options.sort !== "newest";
   const results = projects.flatMap((project) => {
     const { start, end } = projectPeriodById.get(project.id);
     if (options.years.length && !options.years.some((year) => start <= year && year <= end)) return [];
@@ -168,7 +168,7 @@ function ProjectCatalog({ language, text, details, searchUnavailable, query, onQ
         <ProjectSummary text={text} language={language} />
       </header>
       <div className="projects-catalog__toolbar">
-        <SearchOptions label={text.projectSearchOptions} activeCount={activeCount} search={(
+        <SearchOptions label={text.projectSearchOptions} active={hasActiveOptions} search={(
           <label className="project-search">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3" /><path d="m15.5 15.5 5 5" /></svg>
             <input className="language-text-control" type="search" value={query} onChange={(event) => onQuery(event.target.value)} placeholder={text.projectsSearch} aria-label={text.projectsSearch} />
@@ -191,7 +191,7 @@ function ProjectCatalog({ language, text, details, searchUnavailable, query, onQ
               ))}
             </div>
           </fieldset>
-          {activeCount > 0 && <button className="search-options__reset" type="button" onClick={() => onOptions({ sort: "newest", years: [] })}>{text.searchOptionsReset}</button>}
+          {hasActiveOptions && <button className="search-options__reset" type="button" onClick={() => onOptions({ sort: "newest", years: [] })}>{text.searchOptionsReset}</button>}
         </SearchOptions>
         <p className="search-options__results" role="status">
           {(searching || options.years.length > 0) && <LanguageText>{waitingForStack ? text.projectsSearchLoading : text.projectsResults + " " + results.length + " / " + projects.length}</LanguageText>}

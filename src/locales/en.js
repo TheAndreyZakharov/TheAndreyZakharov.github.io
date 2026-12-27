@@ -10,7 +10,7 @@ export default {
     projectGallery: "Project gallery",
     projectGalleryPrevious: "Previous slide",
     projectGalleryNext: "Next slide",
-    projectsSearch: "Search projects, roles and technologies",
+    projectsSearch: "Search",
     projectSearchOptions: "Filters and sort",
     projectSortLabel: "Project order",
     projectSortOptions: {

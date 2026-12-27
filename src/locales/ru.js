@@ -10,7 +10,7 @@ export default {
     projectGallery: "Галерея проекта",
     projectGalleryPrevious: "Предыдущий слайд",
     projectGalleryNext: "Следующий слайд",
-    projectsSearch: "Поиск по проектам, ролям и технологиям",
+    projectsSearch: "Поиск",
     projectSearchOptions: "Фильтры и сортировка",
     projectSortLabel: "Порядок проектов",
     projectSortOptions: {
