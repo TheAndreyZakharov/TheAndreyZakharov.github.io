@@ -64,6 +64,8 @@ const projectMetrics = {
     [{ ru: "1 Гц", en: "1 Hz" }, "частота обновления терминальной панели с метриками бота и сервера.", "refresh rate for the terminal dashboard with bot and server metrics."],
   ],
   portfolio: [
+    ["≈87%", "меньше DOM-узлов после пяти циклов навигации в Chrome (235 вместо 1 787). После возврата на главную число узлов оставалось стабильным во всех пяти циклах.", "fewer DOM nodes after five navigation cycles in Chrome (235 down from 1,787). The node count stayed at 235 on every return to the home page."],
+    ["8", "обработчиков событий высвобождается вместе с элементами страницы резюме после закрытия просмотра и перехода в другой раздел.", "event listeners are released along with the resume page elements after closing the preview and navigating to another section."],
     [{ ru: "≈0,37 с", en: "≈0.37 s" }, "среднее время появления основного контента (LCP) на 60 опубликованных страницах в настольном Chrome без кеша.", "average time to render the main content (LCP) across 60 published pages in desktop Chrome with the cache disabled."],
     [{ ru: "≈0,49 с", en: "≈0.49 s" }, "средний LCP на тех же 60 страницах при эмуляции мобильного устройства в Chrome. Кеш отключён, скорость загрузки ограничена до 10 Мбит/с, процессор замедлен в 4 раза.", "average LCP across the same 60 pages with mobile emulation in Chrome, the cache disabled, download speed capped at 10 Mbps and a 4× CPU slowdown."],
     ["≈84%", "экономии объёма изображений в каталоге по сравнению с загрузкой оригиналов. Для 269 первых страниц превью занимают 2,83 МБ вместо 17,99 МБ.", "less image data in the catalogue compared with full-size originals. Across 269 first pages, thumbnails total 2.83 MB instead of 17.99 MB."],
