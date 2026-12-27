@@ -15,20 +15,22 @@ function fields(paper, language) {
   const ru = language === "ru";
   const year = yearOf(paper);
   const withYear = (issue) => issue.includes(String(year)) ? issue : year + " · " + issue;
-  const row = (label, value) => [label, value?.[language], !ru && value?.ru !== value?.en && value?.ru];
+  const row = (label, value) => [label, value?.[language]];
+  const [first, last] = paper.pages?.split(/[–-]/).map(Number) ?? [];
+  const count = last ? last - first + 1 : paper.extent;
+  const length = count && count + (ru ? " с." : " pp.");
   return [
-    !ru && row("Title", paper.title),
     row(ru ? "Тип публикации" : "Type", paper.publicationType),
     row(ru ? "Язык публикации" : "Language", paper.publicationLanguage),
     row(ru ? "Автор" : "Author", paper.author),
+    row(ru ? "Организация автора" : "Affiliation", paper.affiliation),
     row(ru ? "Научный руководитель" : "Supervisor", paper.supervisor),
     !paper.proceedings && row(ru ? "Конференция" : "Conference", paper.conference),
     row(paper.proceedings ? (ru ? "Сборник" : "Proceedings") : (ru ? "Журнал" : "Journal"), paper.venueTitle),
     row(ru ? "Выпуск" : "Issue", { ru: withYear(paper.issue.ru), en: withYear(paper.issue.en) }),
     row(ru ? "Издательство" : "Publisher", paper.publisher),
     row(ru ? "Место издания" : "Place of publication", paper.place),
-    paper.extent && row(ru ? "Объём" : "Length", { ru: paper.extent + " с.", en: paper.extent + " pp." }),
-    [ru ? "Страницы" : "Pages", paper.pages],
+    [ru ? "Страницы" : "Pages", paper.pages && length ? `${paper.pages} (${length})` : paper.pages || length],
     ["DOI", paper.doi],
     [paper.proceedings ? (ru ? "DOI сборника" : "Proceedings DOI") : (ru ? "DOI выпуска" : "Issue DOI"), paper.issueDoi],
     [ru ? "УДК" : "UDC", paper.udc],
@@ -41,10 +43,10 @@ function fields(paper, language) {
   ].filter((item) => item?.[1]);
 }
 
-function Citation({ paper, language, original }) {
+function Citation({ paper, language }) {
   const ru = language === "ru";
   const [status, setStatus] = useState("");
-  const citation = ru || original ? paper.citation : paper.citationEn;
+  const citation = ru ? paper.citation : paper.citationEn;
 
   async function copy() {
     try {
@@ -57,9 +59,9 @@ function Citation({ paper, language, original }) {
 
   return (
     <div>
-      <dt>{ru ? "Выходные данные" : original ? "Original citation" : "Citation"}</dt>
+      <dt>{ru ? "Выходные данные" : "Citation"}</dt>
       <dd className="publication-citation">
-        <span lang={original ? "ru" : language}>{citation}</span>
+        <span lang={language}>{citation}</span>
         <button type="button" className="publication-document" data-copied={status === "copied"} onClick={copy} aria-live="polite">
           {status === "copied" ? (ru ? "Скопировано" : "Copied") : status || (ru ? "Скопировать" : "Copy")}
         </button>
@@ -128,19 +130,11 @@ export default function PublicationsView({ theme, language, text, publicationId,
           onBack={(event) => onOpen(event, null)} cardRef={cardRef} />
         <article ref={cardRef} className="profile-card section-page projects-page publication-detail">
           <header className="resume-page-header"><h1>{current.title[language]}</h1></header>
-          {!ru && <dl className="research-publication__details publication-comparison">
-            {rows.filter(([, , original]) => original).map(([label, value, original]) => (
-              <div key={label}>
-                <dt>{label}</dt><dd>{value}</dd><dd lang="ru">{original}</dd>
-              </div>
-            ))}
-          </dl>}
           <dl className="research-publication__details">
-            {rows.filter(([, , original]) => !original).map(([label, value]) => (
+            {rows.map(([label, value]) => (
               <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
             ))}
             <Citation key={current.id + language} paper={current} language={language} />
-            {!ru && <Citation key={current.id + "-original"} paper={current} language={language} original />}
           </dl>
           {(current.pdf || current.program) && <div className="publication-actions">
             {current.pdf && <DocumentButton {...documentProps} label={ru ? "Текст статьи" : "Full article"} file={current.pdf} />}
