@@ -1,0 +1,422 @@
+{
+  "2026-generative-ai-and-the-industrial-revolutions-comparing": {
+    "abstract": {
+      "ru": "В статье сопоставлены механизмы воздействия промышленных революций и генеративного искусственного интеллекта на трудовую деятельность. На основе сравнительного анализа научных исследований рассмотрены изменения производительности, профессиональных задач и организации труда. Показано, что различия в характере автоматизируемых операций сочетаются с общими закономерностями технологических преобразований.",
+      "en": "The study compares how industrial revolutions and generative AI affect work. A review of research on productivity, occupational tasks and work organisation identifies patterns shared by technological transformations despite differences in the activities being automated."
+    },
+    "keywords": {
+      "ru": "генеративный искусственный интеллект, промышленная революция, производительность труда, автоматизация, профессиональная структура, организация труда",
+      "en": "generative AI, industrial revolution, labour productivity, automation, occupational structure, work organisation"
+    }
+  },
+  "2026-making-software-development-more-accessible-with-generative": {
+    "abstract": {
+      "ru": "В статье рассматривается влияние генеративного искусственного интеллекта на доступность разработки программного обеспечения. Проанализированы возможности создания небольших программ пользователями без профессиональной подготовки, особенности применения интеллектуальных помощников на различных этапах разработки, а также ограничения, связанные с качеством, безопасностью и сопровождением программных продуктов.",
+      "en": "The paper examines how generative AI makes software development more accessible. It considers how people without professional training can build small programs, how assistants support different stages of development and what limitations remain in software quality, security and maintenance."
+    },
+    "keywords": {
+      "ru": "генеративный искусственный интеллект, разработка программного обеспечения, программирование, генерация кода, автоматизация, доступность технологий",
+      "en": "generative AI, software development, programming, code generation, automation, technology accessibility"
+    }
+  },
+  "2026-generative-ai-in-recruitment-changing-practices-of": {
+    "abstract": {
+      "ru": "В статье рассматривается влияние генеративного искусственного интеллекта на процессы поиска работы и подбора персонала. Проанализированы возможности применения интеллектуальных систем работодателями и соискателями на различных этапах найма. Особое внимание уделено автоматизации обработки резюме, подготовке материалов кандидатов, оценке профессиональных компетенций и рискам недостоверного представления информации. Определены задачи, в которых сохраняется необходимость участия специалиста по подбору персонала.",
+      "en": "The paper examines how employers and applicants use generative AI at different stages of recruitment. It covers automated résumé screening, preparation of application materials, skills assessment and the risk of misrepresentation. It identifies tasks that still require a recruitment specialist."
+    },
+    "keywords": {
+      "ru": "генеративный искусственный интеллект, подбор персонала, рекрутинг, управление персоналом, поиск работы, оценка кандидатов",
+      "en": "generative AI, personnel selection, recruitment, human resource management, job search, candidate assessment"
+    }
+  },
+  "2026-how-ai-agents-transform-the-software-development": {
+    "abstract": {
+      "ru": "В статье рассматриваются изменения профессиональной разработки программного обеспечения при использовании агентов искусственного интеллекта. Проанализированы особенности постановки задач, автоматизированного изменения программного кода, тестирования и интеграции результатов. Определены новые требования к деятельности разработчика, ограничения автономных систем и перспективы изменения организации программной инженерии.",
+      "en": "The article examines changes in professional software development associated with the use of artificial intelligence agents. Particular attention is paid to task formulation, automated code modification, testing, and integration of changes. The study identifies emerging requirements for software developers, limitations of autonomous systems, and prospects for transforming software engineering practices."
+    },
+    "keywords": {
+      "ru": "искусственный интеллект, ИИ-агенты, программная инженерия, разработка программного обеспечения, автоматизация программирования, управление разработкой",
+      "en": "artificial intelligence, AI agents, software engineering, software development, programming automation, development management"
+    }
+  },
+  "2026-the-impact-of-generative-ai-on-learning": {
+    "abstract": {
+      "ru": "Рассмотрено, как генеративный ИИ меняет самостоятельную работу учащихся. На примере объяснения сложного материала и подготовки ответов показано, когда помощь модели способствует пониманию, а когда подменяет собственное рассуждение. Особое внимание уделено проверке информации и активному участию учащегося в решении задачи.",
+      "en": "The paper examines how generative AI changes independent study. Examples of explaining difficult concepts and preparing answers illustrate when assistance supports understanding and when it displaces independent reasoning. Particular attention is given to verifying information and keeping learners actively involved in solving problems."
+    },
+    "keywords": {
+      "ru": "генеративный искусственный интеллект, образовательные практики, самостоятельное обучение, критическое мышление, проверка информации",
+      "en": "generative AI, educational practices, independent learning, critical thinking, information verification"
+    },
+    "editorial": true
+  },
+  "2026-accelerating-software-development-with-generative-ai-benefits": {
+    "abstract": {
+      "ru": "В статье рассматривается влияние генеративного искусственного интеллекта на скорость создания программного обеспечения. На основе сравнительного анализа научных исследований сопоставлены возможности ускорения написания кода и ограничения, возникающие на этапах проверки, тестирования и интеграции изменений. Показано, что сокращение времени реализации отдельных функций не всегда приводит к сопоставимому уменьшению общего срока разработки. Обоснована необходимость оценки производительности с учётом качества программного продукта и совокупных затрат на его создание.",
+      "en": "A comparative review of research examines how generative AI affects software delivery. Faster coding is weighed against the time needed to review, test and integrate changes. The study explains why time saved on individual features may not translate into equivalent savings across a project and why productivity measures should include product quality and total development costs."
+    },
+    "keywords": {
+      "ru": "генеративный искусственный интеллект, разработка программного обеспечения, производительность разработки, генерация кода, тестирование, качество программного продукта, автоматизация",
+      "en": "generative AI, software development, developer productivity, code generation, testing, software quality, automation"
+    }
+  },
+  "2026-trends-in-the-use-of-digital-technologies": {
+    "abstract": {
+      "ru": "В статье рассмотрена динамика использования цифровых технологий российскими организациями в 2003–2024 годах. Цель исследования заключается в выявлении долгосрочных изменений технологической оснащённости и основных направлений цифровизации. На основе сопоставления статистических данных и научных публикаций проанализировано распространение компьютеров, интернета, серверов, веб-сайтов и более современных цифровых решений. Выделены основные этапы цифровизации и рассмотрены ограничения сопоставимости статистических показателей. Сделан вывод о постепенном переходе от первоначального распространения цифровой инфраструктуры к более разнообразному и функциональному использованию технологий.",
+      "en": "The article examines the dynamics of digital technology adoption by Russian organizations between 2003 and 2024. The purpose of the study is to identify long-term changes in technological infrastructure and the main directions of digitalization. Based on statistical data and scientific publications, the adoption of computers, the Internet, servers, websites, and more advanced digital solutions is analyzed. The main stages of digitalization are identified, with particular attention paid to the comparability of statistical indicators. The study concludes that the development of digital technologies has gradually shifted from the expansion of basic infrastructure to more diverse and functional applications."
+    },
+    "keywords": {
+      "ru": "цифровизация, цифровая экономика, цифровые технологии, российские организации, информационно-коммуникационные технологии, цифровая инфраструктура, статистическая динамика",
+      "en": "digitalisation, digital economy, digital technologies, Russian organisations, information and communication technologies, digital infrastructure, statistical trends"
+    }
+  },
+  "2026-changes-in-knowledge-assessment-in-the-age": {
+    "abstract": {
+      "ru": "В статье рассматривается изменение подходов к контролю знаний в условиях распространения генеративного искусственного интеллекта. Проанализированы ограничения традиционных письменных заданий и возможности устной защиты, проектной деятельности, поэтапного оценивания и самостоятельной проверки готовых решений. Особое внимание уделено определению реального вклада обучающегося и формированию критериев оценки понимания материала. Обоснована целесообразность сочетания различных форм контроля для повышения достоверности результатов обучения.",
+      "en": "The article examines changes in knowledge assessment methods in response to the widespread availability of generative artificial intelligence. It analyzes the limitations of traditional written assignments and the potential of oral defenses, project-based assessment, process-oriented evaluation, and independent verification tasks. Particular attention is paid to identifying students' individual contributions and assessing their actual understanding. The study argues that combining different assessment methods can improve the reliability of learning outcomes."
+    },
+    "keywords": {
+      "ru": "генеративный искусственный интеллект, контроль знаний, образовательное оценивание, устная защита, проектная деятельность, самостоятельная работа, академическая добросовестность",
+      "en": "generative AI, knowledge assessment, educational evaluation, oral defence, project work, independent study, academic integrity"
+    }
+  },
+  "2026-digital-and-ai-literacy-requirements-for-using": {
+    "abstract": {
+      "ru": "В статье рассматриваются навыки, необходимые для осознанной работы с генеративными моделями. Разбираются постановка задачи, оценка достоверности ответа и безопасное обращение с данными. Показано, почему умение пользоваться цифровыми инструментами необходимо сочетать с самостоятельной проверкой выводов.",
+      "en": "The paper examines the skills needed to use generative models responsibly. It covers defining a task, assessing the reliability of a response and handling data safely. It explains why technical proficiency must be combined with independent verification of conclusions."
+    },
+    "keywords": {
+      "ru": "цифровая грамотность, ИИ-грамотность, генеративные модели, критическое мышление, информационная безопасность",
+      "en": "digital literacy, AI literacy, generative models, critical thinking, information security"
+    },
+    "editorial": true
+  },
+  "2026-game-worlds-as-a-tool-for-visualising": {
+    "abstract": {
+      "ru": "В статье рассматривается использование игровых пространств для визуализации геопространственных данных. На примере Minecraft, BeamNG.drive и Microsoft Flight Simulator проанализированы способы переноса информации о реальной местности в виртуальную среду. Определены возможности такого подхода для образования, исследования пространственных объектов и популяризации науки, а также его технические ограничения.",
+      "en": "The article examines the use of game environments for geospatial data visualization. Using Minecraft, BeamNG.drive, and Microsoft Flight Simulator as examples, it analyzes approaches to transferring real-world geographic information into virtual environments. The potential of this approach for education, spatial exploration, and science communication is considered, along with its technical limitations."
+    },
+    "keywords": {
+      "ru": "Визуализация данных, игровые пространства, геопространственные данные, моделирование, виртуальная среда, интерактивность",
+      "en": "data visualisation, game worlds, geospatial data, modelling, virtual environments, interactivity"
+    }
+  },
+  "2026-comparing-local-and-cloud-based-ai-models": {
+    "abstract": {
+      "ru": "В статье рассматриваются особенности локального и облачного развёртывания моделей искусственного интеллекта. На основе научных исследований сопоставлены качество обработки запросов, скорость формирования ответов, вычислительные затраты и подходы к обеспечению конфиденциальности информации. Особое внимание уделено условиям использования интеллектуальных систем в организациях, работающих с чувствительными данными. Определены преимущества, ограничения и факторы выбора подходящей модели развёртывания.",
+      "en": "The article examines the characteristics of local and cloud-based artificial intelligence model deployment. Based on scientific research, it compares response quality, inference speed, computational costs, and approaches to data confidentiality. Particular attention is paid to the use of intelligent systems in organizations processing sensitive information. The advantages, limitations, and key factors influencing the choice of deployment model are identified."
+    },
+    "keywords": {
+      "ru": "искусственный интеллект, языковые модели, облачные вычисления, локальные вычисления, производительность, информационная безопасность, экономическая эффективность",
+      "en": "artificial intelligence, language models, cloud computing, local computing, performance, information security, cost efficiency"
+    }
+  },
+  "2026-a-hybrid-personal-computing-model-interaction-between": {
+    "abstract": {
+      "ru": "В статье рассматриваются перспективы развития персональных вычислений на основе взаимодействия локальных устройств, облачной инфраструктуры и интеллектуальных агентов. Проанализированы особенности распределения вычислительных задач, обмена данными и управления действиями в гибридной среде. На основе существующих научных подходов предложена концептуальная модель организации такого взаимодействия. Определены её потенциальные преимущества и ограничения, связанные с производительностью, надёжностью и защитой информации.",
+      "en": "The article examines the prospects for personal computing based on the interaction of local devices, cloud infrastructure, and intelligent agents. The distribution of computational tasks, data exchange, and coordination of actions in hybrid environments are analyzed. Based on existing scientific approaches, a conceptual model of such interaction is proposed. Its potential advantages and limitations related to performance, reliability, and information security are identified."
+    },
+    "keywords": {
+      "ru": "искусственный интеллект, персональные вычисления, облачные технологии, периферийные вычисления, ИИ-агенты, распределённые системы, гибридная архитектура",
+      "en": "artificial intelligence, personal computing, cloud technologies, edge computing, AI agents, distributed systems, hybrid architecture"
+    }
+  },
+  "2026-changing-models-of-personal-computer-ownership-drivers": {
+    "abstract": {
+      "ru": "В статье рассматриваются экономические и технологические предпосылки изменения модели владения персональными компьютерами. Проанализировано влияние стоимости оборудования, облачных вычислений, подписочных сервисов и изменения пользовательских потребностей. Сопоставлены локальный, облачный и гибридный сценарии развития персональных вычислений. Определены потенциальные преимущества и ограничения перехода от приобретения собственного оборудования к использованию удалённых вычислительных ресурсов.",
+      "en": "The article examines the economic and technological factors that may transform personal computer ownership. It analyzes the influence of hardware costs, cloud computing, subscription services, and changing user needs. Local, cloud-based, and hybrid scenarios for the future of personal computing are compared. The potential benefits and limitations of shifting from hardware ownership to remote computing services are identified."
+    },
+    "keywords": {
+      "ru": "персональные компьютеры, облачные вычисления, цифровая экономика, подписочная модель, стоимость владения, пользовательские устройства, цифровые сервисы",
+      "en": "personal computers, cloud computing, digital economy, subscription model, cost of ownership, user devices, digital services"
+    }
+  },
+  "2026-cloud-service-adoption-in-the-russian-economy": {
+    "abstract": {
+      "ru": "В статье рассмотрено развитие облачных сервисов в российской экономике в 2015–2025 годах. На основе отраслевых исследований и аналитических публикаций сопоставлены динамика облачного рынка, распространение соответствующих услуг среди организаций и использование собственной вычислительной инфраструктуры. Выявлены различия между показателями рыночного объёма и технологического внедрения. Сделан вывод о возрастающей роли облачных решений и перспективности их совместного использования с локальными информационными системами.",
+      "en": "The paper examines cloud services in the Russian economy from 2015 to 2025. It compares market growth, organisational adoption and the use of in-house infrastructure. The findings distinguish market size from actual adoption and highlight opportunities to combine cloud services with local information systems."
+    },
+    "keywords": {
+      "ru": "облачные вычисления, цифровая экономика, российские организации, информационные технологии, серверная инфраструктура, цифровизация, гибридные облака",
+      "en": "cloud computing, digital economy, Russian organisations, information technology, server infrastructure, digitalisation, hybrid clouds"
+    }
+  },
+  "2026-ai-adoption-and-applications-in-russian-organisations": {
+    "abstract": {
+      "ru": "Рассматриваются распространённость и основные направления применения искусственного интеллекта российскими организациями в 2020–2025 годах. Выявлены положительные тенденции внедрения и ограничения дальнейшего распространения технологии.",
+      "en": "The article examines the prevalence and main applications of artificial intelligence among Russian organizations in 2020–2025. Positive adoption trends and barriers to further diffusion are identified."
+    },
+    "keywords": {
+      "ru": "Искусственный интеллект, цифровизация, российские организации, цифровые технологии, автоматизация, экономическая эффективность",
+      "en": "artificial intelligence, digitalisation, Russian organisations, digital technologies, automation, economic efficiency"
+    }
+  },
+  "2026-digital-technology-use-in-russia-trends-and": {
+    "abstract": {
+      "ru": "В статье рассматриваются изменения использования цифровых технологий населением России в 2013–2025 годах. На основе научных исследований и статистических публикаций сопоставлены распространение интернета, использование цифровых устройств и особенности онлайн-активности различных возрастных групп. Выявлены положительные тенденции цифровизации и сохраняющиеся проявления возрастного цифрового неравенства.",
+      "en": "The article examines changes in digital technology use among the Russian population from 2013 to 2025. Based on scientific studies and statistical publications, it compares internet adoption, digital device usage, and online activities across age groups. Positive digitalization trends and persistent age-related digital inequalities are identified."
+    },
+    "keywords": {
+      "ru": "цифровизация, цифровые технологии, интернет, возрастные группы, цифровое неравенство, цифровая грамотность",
+      "en": "digitalisation, digital technologies, internet, age groups, digital divide, digital literacy"
+    }
+  },
+  "2026-changing-patterns-of-internet-use-in-russia": {
+    "abstract": {
+      "ru": "В статье рассматривается изменение практик использования интернета населением России в 2013–2025 годах. На основе опубликованных исследований сопоставлены тенденции онлайн-покупок, общения, получения государственных услуг, образования и финансовых операций. Выявлены расширение повседневного применения интернета и сохраняющиеся различия в освоении отдельных цифровых сервисов.",
+      "en": "The study compares changes in how people in Russia used the internet between 2013 and 2025. It reviews online shopping, communication, public services, education and financial transactions. The findings show broader everyday use alongside persistent differences in the uptake of individual services."
+    },
+    "keywords": {
+      "ru": "интернет, цифровые практики, цифровизация, онлайн-услуги, электронная торговля, интернет-пользователи, цифровое общество",
+      "en": "internet, digital practices, digitalisation, online services, e-commerce, internet users, digital society"
+    }
+  },
+  "2026-chiplet-architecture-as-a-direction-for-modern": {
+    "abstract": {
+      "ru": "В статье рассматривается переход от монолитной архитектуры микропроцессоров к компоновке из нескольких чиплетов. Проанализированы преимущества модульной организации кристаллов, особенности их взаимодействия и роль современных технологий корпусирования. Определены основные ограничения чиплетного подхода и перспективы его дальнейшего применения.",
+      "en": "The paper examines the shift towards microprocessors assembled from multiple chiplets. It analyses the benefits of modular die design, communication between components and the role of advanced packaging. It identifies technical constraints and prospects for wider adoption."
+    },
+    "keywords": {
+      "ru": "чиплеты, микропроцессоры, полупроводниковые технологии, модульная архитектура, межсоединения, корпусирование",
+      "en": "chiplets, microprocessors, semiconductor technologies, modular architecture, interconnects, packaging"
+    }
+  },
+  "2026-sleep-physical-activity-and-nutrition-as-factors": {
+    "abstract": {
+      "ru": "В статье рассматривается влияние сна, физической активности и питания на когнитивную работоспособность человека. На основе научных исследований проанализированы изменения внимания, памяти и утомляемости, а также результаты оценки производительности на рабочем месте. Выявлены потенциальные преимущества здорового образа жизни и ограничения существующих исследований.",
+      "en": "The paper reviews how sleep, physical activity and nutrition affect cognitive performance. It examines evidence on attention, memory and fatigue alongside workplace productivity measures. It discusses potential benefits of healthy habits and limitations of the available research."
+    },
+    "keywords": {
+      "ru": "сон, физическая активность, питание, когнитивные функции, умственный труд, продуктивность",
+      "en": "sleep, physical activity, nutrition, cognitive functions, mental work, productivity"
+    }
+  },
+  "2026-russia-s-digital-economy-in-2017-2024": {
+    "abstract": {
+      "ru": "В статье рассматривается развитие цифровой экономики России в 2017–2024 гг. на основе динамики затрат на цифровые технологии, кадрового потенциала и результатов деятельности сектора информационно-коммуникационных технологий. Проводится сопоставление количественных и относительных показателей, выявляются основные изменения в структуре цифровой экономики и оценивается ее возрастающее значение для национального хозяйства.",
+      "en": "The study examines Russia’s digital economy from 2017 to 2024 through spending on digital technologies, workforce capacity and output in the ICT sector. It compares absolute and relative indicators to identify structural changes and assess the growing importance of the digital economy to national production."
+    },
+    "keywords": {
+      "ru": "цифровая экономика, цифровизация, информационно-коммуникационные технологии, кадровый потенциал, затраты, валовая добавленная стоимость, экономическое развитие",
+      "en": "digital economy, digitalisation, information and communication technologies, workforce capacity, expenditure, gross value added, economic development"
+    }
+  },
+  "2026-balancing-specialisation-and-interdisciplinary-training-amid-technological": {
+    "abstract": {
+      "ru": "В статье сопоставляются преимущества узкой специализации и междисциплинарной подготовки в условиях обновления технологий. Рассмотрены риски недостаточной глубины знаний и ограничения работы в рамках одной специальности. Обоснован подход, при котором специалист углубляет основную квалификацию и осваивает смежные области в зависимости от решаемых задач.",
+      "en": "The paper compares specialisation and interdisciplinary training as technologies change. It considers the risks of superficial knowledge and the limitations of working within a single discipline. It proposes deepening core expertise while acquiring skills from related fields as specific tasks require."
+    },
+    "keywords": {
+      "ru": "специализация, междисциплинарная подготовка, технологические изменения, профессиональное развитие, квалификация",
+      "en": "specialisation, interdisciplinary training, technological change, professional development, qualifications"
+    },
+    "editorial": true,
+    "program": "/publications/program-internauka-482.pdf"
+  },
+  "2026-voluntary-solitude-and-individual-productivity-opportunities-and": {
+    "abstract": {
+      "ru": "В статье рассматривается влияние добровольного уединения на продуктивность индивидуальной деятельности. Анализируются возможности повышения концентрации внимания, снижения количества внешних отвлечений и самостоятельной организации труда. Особое внимание уделяется различиям между добровольным уединением и вынужденной социальной изоляцией, а также зависимости возможных положительных результатов от характера работы, продолжительности уединения и индивидуальных особенностей человека.",
+      "en": "The paper examines how voluntary solitude can support concentration, reduce distractions and help people organise their own work. It distinguishes chosen solitude from involuntary social isolation and considers how benefits depend on the task, the duration of solitude and individual characteristics."
+    },
+    "keywords": {
+      "ru": "добровольное уединение, социальная изоляция, продуктивность, концентрация внимания, самостоятельная деятельность, психологическое благополучие",
+      "en": "voluntary solitude, social isolation, productivity, concentration, independent work, psychological well-being"
+    },
+    "program": "/publications/program-higher-education-2026.pdf"
+  },
+  "2026-managing-young-professionals-in-multigenerational-teams-adaptation": {
+    "abstract": {
+      "ru": "В статье рассматриваются особенности управления молодыми специалистами в коллективах, объединяющих работников разного возраста и профессионального опыта. Анализируются различия в рабочих ожиданиях, процессах адаптации и профессиональном взаимодействии. Предлагаются управленческие подходы, основанные на индивидуальной оценке сотрудников, наставничестве и развитии взаимодействия между возрастными группами.",
+      "en": "The article examines the management of young professionals in teams comprising employees of different ages and levels of professional experience. Differences in work expectations, adaptation processes and professional interaction are analyzed. Management approaches based on individual employee assessment, mentoring and improved interaction between age groups are proposed."
+    },
+    "keywords": {
+      "ru": "управление персоналом, молодые специалисты, межпоколенческий коллектив, профессиональная адаптация, наставничество, мотивация, организационная культура",
+      "en": "human resource management, young professionals, multigenerational teams, professional adaptation, mentoring, motivation, organisational culture"
+    }
+  },
+  "2026-synthetic-data-in-digital-technologies-generation-methods": {
+    "abstract": {
+      "ru": "В статье рассматриваются основные методы формирования синтетических данных и возможности их применения в цифровых технологиях. Анализируется использование искусственно сформированных наборов данных для обучения моделей искусственного интеллекта, тестирования программного обеспечения и проведения аналитических исследований. Особое внимание уделяется оценке качества, репрезентативности и рисков раскрытия конфиденциальной информации.",
+      "en": "The article examines the main methods of synthetic data generation and their applications in digital technologies. The use of artificially generated datasets for training artificial intelligence models, software testing and analytical research is analyzed. Particular attention is paid to data quality, representativeness and the risks of confidential information disclosure."
+    },
+    "keywords": {
+      "ru": "синтетические данные, искусственный интеллект, машинное обучение, генерация данных, тестирование программного обеспечения, качество данных, защита информации",
+      "en": "synthetic data, artificial intelligence, machine learning, data generation, software testing, data quality, information protection"
+    }
+  },
+  "2026-monolithic-and-microservice-architectures-use-cases-benefits": {
+    "abstract": {
+      "ru": "В статье проводится сравнительный анализ монолитной и микросервисной архитектур программного обеспечения. Рассматриваются особенности разработки, масштабирования, сопровождения и развёртывания систем, построенных на основе данных подходов. Выявляются их основные преимущества, ограничения и условия целесообразного применения в зависимости от сложности проекта, характера нагрузки и имеющихся ресурсов.",
+      "en": "The paper compares monolithic and microservice architectures across development, scaling, maintenance and deployment. It identifies the advantages and constraints of each approach and relates architectural choices to project complexity, workload and available resources."
+    },
+    "keywords": {
+      "ru": "архитектура программного обеспечения, монолитная архитектура, микросервисы, масштабирование, разработка программного обеспечения, сопровождение систем, информационная инфраструктура",
+      "en": "software architecture, monolithic architecture, microservices, scaling, software development, system maintenance, information infrastructure"
+    }
+  },
+  "2026-declining-entry-level-opportunities-and-workforce-renewal": {
+    "abstract": {
+      "ru": "В статье рассматривается влияние автоматизации и распространения искусственного интеллекта на доступность начальных профессиональных позиций. Анализируются возможные последствия сокращения стартовых рабочих мест для накопления опыта и формирования кадрового потенциала организаций. Особое внимание уделяется противоречию между краткосрочным повышением эффективности труда и необходимостью подготовки квалифицированных специалистов. Предлагаются подходы к сохранению профессиональной преемственности в условиях технологических изменений.",
+      "en": "The study examines how automation and AI affect access to entry-level jobs. It considers how fewer starting positions may limit opportunities to gain experience and build organisational expertise. It explores the tension between short-term efficiency and long-term training needs and suggests ways to sustain knowledge transfer as technology changes."
+    },
+    "keywords": {
+      "ru": "автоматизация, искусственный интеллект, рынок труда, молодые специалисты, начальная занятость, кадровый потенциал, профессиональный опыт, подготовка персонала",
+      "en": "automation, artificial intelligence, labour market, young professionals, entry-level employment, workforce capacity, professional experience, staff training"
+    },
+    "program": "/publications/program-higher-education-2026.pdf"
+  },
+  "2026-electronic-public-services-in-russia-usage-trends": {
+    "abstract": {
+      "ru": "В статье анализируется распространение электронных государственных и муниципальных услуг в России в 2013–2024 гг. Цель исследования заключается в сопоставлении динамики использования государственных сервисов с общим развитием интернет-пользования. На основе статистических и социологических данных выявлены основные тенденции, различия в способах получения услуг и сохраняющиеся ограничения цифровой доступности. Сделан вывод о значительном расширении электронного взаимодействия населения с государством при необходимости дальнейшего развития цифровых навыков.",
+      "en": "The paper compares the uptake of electronic public services in Russia between 2013 and 2024 with broader trends in internet use. Statistical and survey data reveal changes in how people access services and persistent barriers to digital access. The findings highlight the expansion of online interaction with government and the continuing need for digital skills."
+    },
+    "keywords": {
+      "ru": "электронные государственные услуги, цифровизация, интернет-пользование, население, цифровое неравенство, государственное управление, доступность услуг",
+      "en": "electronic public services, digitalisation, internet use, population, digital divide, public administration, service accessibility"
+    }
+  },
+  "2026-foundational-knowledge-as-the-basis-for-critical": {
+    "abstract": {
+      "ru": "В статье рассматривается значение фундаментальной подготовки для осознанного использования искусственного интеллекта в высшем образовании. Анализируется роль математических, профессиональных и цифровых знаний при проверке автоматически сформированных результатов. Особое внимание уделяется различию между успешным выполнением задания с использованием цифровых инструментов и самостоятельным освоением необходимых компетенций.",
+      "en": "The paper examines how foundational knowledge helps university students evaluate AI outputs. It considers the mathematical, professional and digital skills needed to verify generated results and distinguishes completing a task with digital assistance from independently mastering the underlying skills."
+    },
+    "keywords": {
+      "ru": "фундаментальное образование, искусственный интеллект, высшее образование, критическое мышление, цифровая грамотность, профессиональные компетенции, проверка информации",
+      "en": "foundational education, artificial intelligence, higher education, critical thinking, digital literacy, professional competencies, information verification"
+    }
+  },
+  "2026-technical-debt-in-software-systems-causes-consequences": {
+    "abstract": {
+      "ru": "В статье рассматривается технический долг как фактор, влияющий на развитие и сопровождение программных систем. Анализируются основные причины его накопления, возможные последствия для качества программного обеспечения и скорости разработки. Систематизируются подходы к выявлению, оценке и управлению техническим долгом с учётом особенностей программного продукта и ограниченности ресурсов команды.",
+      "en": "The article examines technical debt as a factor affecting the development and maintenance of software systems. The main causes of technical debt accumulation and its possible consequences for software quality and development efficiency are analyzed. Approaches to identifying, assessing and managing technical debt are systematized, taking into account the characteristics of software products and the limited resources of development teams."
+    },
+    "keywords": {
+      "ru": "технический долг, программное обеспечение, разработка программных систем, качество кода, программная архитектура, рефакторинг, сопровождение программного обеспечения",
+      "en": "technical debt, software, software systems development, code quality, software architecture, refactoring, software maintenance"
+    }
+  },
+  "2026-management-decisions-under-uncertainty-the-role-of": {
+    "abstract": {
+      "ru": "В статье рассматривается значение системного анализа и научного мышления при принятии управленческих решений в условиях неопределённости. Анализируются роль постановки проблемы, проверки информации, выявления причинно-следственных связей и оценки альтернатив. Обосновывается необходимость последовательного подхода к принятию решений, позволяющего уменьшать влияние необоснованных предположений и учитывать возможные последствия управленческих действий.",
+      "en": "The study examines how systems analysis and scientific reasoning support management decisions under uncertainty. It considers problem definition, evidence verification, causal relationships and alternative courses of action. A structured approach helps reduce reliance on unsupported assumptions and anticipate the consequences of decisions."
+    },
+    "keywords": {
+      "ru": "управленческие решения, неопределённость, системный анализ, научное мышление, причинно-следственные связи, оценка рисков, управление организацией",
+      "en": "management decisions, uncertainty, systems analysis, scientific thinking, causal relationships, risk assessment, organisational management"
+    }
+  },
+  "2026-digitalisation-of-organisations-and-innovation-activity-in": {
+    "abstract": {
+      "ru": "В статье рассматриваются основные тенденции цифровизации российских организаций и развития их инновационной деятельности. На основе статистических сборников и аналитических материалов НИУ ВШЭ сопоставляются показатели затрат на цифровые технологии, распространённости цифровых решений, инновационной активности и выпуска инновационной продукции в 2019–2024 гг. Выявляются положительные изменения и отраслевые различия. Обосновывается необходимость разграничения статистической взаимосвязи и причинного влияния цифровизации на инновационные результаты.",
+      "en": "The article examines the main trends in the digitalization of Russian organizations and the development of their innovation activities. Based on statistical publications and analytical materials from HSE University, the study compares expenditure on digital technologies, the adoption of digital solutions, innovation activity and innovative output in 2019–2024. Positive developments and differences across economic sectors are identified. The article emphasizes the need to distinguish statistical associations from the causal impact of digitalization on innovation performance."
+    },
+    "keywords": {
+      "ru": "цифровизация, цифровые технологии, инновационная активность, организации, инновационная продукция, цифровая экономика, экономическое развитие",
+      "en": "digitalisation, digital technologies, innovation activity, organisations, innovative products, digital economy, economic development"
+    }
+  },
+  "2026-open-source-software-as-the-infrastructure-of": {
+    "abstract": {
+      "ru": "Цель статьи заключается в определении роли программного обеспечения с открытым исходным кодом в современной разработке и анализе рисков использования внешних компонентов. Методом исследования выступает сравнительный анализ научных публикаций и рекомендаций по обеспечению безопасности программного обеспечения. Установлено, что открытые библиотеки и инструменты сокращают необходимость повторной реализации типовых функций, но создают зависимости от сторонних проектов. Сделан вывод о необходимости системного управления компонентами, контроля их безопасности и оценки устойчивости сопровождения.",
+      "en": "The purpose of the article is to examine the role of open-source software in modern software development and analyze the risks associated with external components. The research is based on a comparative analysis of scientific publications and software security recommendations. The study shows that open-source libraries and tools reduce the need to repeatedly implement common functionality but create dependencies on third-party projects. It concludes that systematic dependency management, security monitoring and assessment of project maintenance are essential for sustainable software development."
+    },
+    "keywords": {
+      "ru": "открытый исходный код, программное обеспечение, разработка программ, программные библиотеки, управление зависимостями, информационная безопасность, сопровождение программного обеспечения",
+      "en": "open source, software, software development, software libraries, dependency management, information security, software maintenance"
+    }
+  },
+  "2026-career-stability-and-the-risk-of-skills": {
+    "abstract": {
+      "ru": "В статье рассматривается влияние продолжительной работы в одной профессиональной роли на развитие и сохранение компетенций специалиста. Анализируются условия, при которых профессиональная стабильность способствует накоплению мастерства, а также факторы, способные приводить к застою и постепенной утрате квалификации. Особое внимание уделяется однообразию трудовых задач, изменениям профессиональных требований и роли непрерывного обучения. Обосновывается необходимость сочетания устойчивой профессиональной деятельности с регулярным обновлением знаний и расширением практического опыта.",
+      "en": "The article examines the influence of long-term employment in the same professional role on the development and retention of professional competencies. It analyzes the conditions under which professional stability contributes to the accumulation of expertise, as well as factors that may lead to stagnation and gradual skill deterioration. Particular attention is paid to repetitive work tasks, changing professional requirements and the role of continuous learning. The article emphasizes the importance of combining stable employment with regular knowledge renewal and the expansion of practical experience."
+    },
+    "keywords": {
+      "ru": "профессиональная стабильность, профессиональная стагнация, утрата компетенций, квалификация, профессиональное развитие, непрерывное обучение, трудовая деятельность",
+      "en": "career stability, professional stagnation, skills erosion, qualifications, professional development, lifelong learning, employment"
+    }
+  },
+  "2026-fully-autonomous-transport-and-road-infrastructure-designed": {
+    "abstract": {
+      "ru": "В статье рассматривается проблема взаимодействия автономных транспортных средств с дорожной инфраструктурой, изначально ориентированной на водителя-человека. Сравниваются возможности распознавания дорожной обстановки с помощью камер, радаров и лидаров и способы непосредственной передачи цифровых сообщений по технологии V2X. Анализируются преимущества, технические ограничения и риски обоих подходов. Обосновывается целесообразность постепенного формирования гибридной дорожной инфраструктуры, сочетающей традиционные средства организации движения с цифровым обменом данными.",
+      "en": "The paper compares camera, radar and lidar perception with direct V2X messaging on roads designed for human drivers. It examines the advantages, technical limitations and risks of each approach and argues for gradually combining conventional traffic controls with digital communication in a hybrid road infrastructure."
+    },
+    "keywords": {
+      "ru": "автономный транспорт, беспилотные автомобили, дорожная инфраструктура, машинное восприятие, V2X, цифровые коммуникации, интеллектуальные транспортные системы, безопасность дорожного движения",
+      "en": "autonomous transport, driverless vehicles, road infrastructure, machine perception, V2X, digital communications, intelligent transport systems, road safety"
+    }
+  },
+  "2026-lifelong-learning-as-a-prerequisite-for-professional": {
+    "abstract": {
+      "ru": "В статье рассматривается значение непрерывного образования для профессиональной адаптации в условиях изменения технологий и требований к квалификации работников. Сопоставляются формальное обучение, самостоятельное освоение знаний и обучение непосредственно на рабочем месте. Анализируются преимущества и ограничения каждого подхода. Обосновывается целесообразность их сочетания при формировании индивидуальных траекторий профессионального развития и организации повышения квалификации.",
+      "en": "The paper examines how continuous learning supports adaptation to changing technologies and job requirements. It compares formal education, self-directed study and workplace learning, identifying strengths and limitations of each. It explains how these approaches can be combined in individual development plans and professional training."
+    },
+    "keywords": {
+      "ru": "непрерывное образование, профессиональная адаптация, повышение квалификации, самообразование, обучение на рабочем месте",
+      "en": "lifelong learning, professional adaptation, professional development, self-directed learning, workplace learning"
+    }
+  },
+  "2026-orbital-data-centres-technical-feasibility-advantages-limitations": {
+    "abstract": {
+      "ru": "Рассмотрены условия размещения вычислительной инфраструктуры на орбите. Проанализированы требования к энергоснабжению, отводу тепла, связи, выведению и обслуживанию оборудования. Сопоставлены сценарии применения орбитальных центров обработки данных и возможности их совместной работы с наземными комплексами.",
+      "en": "The study examines the feasibility of placing computing infrastructure in orbit. It analyses power supply, heat dissipation, communications, launch and maintenance requirements. It compares deployment scenarios and considers how orbital data centres could complement terrestrial facilities."
+    },
+    "keywords": {
+      "ru": "орбитальные центры обработки данных, космическая инфраструктура, энергоснабжение, охлаждение, спутниковая связь",
+      "en": "orbital data centres, space infrastructure, power supply, cooling, satellite communications"
+    },
+    "editorial": true
+  },
+  "2026-the-role-of-exact-and-natural-sciences": {
+    "abstract": {
+      "ru": "В статье рассматривается значение математической и естественно-научной подготовки для развития системного мышления и решения комплексных задач. Анализируется роль логического рассуждения, математического моделирования, установления причинно-следственных связей и проверки гипотез. Особое внимание уделяется применению освоенных методов за пределами отдельных учебных дисциплин. Обосновывается необходимость сочетания фундаментальных знаний с практическими заданиями, направленными на развитие самостоятельного анализа и критической оценки результатов.",
+      "en": "The paper examines how the exact and natural sciences develop systems thinking and complex problem-solving skills. It considers logical reasoning, mathematical modelling, causal analysis and hypothesis testing across disciplines. The study explains why foundational knowledge should be combined with practical tasks requiring independent analysis and critical evaluation."
+    },
+    "keywords": {
+      "ru": "точные науки, естественные науки, системное мышление, математическое моделирование, логическое мышление, комплексные задачи, научное образование",
+      "en": "exact sciences, natural sciences, systems thinking, mathematical modelling, logical reasoning, complex problems, science education"
+    }
+  },
+  "2026-research-as-a-foundation-for-professional-development": {
+    "abstract": {
+      "ru": "В статье рассматривается значение научной деятельности для профессионального развития и формирования исследовательских компетенций. Анализируется роль постановки вопросов, критической оценки информации, работы с данными и обоснования выводов. Показано, как освоение научных методов способствует пониманию сложных процессов и решению профессиональных задач. Обосновывается необходимость практического участия в исследовании и осознанного применения полученных знаний.",
+      "en": "The paper examines the contribution of research to professional development. It explores how formulating questions, evaluating information, working with data and justifying conclusions help people understand complex processes and solve professional problems. It emphasises hands-on participation in research and deliberate application of the knowledge gained."
+    },
+    "keywords": {
+      "ru": "научная деятельность, профессиональное развитие, исследовательские компетенции, научное мышление, критический анализ, высшее образование",
+      "en": "research, professional development, research competencies, scientific thinking, critical analysis, higher education"
+    },
+    "program": "/publications/program-applied-research-2026.pdf"
+  },
+  "2026-biological-computing-using-cultured-neural-networks-learning": {
+    "abstract": {
+      "ru": "В статье рассматриваются возможности применения культивируемых нейронных сетей для обработки информации и выполнения простых вычислительных задач. На основе сравнительного анализа научных публикаций систематизированы способы взаимодействия биологических нейронов с электронными устройствами, результаты экспериментального обучения и основные технические ограничения. Установлено, что существующие системы демонстрируют адаптивное поведение и способность участвовать в обработке сигналов, однако их возможности ограничены экспериментальными условиями. Обосновано, что заявления о высокой энергоэффективности требуют комплексного измерения энергопотребления и сопоставления с традиционными вычислительными системами.",
+      "en": "The article examines the potential of cultured neural networks for information processing and simple computational tasks. A comparative analysis of scientific publications is used to classify the interaction between biological neurons and electronic devices, experimental learning outcomes and major technological limitations. Existing systems demonstrate adaptive behavior and the ability to participate in signal processing, but their capabilities remain limited to specific experimental conditions. The study concludes that claims of high energy efficiency require comprehensive measurements of total system power consumption and comparisons with conventional computing systems."
+    },
+    "keywords": {
+      "ru": "биологические вычисления, нейронные культуры, биогибридные системы, микроэлектродные матрицы, адаптивное обучение, энергоэффективность, нейроинженерия",
+      "en": "biological computing, neural cultures, biohybrid systems, microelectrode arrays, adaptive learning, energy efficiency, neuroengineering"
+    }
+  },
+  "2026-memory-management-for-large-language-model-agents": {
+    "abstract": {
+      "ru": "В статье рассматриваются подходы к организации памяти интеллектуальных агентов на основе больших языковых моделей. Сравниваются хранение полной истории взаимодействия, формирование кратких сводок и использование внешних баз знаний. Анализируются способы поиска значимых записей, обновления устаревших сведений и сокращения объёма контекста. На основе сопоставления известных архитектур обосновывается целесообразность комбинированной системы памяти, обеспечивающей сохранение важных данных и их своевременное использование при выполнении новых задач.",
+      "en": "The paper compares full interaction histories, summaries and external knowledge bases as memory mechanisms for large language model agents. It examines retrieval, updates to outdated records and context reduction. A comparison of existing architectures supports a combined system that retains important information and makes it available for new tasks."
+    },
+    "keywords": {
+      "ru": "искусственный интеллект, большие языковые модели, ИИ-агенты, долговременная память, управление контекстом, поиск информации, базы знаний",
+      "en": "artificial intelligence, large language models, AI agents, long-term memory, context management, information retrieval, knowledge bases"
+    }
+  },
+  "2026-integrating-ai-tools-into-management-processes-opportunities": {
+    "abstract": {
+      "ru": "В докладе рассматривается применение искусственного интеллекта для анализа информации, планирования и поддержки управленческих решений. Разобраны риски недостоверных ответов и предвзятости моделей, требования к защите данных и подготовке сотрудников. Обоснована необходимость сохранять за человеком контроль над результатами и ответственность за решения.",
+      "en": "The paper examines the use of AI in information analysis, planning and management decisions. It discusses unreliable outputs, model bias, data protection and staff training. It argues that people should retain control over how results are interpreted and remain accountable for decisions."
+    },
+    "keywords": {
+      "ru": "искусственный интеллект, управление, бизнес-процессы, поддержка принятия решений, защита данных, ИИ-грамотность",
+      "en": "artificial intelligence, management, business processes, decision support, data protection, AI literacy"
+    },
+    "editorial": true,
+    "program": "/publications/program-suai-79.pdf"
+  }
+}
