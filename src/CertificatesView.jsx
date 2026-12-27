@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import certificateManifest from "./certificates.json";
+import { certificateFilterGroups, emptyCertificateFilters, filterCertificates } from "./certificateFilters.js";
+import SearchOptions from "./SearchOptions.jsx";
 
 const mobileRenderingQuery = "(max-width: 680px), (hover: none) and (pointer: coarse)";
 
@@ -67,6 +69,7 @@ function viewerPanelSize(imageRatio, pageCount, viewport) {
 function CertificatesView({ theme, text, language }) {
   const isMobileArchive = useMediaQuery(mobileRenderingQuery);
   const [query, setQuery] = useState("");
+  const [filters, setFilters] = useState(emptyCertificateFilters);
   const [showContents, setShowContents] = useState(false);
   const [contentsMotion, setContentsMotion] = useState("");
   const [activeCertificate, setActiveCertificate] = useState(null);
@@ -88,13 +91,17 @@ function CertificatesView({ theme, text, language }) {
   const matchPattern = normalizedQuery
     ? new RegExp("(" + normalizedQuery.replace(/[.*+?^$(){}|[\]\\]/g, "\\$&") + ")", "giu")
     : null;
-  const visibleProviders = certificateManifest.providers.map((provider, originalIndex) => ({
-    ...provider,
-    originalIndex,
-    documents: provider.documents.filter((document) => (
-      `${provider.name} ${document.title}`.toLowerCase().includes(normalizedQuery)
-    )),
-  })).filter((provider) => provider.documents.length > 0);
+  const visibleProviders = filterCertificates(normalizedQuery, filters);
+  const visibleDocuments = visibleProviders.reduce((sum, provider) => sum + provider.documents.length, 0);
+  const activeFilters = Object.values(filters).reduce((sum, options) => sum + options.length, 0);
+  const resultsLabel = text.certificateResults.replace("{visible}", visibleDocuments).replace("{total}", certificateManifest.totalDocuments);
+
+  const toggleFilter = (group, option) => {
+    setFilters((current) => ({
+      ...current,
+      [group]: current[group].includes(option) ? current[group].filter((value) => value !== option) : [...current[group], option],
+    }));
+  };
 
   const closeViewer = useCallback(() => {
     if (!activeCertificate || viewerClosing) return;
@@ -274,8 +281,26 @@ function CertificatesView({ theme, text, language }) {
           <div><strong>{certificateManifest.providers.length}</strong><span><LanguageText>{text.totalPlatforms}</LanguageText></span></div>
           <div><strong>{certificateManifest.totalPages}</strong><span><LanguageText>{text.totalPages}</LanguageText></span></div>
         </div>
-        <div className="certificate-toolbar"><label className="certificate-search"><SearchIcon /><input className="language-text-control" value={query} onChange={(event) => setQuery(event.target.value)} type="search" placeholder={text.certificateSearch} aria-label={text.certificateSearch} /></label></div>
-        <nav className={`certificate-toc ${showContents ? "certificate-toc--open" : ""}`} aria-label={text.certificateContents}>
+        <div className="certificate-toolbar">
+          <SearchOptions label={text.certificateFilters} activeCount={activeFilters} search={(
+            <label className="certificate-search"><SearchIcon /><input className="language-text-control" value={query} onChange={(event) => setQuery(event.target.value)} type="search" placeholder={text.certificateSearch} aria-label={text.certificateSearch} /></label>
+          )}>
+            {Object.entries(certificateFilterGroups).map(([group, options]) => (
+              <fieldset className="search-options__group" key={group}>
+                <legend>{text.certificateFilterGroups[group]}</legend>
+                {options.map((option) => (
+                  <label key={option}><input type="checkbox" checked={filters[group].includes(option)} onChange={() => toggleFilter(group, option)} />{text.certificateFilterOptions[option]}</label>
+                ))}
+              </fieldset>
+            ))}
+            <div className="search-options__footer">
+              <span>{resultsLabel}</span>
+              {activeFilters > 0 && <button className="search-options__reset" type="button" onClick={() => setFilters(emptyCertificateFilters())}>{text.searchOptionsReset}</button>}
+            </div>
+          </SearchOptions>
+          <p className="search-options__results" role="status">{(activeFilters > 0 || normalizedQuery) && <LanguageText>{resultsLabel}</LanguageText>}</p>
+        </div>
+        {visibleProviders.length > 0 && <nav className={`certificate-toc ${showContents ? "certificate-toc--open" : ""}`} aria-label={text.certificateContents}>
           <div className="certificate-toc__control">
             <div className="certificate-toc__center" onClick={toggleContents}>
               <h2><button className="certificate-toc-title" type="button" aria-expanded={showContents} aria-controls="certificate-toc-panel"><LanguageText>{text.certificateContents}</LanguageText></button></h2>
@@ -286,10 +311,10 @@ function CertificatesView({ theme, text, language }) {
           </div>
           <div className="certificate-toc-panel" id="certificate-toc-panel">
             <div className="certificate-toc-panel__inner">
-              <div>{certificateManifest.providers.map((provider, index) => <button type="button" onClick={() => scrollToProvider(index)} style={{ "--toc-delay": `${index * 22}ms`, "--toc-close-delay": `${(certificateManifest.providers.length - index) * 12}ms` }} key={provider.name}><span>{provider.name}</span><small>{provider.documents.length}</small></button>)}</div>
+              <div>{visibleProviders.map((provider, index) => <button type="button" onClick={() => scrollToProvider(provider.originalIndex)} style={{ "--toc-delay": `${index * 22}ms`, "--toc-close-delay": `${(visibleProviders.length - index) * 12}ms` }} key={provider.name}><span>{provider.name}</span><small>{provider.documents.length}</small></button>)}</div>
             </div>
           </div>
-        </nav>
+        </nav>}
         {visibleProviders.length > 0 ? (
           <div className="certificate-groups" data-search-active={matchPattern ? "" : undefined}>
             {visibleProviders.map((provider) => (

@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef } from "react";
 import projects, { projectRepositories } from "./projects.js";
 import { pathFor } from "./seo.js";
 import ProjectGallery from "./ProjectGallery.jsx";
+import SearchOptions from "./SearchOptions.jsx";
 
 const projectLogos = {
   "prism-ai": "prism-ai.webp",
@@ -24,10 +25,11 @@ const projectLogos = {
   "suai-coursework": "s_guap-sign-2.png",
 };
 
-const projectPeriods = projects.map(({ years }) => {
+const projectPeriods = projects.map(({ id, years }) => {
   const [start, end = start] = years.split("–");
-  return { start: Number(start), end: Number(end) };
+  return { id, start: Number(start), end: Number(end) };
 });
+const projectPeriodById = new Map(projectPeriods.map((period) => [period.id, period]));
 const firstProjectYear = Math.min(...projectPeriods.map(({ start }) => start));
 const lastProjectYear = Math.max(...projectPeriods.map(({ end }) => end));
 const projectCountsByYear = Array.from({ length: lastProjectYear - firstProjectYear + 1 }, (_, index) => {
@@ -127,7 +129,7 @@ function RepositoryLinks({ project, language, text, compact = false }) {
   });
 }
 
-function ProjectCatalog({ language, text, details, searchUnavailable, query, onQuery, onOpen }) {
+function ProjectCatalog({ language, text, details, searchUnavailable, query, onQuery, options, onOptions, onOpen }) {
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const searching = terms.length > 0;
   const pattern = searching
@@ -135,7 +137,10 @@ function ProjectCatalog({ language, text, details, searchUnavailable, query, onQ
       .map((term) => term.replace(/[.*+?^$(){}|[\]\\]/g, "\\$&")).join("|") + ")", "giu")
     : null;
   const waitingForStack = searching && !details && !searchUnavailable;
+  const activeCount = options.years.length + Number(options.sort !== "catalog");
   const results = projects.flatMap((project) => {
+    const { start, end } = projectPeriodById.get(project.id);
+    if (options.years.length && !options.years.some((year) => start <= year && year <= end)) return [];
     if (!searching) return [{ project, matchingTags: [] }];
     const tags = [...project.roles[language], ...project.roles[language === "ru" ? "en" : "ru"], ...(details?.[project.id]?.stack ?? [])];
     const searchText = [
@@ -148,6 +153,17 @@ function ProjectCatalog({ language, text, details, searchUnavailable, query, onQ
       .filter(Boolean))].slice(0, 2);
     return [{ project, matchingTags }];
   });
+  if (options.sort !== "catalog") {
+    const direction = options.sort.endsWith("-desc") ? -1 : 1;
+    const names = new Intl.Collator(language, { sensitivity: "base", numeric: true });
+    results.sort(({ project: a }, { project: b }) => {
+      const nameOrder = names.compare(a.name, b.name);
+      if (options.sort.startsWith("name")) return direction * nameOrder;
+      const aPeriod = projectPeriodById.get(a.id);
+      const bPeriod = projectPeriodById.get(b.id);
+      return direction * (aPeriod.start - bPeriod.start || aPeriod.end - bPeriod.end) || nameOrder;
+    });
+  }
 
   return (
     <>
@@ -156,12 +172,33 @@ function ProjectCatalog({ language, text, details, searchUnavailable, query, onQ
         <ProjectSummary text={text} language={language} />
       </header>
       <div className="projects-catalog__toolbar">
-        <label className="project-search">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3" /><path d="m15.5 15.5 5 5" /></svg>
-          <input className="language-text-control" type="search" value={query} onChange={(event) => onQuery(event.target.value)} placeholder={text.projectsSearch} aria-label={text.projectsSearch} />
-        </label>
-        <p className="projects-catalog__results" role="status">
-          {searching && <LanguageText>{waitingForStack ? text.projectsSearchLoading : text.projectsResults + " " + results.length + " / " + projects.length}</LanguageText>}
+        <SearchOptions label={text.projectSearchOptions} activeCount={activeCount} search={(
+          <label className="project-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3" /><path d="m15.5 15.5 5 5" /></svg>
+            <input className="language-text-control" type="search" value={query} onChange={(event) => onQuery(event.target.value)} placeholder={text.projectsSearch} aria-label={text.projectsSearch} />
+          </label>
+        )}>
+          <fieldset className="search-options__group">
+            <legend>{text.projectSortLabel}</legend>
+            {Object.entries(text.projectSortOptions).map(([value, label]) => (
+              <label key={value}><input type="radio" name="project-sort" value={value} checked={options.sort === value} onChange={() => onOptions((current) => ({ ...current, sort: value }))} />{label}</label>
+            ))}
+          </fieldset>
+          <fieldset className="search-options__group">
+            <legend>{text.projectFilterYears}</legend>
+            <div className="search-options__years">
+              {projectCountsByYear.map(({ year }) => (
+                <label key={year}><input type="checkbox" checked={options.years.includes(year)} onChange={() => onOptions((current) => ({
+                  ...current,
+                  years: current.years.includes(year) ? current.years.filter((item) => item !== year) : [...current.years, year],
+                }))} />{year}</label>
+              ))}
+            </div>
+          </fieldset>
+          {activeCount > 0 && <button className="search-options__reset" type="button" onClick={() => onOptions({ sort: "catalog", years: [] })}>{text.searchOptionsReset}</button>}
+        </SearchOptions>
+        <p className="search-options__results" role="status">
+          {(searching || options.years.length > 0) && <LanguageText>{waitingForStack ? text.projectsSearchLoading : text.projectsResults + " " + results.length + " / " + projects.length}</LanguageText>}
         </p>
       </div>
       {searchUnavailable && searching && !details && <p className="projects-catalog__empty"><LanguageText>{text.projectsSearchUnavailable}</LanguageText></p>}
@@ -330,7 +367,7 @@ function ProjectDetail({ project, details, text, language, cardRef }) {
   );
 }
 
-export default function ProjectsView({ theme, text, language, projectId, details, searchUnavailable, query, onQuery, onOpen, onBack }) {
+export default function ProjectsView({ theme, text, language, projectId, details, searchUnavailable, query, onQuery, options, onOptions, onOpen, onBack }) {
   const cardRef = useRef(null);
   const project = projects.find(({ id }) => id === projectId);
   if (project) {
@@ -347,7 +384,7 @@ export default function ProjectsView({ theme, text, language, projectId, details
   return (
     <main className="page-shell" data-theme={theme}>
       <section className="profile-card section-page projects-page">
-        <ProjectCatalog language={language} text={text} details={details} searchUnavailable={searchUnavailable} query={query} onQuery={onQuery} onOpen={onOpen} />
+        <ProjectCatalog language={language} text={text} details={details} searchUnavailable={searchUnavailable} query={query} onQuery={onQuery} options={options} onOptions={onOptions} onOpen={onOpen} />
       </section>
     </main>
   );

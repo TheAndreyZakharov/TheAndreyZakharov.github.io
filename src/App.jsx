@@ -456,6 +456,7 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
   const [projectId, setProjectId] = useState(() => initialProjectId ?? (typeof window === "undefined" ? null : routeFromPath(window.location.pathname).projectId));
   const [publicationId, setPublicationId] = useState(() => initialPublicationId ?? (typeof window === "undefined" ? null : routeFromPath(window.location.pathname).publicationId));
   const [projectQuery, setProjectQuery] = useState("");
+  const [projectOptions, setProjectOptions] = useState({ sort: "catalog", years: [] });
   const [projectSearchUnavailable, setProjectSearchUnavailable] = useState(false);
   const [projectDetails, setProjectDetails] = useState(initialProjectDetails);
   const [activeResume, setActiveResume] = useState(null);
@@ -743,6 +744,8 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
           searchUnavailable={projectSearchUnavailable}
           query={projectQuery}
           onQuery={setProjectQuery}
+          options={projectOptions}
+          onOptions={setProjectOptions}
           onOpen={(event, id) => handleInternalLink(event, () => navigateProject(id))}
           onBack={(event) => handleInternalLink(event, () => {
             navigateView("projects");
