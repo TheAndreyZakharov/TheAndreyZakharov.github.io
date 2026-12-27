@@ -70,13 +70,13 @@ function pageCountLabel(count, language) {
   return `${count} ${count === 1 ? "page" : "pages"}`;
 }
 
-function viewerPanelSize(imageRatio, pageCount, viewport) {
+function viewerPanelSize(imageRatio, viewport) {
   const ratio = Number.isFinite(imageRatio) && imageRatio > 0 ? imageRatio : 1.4;
   const mobile = viewport.width <= 480;
   const edgePadding = mobile ? 20 : 44;
   const maxPanelWidth = Math.min(viewport.width - edgePadding, 1280);
   const maxPanelHeight = Math.min(viewport.height - edgePadding, 1100);
-  const horizontalChrome = pageCount > 1 ? (mobile ? 136 : 166) : (mobile ? 22 : 34);
+  const horizontalChrome = mobile ? 22 : 34;
   const verticalChrome = mobile ? 88 : 104;
   const maxImageWidth = Math.max(160, maxPanelWidth - horizontalChrome);
   const maxImageHeight = Math.max(160, maxPanelHeight - verticalChrome);
@@ -206,6 +206,15 @@ const CertificateCatalog = memo(function CertificateCatalog({ language, text, op
     </section>
   );
 });
+
+function PageArrow({ direction, label, onTurn }) {
+  return (
+    <button type="button" className={`certificate-arrow certificate-arrow--${direction}`} aria-label={label}
+      onClick={() => onTurn(direction === "previous" ? -1 : 1)}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={direction === "previous" ? "m14 6-6 6 6 6" : "m10 6 6 6-6 6"} /></svg>
+    </button>
+  );
+}
 
 function CertificatesView({ theme, text, language }) {
   const [activeCertificate, setActiveCertificate] = useState(null);
@@ -339,6 +348,25 @@ function CertificatesView({ theme, text, language }) {
     setPageDirection("");
   }, []);
 
+  const swipe = useRef(null);
+  const swiped = useRef(false);
+  const startSwipe = (event) => {
+    swiped.current = false;
+    swipe.current = event.isPrimary && event.pointerType !== "mouse"
+      ? { id: event.pointerId, x: event.clientX, y: event.clientY }
+      : null;
+  };
+  const endSwipe = (event) => {
+    const start = swipe.current;
+    swipe.current = null;
+    if (start?.id !== event.pointerId) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (Math.abs(dx) < 42 || Math.abs(dx) <= Math.abs(dy) * 1.25) return;
+    swiped.current = true;
+    changeViewerPage(dx < 0 ? 1 : -1);
+  };
+
   const scrollToTop = () => {
     const scrollRoot = document.scrollingElement || document.documentElement;
     const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
@@ -357,16 +385,28 @@ function CertificatesView({ theme, text, language }) {
       {activeCertificate && (
         <div className={`certificate-viewer ${viewerClosing ? "certificate-viewer--closing" : ""}`} data-theme={theme} role="dialog" aria-modal="true" aria-label={activeCertificate.title}>
           <button className="certificate-viewer__backdrop" type="button" onClick={closeViewer} aria-label={text.close} />
-          <div className={`certificate-viewer__panel certificate-viewer__panel--${activeOrientation}`} style={viewerPanelSize(activeImageRatio, activeCertificate.pages.length, viewport)}>
-            <div className="certificate-viewer__header"><div><strong>{activeCertificate.title}</strong><small>{activeCertificate.providerName}</small></div><button type="button" onClick={closeViewer}><LanguageText>{text.close}</LanguageText></button></div>
-            <div className={`certificate-viewer__media ${activeCertificate.pages.length === 1 ? "certificate-viewer__media--single" : ""}`}>
-              {activeCertificate.pages.length > 1 && <button type="button" onClick={() => changeViewerPage(-1)} aria-label={text.previous}>‹</button>}
+          <div className={`certificate-viewer__panel certificate-viewer__panel--${activeOrientation}`} style={viewerPanelSize(activeImageRatio, viewport)}>
+            <div className="certificate-viewer__header">
+              <div><strong>{activeCertificate.title}</strong><small>{activeCertificate.providerName}</small></div>
+              <div className="resume-viewer__actions">
+                <button className="resume-viewer__action" type="button" onClick={closeViewer} aria-label={text.close} title={text.close}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+                </button>
+              </div>
+            </div>
+            <div className="certificate-viewer__media" data-multiple={activeCertificate.pages.length > 1 || undefined}
+              onPointerDown={startSwipe} onPointerUp={endSwipe} onPointerCancel={() => { swipe.current = null; }}
+              onClickCapture={(event) => {
+                // A swipe starting on an edge can also produce a button click.
+                if (swiped.current && event.detail) event.stopPropagation();
+              }}>
+              {activeCertificate.pages.length > 1 && <PageArrow direction="previous" label={text.previous} onTurn={changeViewerPage} />}
               <div className="certificate-viewer__page-stack">
                 <img className="certificate-viewer__page certificate-viewer__page--back" src={activeCertificate.pages[previousPage ?? activePage]} alt="" aria-hidden="true" />
                 <img key={`${activeCertificate.title}-${activePage}`} className={`certificate-viewer__page certificate-viewer__page--current ${pageDirection ? `certificate-viewer__page--${pageDirection}` : ""}`} onLoad={(event) => { setCertificateImageLoading(false); setActiveOrientation(event.currentTarget.naturalHeight > event.currentTarget.naturalWidth ? "portrait" : "landscape"); setActiveImageRatio(event.currentTarget.naturalWidth / event.currentTarget.naturalHeight); }} onAnimationEnd={(event) => { if (event.animationName === "certificate-page-fade-in") { setPreviousPage(null); setPageDirection(""); } }} onError={() => { setCertificateImageLoading(false); setPreviousPage(null); setPageDirection(""); }} src={activeCertificate.pages[activePage]} alt={`${activeCertificate.title}, ${pageCountLabel(activePage + 1, language)}`} />
                 {certificateImageLoading && <span className="certificate-viewer__loading" role="status" aria-label={text.loadingCertificate}><span className="certificate-viewer__spinner" aria-hidden="true" /></span>}
               </div>
-              {activeCertificate.pages.length > 1 && <button type="button" onClick={() => changeViewerPage(1)} aria-label={text.next}>›</button>}
+              {activeCertificate.pages.length > 1 && <PageArrow direction="next" label={text.next} onTurn={changeViewerPage} />}
             </div>
             <div className="certificate-viewer__footer"><span>{activePage + 1} / {activeCertificate.pages.length}</span><span><LanguageText>{pageCountLabel(activeCertificate.pages.length, language)}</LanguageText></span></div>
           </div>
