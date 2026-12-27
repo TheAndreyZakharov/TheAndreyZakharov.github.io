@@ -640,6 +640,7 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
 
   useEffect(() => {
     if (view !== "resumes") {
+      resumeTrigger.current = null;
       setActiveResume(null);
       setResumeViewerClosing(false);
     }
@@ -664,7 +665,8 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
     const template = document.createElement("template");
     template.innerHTML = headMarkup(view, language, view === "projects" ? projectId : publicationId);
     document.head.querySelectorAll("[data-seo]").forEach((node) => node.remove());
-    document.head.append(template.content);
+    // Only insert the tagged elements. Formatting whitespace would accumulate on every navigation.
+    document.head.append(...template.content.children);
   }, [view, language, projectId, publicationId]);
 
   useEffect(() => {
@@ -752,7 +754,10 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
         {activeResume && <ResumeViewer key={activeResume.resume.key} resume={activeResume.resume} initialLanguage={activeResume.language} theme={theme} text={text} onStartClose={() => setResumeViewerClosing(true)} onClose={() => {
           setActiveResume(null);
           setResumeViewerClosing(false);
-          window.requestAnimationFrame(() => resumeTrigger.current?.focus());
+          window.requestAnimationFrame(() => {
+            resumeTrigger.current?.focus();
+            resumeTrigger.current = null;
+          });
         }} />}
       </>
     );
