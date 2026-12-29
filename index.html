@@ -3,6 +3,23 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      (() => {
+        // Only negotiate language on a fresh visit to the domain, before the page paints.
+        if (location.pathname !== "/" || location.hash || history.state?.view ||
+            document.referrer.startsWith(location.origin + "/") ||
+            new URLSearchParams(location.search).get("lang") === "en") return;
+
+        let language;
+        try { language = localStorage.getItem("site-language"); } catch {}
+        if (language !== "en" && language !== "ru") {
+          const preferences = navigator.languages?.length ? navigator.languages : [navigator.language];
+          language = preferences.map(tag => tag.toLowerCase().split("-")[0])
+            .find(code => code === "en" || code === "ru");
+        }
+        if (language === "ru") location.replace("/ru/" + location.search);
+      })();
+    </script>
     <!-- SEO_HEAD_START -->
     <title data-seo>Andrey Zakharov — Research and Development Software Engineer</title>
     <meta data-seo name="description" content="Andrey Zakharov is a research and development software engineer who develops software products, conducts research and works on interdisciplinary projects." />

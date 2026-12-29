@@ -729,6 +729,7 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
   };
 
   const changeLanguage = (nextLanguage) => {
+    try { window.localStorage.setItem("site-language", nextLanguage); } catch { /* Storage can be unavailable. */ }
     if (nextLanguage === language) return;
     navigationRequest.current += 1;
     if (languageTransitionTimer.current) window.clearTimeout(languageTransitionTimer.current);
