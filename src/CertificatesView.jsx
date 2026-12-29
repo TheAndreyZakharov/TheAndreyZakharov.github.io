@@ -100,16 +100,17 @@ const CertificateCatalog = memo(function CertificateCatalog({ language, text, op
   const [contentsMotion, setContentsMotion] = useState("");
   const providerScrollTimer = useRef(null);
   const providerScrollFrame = useRef(null);
-  const normalizedQuery = query.trim().toLowerCase();
-  const matchPattern = normalizedQuery
-    ? new RegExp("(" + normalizedQuery.replace(/[.*+?^$(){}|[\]\\]/g, "\\$&") + ")", "giu")
+  const terms = [...new Set(query.toLowerCase().split(/\s+/).filter(Boolean))].sort((a, b) => b.length - a.length);
+  const matchPattern = terms.length
+    ? new RegExp("(" + terms.map(term => term.replace(/[.*+?^$(){}|[\]\\]/g, "\\$&")).join("|") + ")", "giu")
     : null;
   const visibleProviders = providers.map((provider, originalIndex) => ({
     ...provider,
     originalIndex,
-    documents: provider.documents.filter((document) => (
-      `${provider.name} ${document.title}`.toLowerCase().includes(normalizedQuery)
-    )),
+    documents: provider.documents.filter(document => {
+      const text = `${provider.name} ${document.title}`.toLowerCase();
+      return terms.every(term => text.includes(term));
+    }),
   })).filter((provider) => provider.documents.length > 0);
 
   useEffect(() => () => {
@@ -194,11 +195,24 @@ const CertificateCatalog = memo(function CertificateCatalog({ language, text, op
                 {provider.documents.map((certificate) => {
                   const dimensions = certificate.pageDimensions?.[0] ?? { width: 1400, height: 1000 };
                   return (
-                  <button id={certificate.anchor} className="certificate-card" type="button" aria-label={`${certificate.title}, ${pageCountLabel(certificate.pages.length, language)}`} onClick={() => openCertificate(provider.name, certificate)} key={`${provider.name}-${certificate.title}`}>
+                  <a id={certificate.anchor} className="certificate-card" href={certificate.pages[0]} aria-haspopup="dialog"
+                    aria-label={`${certificate.title}, ${provider.name}, ${pageCountLabel(certificate.pages.length, language)}`}
+                    key={certificate.anchor}
+                    onKeyDown={event => {
+                      if (event.key === " ") {
+                        event.preventDefault();
+                        if (!event.repeat) event.currentTarget.click();
+                      }
+                    }}
+                    onClick={event => {
+                      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                      event.preventDefault();
+                      openCertificate(provider.name, certificate);
+                    }}>
                     <img loading={isMobileArchive ? "eager" : "lazy"} decoding="async" width={dimensions.width} height={dimensions.height} src={certificate.thumbnails?.[0] ?? certificate.pages[0]} alt={`${certificate.title} — ${provider.name}`} />
                     <span>{highlightSearchMatch(certificate.title, matchPattern)}</span>
                     <small><LanguageText>{pageCountLabel(certificate.pages.length, language)}</LanguageText></small>
-                  </button>
+                  </a>
                   );
                 })}
               </div>

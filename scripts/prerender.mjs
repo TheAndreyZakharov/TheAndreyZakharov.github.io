@@ -1,6 +1,7 @@
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pageMarkdown } from "./page-markdown.mjs";
+import { writeCatalogs } from "./catalogs.mjs";
 import archive from "../src/certificates.json" with { type: "json" };
 import React from "react";
 import { renderToString } from "react-dom/server";
@@ -38,6 +39,7 @@ try {
       await copyFile(join(dist, "publications", id + ".pdf"), join(dist, path, "article.pdf"));
     }
   }
+  await writeCatalogs(dist, archive);
 } finally {
   await vite.close();
 }

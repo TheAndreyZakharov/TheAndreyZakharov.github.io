@@ -6,7 +6,7 @@ import CatalogSearch from "./CatalogSearch.jsx";
 import publications from "./publications.js";
 import details from "./publicationDetails.json" with { type: "json" };
 import pageRatios from "./publicationPages.json";
-import { pathFor } from "./seo.js";
+import { pathFor, paperPdfPath } from "./seo.js";
 
 const defaults = { sort: "newest", years: [] };
 const yearOf = (paper) => Number(paper.datePublished.slice(0, 4));
@@ -14,6 +14,17 @@ const years = [...new Set(publications.map(yearOf))].sort((a, b) => b - a);
 const countConferences = (papers) => new Set(papers.map((paper) => paper.eventName).filter(Boolean)).size;
 const conferencePaperCount = publications.filter((paper) => paper.conference).length;
 const journalCount = publications.filter((paper) => !paper.conference).length;
+const searchText = new Map();
+
+function searchablePaper(paper) {
+  if (!searchText.has(paper.id)) {
+    const { keywords, abstract } = details[paper.id];
+    searchText.set(paper.id, [paper.title.ru, paper.title.en, keywords.ru, keywords.en, abstract.ru, abstract.en,
+      paper.datePublished, paper.citation, paper.citationEn, paper.section?.ru, paper.section?.en, paper.eventName,
+      ...fields(paper, "ru").flat(), ...fields(paper, "en").flat()].join(" ").toLowerCase());
+  }
+  return searchText.get(paper.id);
+}
 
 function Citation({ paper, language }) {
   const ru = language === "ru";
@@ -30,7 +41,7 @@ function Citation({ paper, language }) {
   }
 
   return (
-    <div>
+    <div id="citation">
       <dt>{ru ? "Выходные данные" : "Citation"}</dt>
       <dd className="publication-citation">
         <span lang={language}>{citation}</span>
@@ -42,7 +53,7 @@ function Citation({ paper, language }) {
   );
 }
 
-function DocumentButton({ label, file, theme, text, title }) {
+function DocumentButton({ label, file, previewFile = file, theme, text, title }) {
   const [mode, setMode] = useState(null);
   const dialog = useRef(null);
   const heading = useRef(null);
@@ -53,7 +64,7 @@ function DocumentButton({ label, file, theme, text, title }) {
   };
   return (
     <>
-      <a className="publication-document" href={file} type="application/pdf" aria-haspopup="dialog"
+      <a className="publication-document" href={file} type="application/pdf" hrefLang="ru" aria-haspopup="dialog"
         onKeyDown={(event) => {
           if (event.key !== " ") return;
           event.preventDefault();
@@ -92,8 +103,8 @@ function DocumentButton({ label, file, theme, text, title }) {
           <div className="publication-sheet">
             {mode === "pdf" && <iframe src={`${file}#toolbar=0`} title={label} />}
             {mode === "pages" && <div className="publication-pages">
-              {pageRatios[file].map((ratio, index) => (
-                <img key={index} src={file.slice(0, -4) + "/" + (index + 1) + ".webp"}
+              {pageRatios[previewFile].map((ratio, index) => (
+                <img key={index} src={previewFile.slice(0, -4) + "/" + (index + 1) + ".webp"}
                   alt={label + " · " + (index + 1)} loading="lazy" decoding="async"
                   style={{ aspectRatio: "1 / " + ratio }} onError={() => setMode("pdf")} />
               ))}
@@ -132,13 +143,13 @@ export default function PublicationsView({ theme, language, text, publicationId,
             <Citation key={current.id + language} paper={current} language={language} />
           </dl>
           <section className="publication-summary">
-            <h2>{ru ? "Аннотация" : "Abstract"}</h2>
+            <h2 id="abstract">{ru ? "Аннотация" : "Abstract"}</h2>
             <p>{abstract[language]}</p>
-            <h2>{ru ? "Ключевые слова" : "Keywords"}</h2>
+            <h2 id="keywords">{ru ? "Ключевые слова" : "Keywords"}</h2>
             <p>{keywords[language]}</p>
           </section>
           <div className="publication-actions">
-            <DocumentButton key={current.id} {...documentProps} label={ru ? "Смотреть оригинал статьи" : "View original article"} file={`/publications/${current.id}.pdf`} />
+            <DocumentButton key={current.id} {...documentProps} label={ru ? "Смотреть оригинал статьи" : "View original article"} file={paperPdfPath(current.id)} previewFile={`/publications/${current.id}.pdf`} />
             {program && <DocumentButton key={program} {...documentProps} label={ru ? "Программа конференции" : "Conference program"} file={program} />}
           </div>
         </article>
@@ -151,7 +162,7 @@ export default function PublicationsView({ theme, language, text, publicationId,
     if (options.years.length && !options.years.includes(yearOf(paper))) return false;
     if (options.types?.length === 1 && options.types[0] !== (paper.conference ? "conference" : "article")) return false;
     if (!terms.length) return true;
-    const searchable = [paper.title.ru, paper.title.en, ...Object.values(details[paper.id].keywords), paper.datePublished, paper.citation, paper.citationEn, paper.section?.[language], paper.publisher?.[language], paper.affiliation?.[language], paper.eventName, ...fields(paper, language).flat().filter(Boolean)].join(" ").toLowerCase();
+    const searchable = searchablePaper(paper);
     return terms.every((term) => searchable.includes(term));
   });
   const conferencesOnly = options.types?.length === 1 && options.types[0] === "conference";

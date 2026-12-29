@@ -1,3 +1,5 @@
+export const emailAddress = "Andrey.Zakharov.Contact@gmail.com";
+
 export const links = [
   { name: "GitHub", handle: "TheAndreyZakharov", url: "https://github.com/TheAndreyZakharov", icon: "/icons/icons8-github-96.png", primary: true },
   { name: "Telegram", handle: "TheAndreyZakharov", url: "https://t.me/TheAndreyZakharov", icon: "/icons/icons8-telegram-96.png", primary: true },

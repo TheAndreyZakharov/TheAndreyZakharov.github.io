@@ -146,7 +146,7 @@ function ProjectCatalog({ language, text, details, searchUnavailable, query, onQ
     const tags = [...project.roles[language], ...project.roles[language === "ru" ? "en" : "ru"], ...(details?.[project.id]?.stack ?? [])];
     const searchText = [
       project.name, project.expandedName, project.years, project.status?.[language],
-      project.summary[language], ...tags,
+      project.summary.ru, project.summary.en, ...tags,
     ].join(" ").toLowerCase();
     if (!terms.every((term) => searchText.includes(term))) return [];
     const matchingTags = [...new Set(terms
@@ -266,21 +266,21 @@ function ProjectDetail({ project, details, text, language, cardRef }) {
       </div>
       <p className="project-card__summary"><LanguageText>{project.summary[language]}</LanguageText></p>
       <ProjectGallery key={project.id} projectId={project.id} language={language} text={text} />
-      <div className="project-card__roles">
+      <div className="project-card__roles" id="roles">
         <h2 className="project-card__roles-label"><LanguageText>{text.projectRoles}</LanguageText></h2>
         <ProjectTags className="project-card__role-tags" tags={project.roles[language]} />
       </div>
       {details && (
         <>
-          <div className="project-card__stack">
+          <div className="project-card__stack" id="stack">
             <h2><LanguageText>{text.projectsStack}</LanguageText></h2>
             <ProjectTags className="project-card__tags" tags={details.stack} />
           </div>
-          <div className="project-card__body">
+          <div className="project-card__body" id="implementation">
             <ul>{details.work[language].map((item, index) => <li key={index}><LanguageText>{item}</LanguageText></li>)}</ul>
           </div>
           {details.metrics?.length > 0 && (
-            <section className="project-card__metrics">
+            <section className="project-card__metrics" id="metrics">
               <h2><LanguageText>{text.projectMetrics}</LanguageText></h2>
               <div className="project-card__metrics-lines">
                 {details.metrics.map(([value, ru, en]) => (

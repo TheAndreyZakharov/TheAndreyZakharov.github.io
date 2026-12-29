@@ -1,12 +1,12 @@
 import { projectMedia } from "./project-media.mjs";
 import certificateId from "../src/certificateId.js";
-import { pathFor, siteOrigin, programmingLanguages } from "../src/seo.js";
+import { pathFor, siteOrigin, programmingLanguages, paperPdfPath } from "../src/seo.js";
 import projects, { projectRepositories } from "../src/projects.js";
 import projectDetails from "../src/projectDetails.js";
 import publications from "../src/publications.js";
 import publicationFields from "../src/publicationFields.js";
 import details from "../src/publicationDetails.json" with { type: "json" };
-import { links, educationHistory } from "../src/profile.js";
+import { links, educationHistory, emailAddress } from "../src/profile.js";
 import resumes from "../src/resumes.js";
 import en from "../src/locales/en.js";
 import ru from "../src/locales/ru.js";
@@ -19,7 +19,7 @@ const link = (label, url) => `[${escape(label)}](${url})`;
 const bullet = (label, value) => `- **${label}** · ${value}`;
 
 // Curated subject links do not imply that a paper evaluated the linked software.
-const topics = [
+export const topics = [
   ["ИИ в подборе персонала и управлении командами", "AI in recruitment and team management",
     ["prism-ai", "compass-ai", "frappe-hr-forge"],
     ["2026-generative-ai-in-recruitment-changing-practices-of", "2026-managing-young-professionals-in-multigenerational-teams-adaptation", "2026-integrating-ai-tools-into-management-processes-opportunities"]],
@@ -72,6 +72,7 @@ export function pageMarkdown(route, archive) {
   ];
   if (view === "home") {
     lines.push("", text.professionalSummary, "");
+    lines.push(link(t("Каталог работ и источников (JSON)", "Work and source catalog (JSON)"), url + "catalog.json"), "");
     for (const [label, count, section] of stats) lines.push(`- ${link(label, page(section) + "index.md")} · ${count}`);
     for (const section of ["education", "socials"]) lines.push("- " + link(text[section === "socials" ? "socialsPageTitle" : section], page(section) + "index.md"));
     for (const { lead, body, technical } of text.professionalSummaryMore) {
@@ -81,6 +82,7 @@ export function pageMarkdown(route, archive) {
     }
   } else if (view === "socials") {
     heading(text.socialsPageTitle);
+    lines.push("- " + link(emailAddress, "mailto:" + emailAddress));
     for (const item of links) lines.push("- " + link(local(item.name), item.url));
   } else if (view === "education") {
     for (const item of educationHistory) {
@@ -96,6 +98,7 @@ export function pageMarkdown(route, archive) {
     }
   } else if (view === "certificates") {
     heading(text.certificatePageTitle);
+    lines.push(link(t("Организации, документы и страницы (JSON)", "Providers, documents and pages (JSON)"), siteOrigin + "/certificates/catalog.json"), "");
     lines.push(bullet(text.totalDocuments, archive.totalDocuments), bullet(text.totalPlatforms, archive.providers.length),
       bullet(text.totalPages, archive.totalPages), "", link(t("Все документы и оригиналы", "All documents and original pages"), siteOrigin + "/certificates.md"), "");
     for (const provider of archive.providers) {
@@ -131,12 +134,13 @@ export function pageMarkdown(route, archive) {
       if (repo.url) lines.push("- " + link(local(repo.label), repo.url));
     }
     heading(text.projectRoles);
-    lines.push(local(project.roles).join(", "));
+    lines.push(local(project.roles).join(", "), "", link(t("Роли на сайте", "View roles"), url + "#roles"));
     heading(text.projectsStack);
-    lines.push(stack.map(escape).join(", "));
+    lines.push(stack.map(escape).join(", "), "", link(t("Стек на сайте", "View technology stack"), url + "#stack"));
     heading(t("Реализация", "Implementation"));
     for (const item of local(work)) lines.push("- " + escape(item));
     heading(text.projectMetrics);
+    if (metrics.length) lines.push(link(t("Показатели с условиями измерений", "Metrics and measurement context"), url + "#metrics"), "");
     for (const [value, ru, en] of metrics) lines.push(bullet(escape(local(value)), escape(t(ru, en))));
     if (comparison) {
       heading(local(comparison.title));
@@ -157,6 +161,7 @@ export function pageMarkdown(route, archive) {
     }
   } else if (view === "publications" && !id) {
     heading(text.publicationsTitle);
+    lines.push(link(t("Библиография всех работ (CSL-JSON)", "Complete bibliography (CSL-JSON)"), siteOrigin + "/ru/publications/citations.json"), "");
     lines.push(bullet(t("Всего работ", "Total papers"), papers.length),
       bullet(t("Работы по материалам конференций", "Conference papers"), conferencePapers.length),
       bullet(t("Различных конференций", "Distinct conferences"), conferenceCount),
@@ -164,6 +169,7 @@ export function pageMarkdown(route, archive) {
     for (const item of papers) {
       heading(link(local(item.title), page(view, item.id)));
       lines.push(local(item.venueTitle) + " · " + item.datePublished.slice(0, 4), "", local(details[item.id].keywords), "",
+        link(t("Оригинал (PDF)", "Original (PDF, Russian)"), siteOrigin + paperPdfPath(item.id)), "",
         link(t("Аннотация и источники", "Abstract and sources"), page(view, item.id) + "index.md"));
     }
   } else if (view === "publications") {
@@ -174,7 +180,8 @@ export function pageMarkdown(route, archive) {
     heading(t("Сведения о публикации", "Publication details"));
     for (const [label, value] of publicationFields(paper, language)) lines.push(bullet(label, escape(value)));
     heading(t("Выходные данные", "Citation"));
-    lines.push(t(paper.citation, paper.citationEn), "", link(t("Оригинал статьи (PDF)", "Original paper (PDF, Russian)"), siteOrigin + "/publications/" + id + ".pdf"));
+    lines.push(t(paper.citation, paper.citationEn), "", link(t("Оригинал статьи (PDF)", "Original paper (PDF, Russian)"), siteOrigin + paperPdfPath(id)),
+      "", link(t("Библиографическая запись (CSL-JSON)", "Bibliographic record (CSL-JSON)"), siteOrigin + pathFor(view, "ru", id) + "citations.json"));
     if (paper.doi) lines.push("", link("DOI", "https://doi.org/" + paper.doi));
     if (paper.issueDoi) lines.push("", link(paper.proceedings ? t("DOI сборника", "Proceedings DOI") : t("DOI выпуска", "Issue DOI"), "https://doi.org/" + paper.issueDoi));
     if (program) lines.push("", link(t("Программа конференции", "Conference program"), siteOrigin + program));

@@ -4,13 +4,12 @@ import { flushSync } from "react-dom";
 import "./App.css";
 import ProjectsView from "./ProjectsView.jsx";
 import PublicationsView from "./PublicationsView.jsx";
-import { links, educationHistory } from "./profile.js";
+import { links, educationHistory, emailAddress } from "./profile.js";
 import resumes from "./resumes.js";
 import en from "./locales/en.js";
 import ru from "./locales/ru.js";
 import { headMarkup, pathFor, routeFromPath } from "./seo.js";
 
-const emailAddress = "Andrey.Zakharov.Contact@gmail.com";
 const mobileRenderingQuery = "(max-width: 680px), (hover: none) and (pointer: coarse)";
 const longViews = new Set(["certificates", "projects", "publications"]);
 
@@ -195,7 +194,7 @@ function ResumeList({ text, onPreview }) {
           const filename = resume.files[language] ?? resume.files.en;
           const file = `/resumes/${filename}`;
           return (
-            <li className="resume-list__row" key={resume.key}>
+            <li className="resume-list__row" id={`resume-${resume.key}`} key={resume.key}>
               <span className="resume-list__role" lang="en">{resume.title}</span>
               <div className="resume-list__actions">
                 {actions.map(({ label, preview }) => {
@@ -205,6 +204,8 @@ function ResumeList({ text, onPreview }) {
                       key={preview ? "preview" : "download"}
                       className="resume-list__action"
                       href={file}
+                      type="application/pdf"
+                      hrefLang={resume.files[language] ? language : "en"}
                       aria-label={actionLabel}
                       title={actionLabel}
                       download={preview ? undefined : filename}
@@ -406,7 +407,7 @@ function SiteHeader({ language, theme, themeMode, setThemeMode, changeLanguage, 
               const label = <LanguageText>{code.toUpperCase()}</LanguageText>;
               return view === "notFound"
                 ? <button key={code} type="button" className={className} lang={code} aria-pressed={language === code} onClick={() => changeLanguage(code)}>{label}</button>
-                : <a key={code} className={className} href={pathFor(view, code, detailId)} lang={code} onClick={(event) => handleInternalLink(event, () => changeLanguage(code))}>{label}</a>;
+                : <a key={code} className={className} href={pathFor(view, code, detailId)} hrefLang={code} lang={code} onClick={(event) => handleInternalLink(event, () => changeLanguage(code))}>{label}</a>;
             })}
           </div>
           <div className={`control-group control-group--theme control-group--${themeMode}`} aria-label={text.theme}>
@@ -503,7 +504,10 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
     const request = navigationRequest.current;
     const update = () => {
       if (request !== navigationRequest.current) return;
-      if (updateHistory) updateHistory();
+      if (updateHistory) {
+        updateHistory();
+        if (view === "home" && nextView !== view) window.scrollTo({ top: 0, behavior: "instant" });
+      }
       setView(nextView);
     };
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -808,11 +812,14 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
             </div>
             <div className="home-hero__profile">
               <ul className="home-highlights">
-                {text.homeHighlights.map(({ value, label }) => (
-                  <li key={value}>
-                    <LanguageText><strong>{value}</strong>{" "}{label}</LanguageText>
-                  </li>
-                ))}
+                {text.homeHighlights.map(({ value, label, section }) => {
+                  const fact = <LanguageText><strong>{value}</strong>{" "}{label}</LanguageText>;
+                  return (
+                    <li key={value}>
+                      {section ? <a href={pathFor(section, language)} onClick={event => handleInternalLink(event, () => navigateView(section))}>{fact}</a> : fact}
+                    </li>
+                  );
+                })}
               </ul>
               <div className="home-photo-placeholder" aria-label={language === "ru" ? "Место для фотографии" : "Photo placeholder"} />
             </div>

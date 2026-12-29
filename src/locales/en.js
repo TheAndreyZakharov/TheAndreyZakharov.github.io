@@ -45,9 +45,9 @@ export default {
     sections: "Main sections",
     professionalSummaryTitle: "About me",
     homeHighlights: [
-      { value: "20+", label: "independent projects" },
-      { value: "40+", label: "research contributions" },
-      { value: "300+", label: "certificates and diplomas" },
+      { value: "20+", label: "independent projects", section: "projects" },
+      { value: "40+", label: "research contributions", section: "publications" },
+      { value: "300+", label: "certificates and diplomas", section: "certificates" },
       { value: "5+", label: "years of experience in IT" },
     ],
     professionalSummary: "I am a research and development software engineer who creates software products and leads projects from idea to implementation. I combine hands-on development with research and continuous learning, exploring how technology helps solve problems across different fields.",
@@ -102,11 +102,11 @@ export default {
   };
 
 export const seo = {
-  home: ["Andrey Zakharov — Research and Development Software Engineer", "Andrey Zakharov, R&D software engineer (TheAndreyZakharov). Explore his work in backend development, machine learning and applied research, plus resumes and contacts."],
+  home: ["Andrey Zakharov — Research and Development Software Engineer", "Andrey Sergeevich Zakharov (TheAndreyZakharov), R&D software engineer. Explore {projects} projects and {papers} research papers, including backend development, machine learning and AI."],
   socials: ["Socials & Contact — Andrey Zakharov", "Contact Andrey Zakharov for software engineering work or research collaboration. Find his email and official GitHub, GitLab, LinkedIn, Telegram and ORCID profiles."],
   projects: ["Software Projects & Experience — Andrey Zakharov", "Explore {projects} projects by Andrey Zakharov in backend development, machine learning, macOS and Android apps, geospatial data and automation. Source code and results."],
   resumes: ["Software Engineering Resumes — Andrey Zakharov", "View or download Andrey Zakharov’s resumes for Python backend, full-stack software engineering, machine learning, AI and geospatial software development."],
-  education: ["Education — Andrey Zakharov", "Andrey Zakharov’s software engineering and management studies at SUAI, professional development at SPbPU and plans for a doctoral defense at SPbSUITD."],
+  education: ["Education — Andrey Zakharov | SUAI, SPbPU and SPbSUITD", "Andrey Zakharov’s bachelor’s degree in software engineering and management studies at SUAI, professional development at SPbPU and planned doctoral defense at SPbSUITD."],
   certificates: ["Diplomas & Certificates — Andrey Zakharov", "Search Andrey Zakharov’s archive of diplomas and certificates by document title or issuing organization, and view the original document pages."],
   publications: ["Publications — Andrey Zakharov", "Explore {papers} papers by Andrey Sergeevich Zakharov (SUAI) on AI, software engineering, the digital economy, education and management. English abstracts and Russian PDFs."],
   patents: ["Patents — Andrey Zakharov", "Patents section of Andrey Zakharov's personal website."],

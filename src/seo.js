@@ -2,8 +2,9 @@ import paperDetails from "./publicationDetails.json" with { type: "json" };
 import projects, { projectRepositories } from "./projects.js";
 import galleries from "./projectGalleryData.json" with { type: "json" };
 import projectSearchCopy from "./projectSearchCopy.js";
+import publicationSearchCopy from "./publicationSearchCopy.js";
 import researchPublications from "./publications.js";
-import { educationHistory, links as profiles } from "./profile.js";
+import { educationHistory, emailAddress, links as profiles } from "./profile.js";
 import resumes from "./resumes.js";
 import { seo as enSeo } from "./locales/en.js";
 import { seo as ruSeo } from "./locales/ru.js";
@@ -44,15 +45,14 @@ export function pageMeta(view, language, detailId = null) {
   const project = view === "projects" && detailId ? projects.find((item) => item.id === detailId) : null;
   if (project) {
     const [title, description] = projectSearchCopy[project.id]?.[language] ?? [`${project.name} — ${authorName[language]}`, project.summary[language]];
-    return { title, description: `${description} ${authorName[language]} · ${project.years}.`, url: `${siteOrigin}${pathFor(view, language, detailId)}`, noindex: false };
+    return { title, description, url: `${siteOrigin}${pathFor(view, language, detailId)}`, noindex: false };
   }
   const publication = view === "publications" && detailId ? researchPublications.find((item) => item.id === detailId) : null;
   if (publication) {
-    const abstract = paperDetails[detailId]?.abstract[language] ?? publication.title[language];
-    const summary = abstract.match(/^.*?[.!?](?:\s|$)/u)?.[0].trim() || abstract;
+    const abstract = paperDetails[detailId]?.abstract[language];
     return {
       title: `${publication.title[language]} — ${authorName[language]}`,
-      description: `${summary} ${publication.author[language]} (${language === "ru" ? "ГУАП" : "SUAI"}), ${publication.datePublished.slice(0, 4)}.`,
+      description: publicationSearchCopy[detailId]?.[language] ?? abstract?.split(/(?<=[.!?])\s/u)[0] ?? publication.title[language],
       url: `${siteOrigin}${pathFor(view, language, detailId)}`,
       noindex: Boolean(publication.demo),
     };
@@ -80,14 +80,7 @@ const personIdentity = {
   "@id": `${siteOrigin}/#person`,
   url: `${siteOrigin}/`,
   identifier: { "@type": "PropertyValue", propertyID: "ORCID", value: profiles.find(item => item.name === "ORCID").handle },
-  sameAs: [
-    "https://github.com/TheAndreyZakharov",
-    "https://gitlab.com/TheAndreyZakharov",
-    "https://gitverse.ru/TheAndreyZakharov",
-    "https://www.linkedin.com/in/TheAndreyZakharov",
-    "https://orcid.org/0009-0005-4280-8352",
-    "https://huggingface.co/TheAndreyZakharov",
-  ],
+  sameAs: profiles.filter(({ name }) => ["GitHub", "GitLab", "GitVerse", "LinkedIn", "ORCID", "Hugging Face"].includes(name)).map(({ url }) => url),
 };
 
 function itemList(id, items) {
@@ -107,7 +100,7 @@ export function programmingLanguages(stack = []) {
   }))];
 }
 
-function issueNumbers(paper) {
+export function issueNumbers(paper) {
   return {
     issue: paper.issue.ru.match(/№\s*([^,]+)/)?.[1],
     volume: paper.issue.ru.match(/т\. (\d+)/)?.[1],
@@ -156,7 +149,9 @@ export function structuredData(view, language, detailId = null, stack) {
     alternateName: [authorName[language === "ru" ? "en" : "ru"], "TheAndreyZakharov", "Andrey Sergeevich Zakharov", "Захаров Андрей Сергеевич"],
     alumniOf: { "@type": "CollegeOrUniversity", name: "Saint Petersburg State University of Aerospace Instrumentation", alternateName: ["SUAI", "ГУАП", "Санкт-Петербургский государственный университет аэрокосмического приборостроения"] },
     jobTitle: jobTitle[language],
-    description: pageCopy[language].home[1],
+    description: pageMeta("home", language).description,
+    ...(view === "socials" && { email: emailAddress }),
+    ...(publication && { affiliation: { "@type": "CollegeOrUniversity", name: publication.affiliation[language] } }),
     knowsAbout: language === "ru"
       ? ["Программная инженерия", "Бэкенд-разработка", "Настольные приложения", "Машинное обучение", "Анализ данных", "Искусственный интеллект", "Прикладные исследования", "Геоинформационные системы"]
       : ["Software engineering", "Backend development", "Desktop applications", "Machine learning", "Data analysis", "Artificial intelligence", "Applied research", "Geographic information systems"],
@@ -168,12 +163,16 @@ export function structuredData(view, language, detailId = null, stack) {
     publisher: reference(person["@id"]),
   };
   const page = {
-    "@type": view === "home" ? "ProfilePage" : project || publication || meta.noindex ? "WebPage" : "CollectionPage",
+    "@type": view === "home" ? "ProfilePage" : view === "socials" ? "ContactPage" : project || publication || meta.noindex ? "WebPage" : "CollectionPage",
     "@id": `${meta.url}#webpage`, url: meta.url, name: meta.title, description: meta.description,
     inLanguage: language, isPartOf: reference(website["@id"]),
-    ...(view === "home" ? { mainEntity: reference(person["@id"]) } : { about: reference(person["@id"]) }),
+    ...(view === "home" || view === "socials" ? { mainEntity: reference(person["@id"]) } : { about: reference(person["@id"]) }),
   };
   const graph = [website, person, page];
+  if (view === "home") {
+    page.hasPart = views.filter(key => key !== "home" && !pageMeta(key, language).noindex)
+      .map(key => reference(siteOrigin + pathFor(key, language) + "#webpage"));
+  }
   if (view !== "home" && !meta.noindex) {
     const section = pageMeta(view, language);
     const sectionName = pageCopy[language][view][0].split(" — ")[0];
@@ -188,6 +187,10 @@ export function structuredData(view, language, detailId = null, stack) {
     page.breadcrumb = reference(id);
   }
   if (view === "education") {
+    person.hasCredential = educationHistory.filter(entry => entry.progress === "complete").map(entry => ({
+      "@type": "EducationalOccupationalCredential", name: entry.detail[language],
+      credentialCategory: entry.title[language],
+    }));
     const id = `${meta.url}#education`;
     graph.push(itemList(id, educationHistory.map((entry) => ({
       name: [entry.year, entry.title[language], entry.status?.[language]].filter(Boolean).join(" · "),
@@ -199,7 +202,7 @@ export function structuredData(view, language, detailId = null, stack) {
     const links = projectRepositories[project.id];
     const repositories = (Array.isArray(links) ? links.map(({ url }) => url) : [links]).filter((url) => url?.startsWith("https://github.com/"));
     const hasSoftware = project.id !== "suai-coursework" && repositories.length > 0;
-    const id = `${meta.url}#project`;
+    const id = siteOrigin + pathFor(view, "en", detailId) + "#project";
     const preview = galleries[project.id]?.first;
     const images = preview?.kind === "collage" ? preview.media.slice(0, 1) : preview?.media;
     graph.push({
@@ -209,14 +212,16 @@ export function structuredData(view, language, detailId = null, stack) {
       keywords: stack, creativeWorkStatus: project.status?.[language],
       programmingLanguage: hasSoftware ? programmingLanguages(stack) : undefined,
       name: project.name, alternateName: project.expandedName, description: project.summary[language],
-      url: meta.url, inLanguage: language, creator: reference(person["@id"]),
+      url: meta.url, creator: reference(person["@id"]), mainEntityOfPage: reference(page["@id"]),
       ...(hasSoftware ? { codeRepository: repositories } : { sameAs: repositories }),
     });
     page.mainEntity = reference(id);
   } else if (view === "projects") {
     const id = `${meta.url}#projects`;
-    graph.push(itemList(id, projects.map((item) => ({
-      name: item.name, url: `${siteOrigin}${pathFor("projects", language, item.id)}`,
+    graph.push(itemList(id, projects.map(project => ({
+      item: { "@id": siteOrigin + pathFor(view, "en", project.id) + "#project",
+        "@type": project.id === "suai-coursework" ? "CreativeWork" : "SoftwareSourceCode",
+        name: project.name, url: siteOrigin + pathFor(view, language, project.id), creator: reference(person["@id"]) },
     }))));
     page.mainEntity = reference(id);
   } else if (view === "resumes") {
@@ -232,10 +237,11 @@ export function structuredData(view, language, detailId = null, stack) {
     page.mainEntity = reference(id);
   }
   if (publication && !publication.demo) {
-    const id = `${meta.url}#article`;
+    const id = siteOrigin + pathFor(view, "ru", detailId) + "#article";
     graph.push({
       "@type": "ScholarlyArticle", "@id": id, url: meta.url,
-      name: publication.title.ru, headline: publication.title.ru,
+      name: publication.title.ru, headline: publication.title[language], mainEntityOfPage: reference(page["@id"]),
+      description: meta.description,
       keywords: paperDetails[detailId].keywords[language],
       abstract: { "@value": paperDetails[detailId].abstract[language], "@language": language },
       encoding: { "@type": "MediaObject", contentUrl: paperPdf(detailId), encodingFormat: "application/pdf", inLanguage: "ru" },
@@ -254,8 +260,11 @@ export function structuredData(view, language, detailId = null, stack) {
     page.mainEntity = reference(id);
   } else if (view === "publications" && !meta.noindex) {
     const id = `${meta.url}#publications`;
-    graph.push(itemList(id, researchPublications.filter((item) => !item.demo).map((item) => ({
-      name: item.title[language], url: `${siteOrigin}${pathFor("publications", language, item.id)}`,
+    const papers = researchPublications.filter(p => !p.demo).sort((a, b) => b.datePublished.localeCompare(a.datePublished));
+    graph.push(itemList(id, papers.map(paper => ({
+      item: { "@id": siteOrigin + pathFor(view, "ru", paper.id) + "#article", "@type": "ScholarlyArticle",
+        name: paper.title[language], url: siteOrigin + pathFor(view, language, paper.id),
+        datePublished: paper.datePublished, author: reference(person["@id"]), inLanguage: "ru" },
     }))));
     page.mainEntity = reference(id);
   }
@@ -263,8 +272,12 @@ export function structuredData(view, language, detailId = null, stack) {
 }
 
 // Scholar expects the full text in the same directory as the original-language abstract.
+export function paperPdfPath(id) {
+  return pathFor("publications", "ru", id) + "article.pdf";
+}
+
 function paperPdf(id) {
-  return siteOrigin + pathFor("publications", "ru", id) + "article.pdf";
+  return siteOrigin + paperPdfPath(id);
 }
 
 function citationTags(id) {
@@ -279,7 +292,7 @@ function citationTags(id) {
     ...issueNumbers(paper),
     publisher: paper.publisher.ru,
     abstract_html_url: siteOrigin + pathFor("publications", "ru", id),
-    issn: paper.issn || paper.eissn, isbn: paper.volumeIsbn,
+    issn: paper.issn || paper.eissn, isbn: paper.volumeIsbn || paper.electronicIsbn || paper.setIsbn,
     firstpage, lastpage, doi: paper.doi, pdf_url: paperPdf(id),
   };
   return Object.entries(fields).filter(([, value]) => value).map(([key, value]) =>
@@ -299,6 +312,9 @@ export function headMarkup(view, language, detailId = null, stack) {
   const meta = pageMeta(view, language, detailId);
   const other = language === "ru" ? "en" : "ru";
   const image = `${siteOrigin}/social-preview.png`;
+  const paper = view === "publications" && detailId && !meta.noindex
+    ? researchPublications.find(item => item.id === detailId) : null;
+  const catalog = siteOrigin + pathFor("home", language) + "catalog.json";
   const json = JSON.stringify(structuredData(view, language, detailId, stack)).replace(/</g, "\\u003c");
   return [
     ...(view === "publications" && detailId && language === "ru" ? citationTags(detailId) : []),
@@ -311,6 +327,21 @@ export function headMarkup(view, language, detailId = null, stack) {
     `<link data-seo rel="alternate" hreflang="${other}" href="${siteOrigin}${pathFor(view, other, detailId)}" />`,
     `<link data-seo rel="alternate" hreflang="x-default" href="${siteOrigin}${pathFor(view, "en", detailId)}" />`,
     ...(!meta.noindex ? [`<link data-seo rel="alternate" type="text/markdown" href="${meta.url}index.md" />`] : []),
+    ...(!meta.noindex ? [`<link data-seo rel="describedby" type="application/json" href="${catalog}" />`] : []),
+    ...(paper ? [
+      `<link data-seo rel="alternate" type="application/pdf" href="${paperPdf(detailId)}" />`,
+      `<link data-seo rel="cite-as" href="${escapeHtml(paper.doi ? "https://doi.org/" + paper.doi : siteOrigin + pathFor(view, "ru", detailId))}" />`,
+      `<meta data-seo property="article:author" content="${siteOrigin}${pathFor("home", language)}" />`,
+      ...(paper.datePublished.length === 10 ? [`<meta data-seo property="article:published_time" content="${paper.datePublished}" />`] : []),
+      ...paperDetails[detailId].keywords[language].split(/[,;]\s*/).filter(Boolean).map(word =>
+        `<meta data-seo property="article:tag" content="${escapeHtml(word)}" />`),
+    ] : []),
+    ...(view === "certificates" ? [
+      `<link data-seo rel="describedby" type="application/json" href="${siteOrigin}/certificates/catalog.json" />`,
+    ] : []),
+    ...(view === "publications" && !meta.noindex ? [
+      `<link data-seo rel="describedby" type="application/vnd.citationstyles.csl+json" href="${siteOrigin}${pathFor(view, "ru", detailId)}citations.json" />`,
+    ] : []),
     `<link data-seo rel="describedby" type="text/plain" href="/llms.txt" />`,
     `<meta data-seo property="og:type" content="${view === "home" ? "profile" : view === "publications" && detailId && !meta.noindex ? "article" : "website"}" />`,
     `<meta data-seo property="og:site_name" content="Andrey Zakharov" />`,
@@ -320,6 +351,7 @@ export function headMarkup(view, language, detailId = null, stack) {
     `<meta data-seo property="og:title" content="${escapeHtml(meta.title)}" />`,
     `<meta data-seo property="og:description" content="${escapeHtml(meta.description)}" />`,
     `<meta data-seo property="og:image" content="${image}" />`,
+    `<meta data-seo property="og:image:type" content="image/png" />`,
     `<meta data-seo property="og:image:width" content="1200" />`,
     `<meta data-seo property="og:image:height" content="630" />`,
     `<meta data-seo property="og:image:alt" content="Andrey Zakharov" />`,
@@ -327,6 +359,7 @@ export function headMarkup(view, language, detailId = null, stack) {
     `<meta data-seo name="twitter:title" content="${escapeHtml(meta.title)}" />`,
     `<meta data-seo name="twitter:description" content="${escapeHtml(meta.description)}" />`,
     `<meta data-seo name="twitter:image" content="${image}" />`,
+    `<meta data-seo name="twitter:image:alt" content="Andrey Zakharov" />`,
     `<script data-seo type="application/ld+json">${json}</script>`,
   ].join("\n    ");
 }

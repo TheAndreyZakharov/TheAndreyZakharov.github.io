@@ -227,6 +227,9 @@ button { border: 0; }
   background: var(--muted);
 }
 .home-highlights strong { font-size: 1.22em; font-weight: 750; font-variant-numeric: tabular-nums; }
+.home-highlights a .language-text { display: block; }
+.home-highlights a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+:is(.project-card, .publication-detail, .resume-library) [id] { scroll-margin-top: 150px; }
 
 :is(.page-shell[data-theme="dark"], html[data-initial-theme="dark"] .page-shell) .profile-card { box-shadow: 0 28px 90px rgba(0, 0, 0, .28), inset 0 1px rgba(255, 255, 255, .06); }
 :is(.page-shell[data-theme="dark"], html[data-initial-theme="dark"] .page-shell) .social-link__icon img { filter: grayscale(1) invert(1) contrast(.82); }
