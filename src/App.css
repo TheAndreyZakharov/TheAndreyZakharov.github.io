@@ -206,6 +206,7 @@ button { border: 0; }
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
+.home-highlights .language-text { display: block; }
 .home-highlights li::marker { color: var(--muted); font-size: .8em; }
 .home-highlights strong { font-size: 1.22em; font-weight: 750; font-variant-numeric: tabular-nums; }
 
