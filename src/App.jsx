@@ -1,5 +1,6 @@
 import animateLayout from "./animateLayout.js";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import "./App.css";
 import ProjectsView from "./ProjectsView.jsx";
 import PublicationsView from "./PublicationsView.jsx";
@@ -11,6 +12,7 @@ import { headMarkup, pathFor, routeFromPath } from "./seo.js";
 
 const emailAddress = "Andrey.Zakharov.Contact@gmail.com";
 const mobileRenderingQuery = "(max-width: 680px), (hover: none) and (pointer: coarse)";
+const longViews = new Set(["certificates", "projects", "publications"]);
 
 function resumePreviewSource(file) {
   return file.replace("/resumes/", "/resume-previews/").replace(/\.pdf$/i, ".webp");
@@ -498,23 +500,21 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
   }, [view, language]);
 
   const transitionView = useCallback((nextView, updateHistory) => {
+    const request = navigationRequest.current;
     const update = () => {
+      if (request !== navigationRequest.current) return;
       if (updateHistory) updateHistory();
       setView(nextView);
     };
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const isMobileDevice = window.matchMedia(mobileRenderingQuery).matches;
-    // Capturing a long page for a View Transition delays navigation while the
-    // browser rasterizes it. Switch directly when either side is project-heavy.
-    if (view === "certificates" || view === "projects" || nextView === "projects") {
+    // Only crossfade short desktop pages. Catalogs enter without taking a full-page snapshot.
+    if (nextView === view || longViews.has(view) || longViews.has(nextView) ||
+        reducedMotion || isMobileDevice || typeof document.startViewTransition !== "function") {
       update();
       return;
     }
-    if (nextView === view || reducedMotion || isMobileDevice || typeof document.startViewTransition !== "function") {
-      update();
-      return;
-    }
-    document.startViewTransition(update);
+    document.startViewTransition(() => flushSync(update));
   }, [view]);
 
   useEffect(() => {
@@ -678,7 +678,7 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
       <>
         <SiteHeader language={language} theme={theme} themeMode={themeMode} setThemeMode={setThemeMode} changeLanguage={changeLanguage} view={view} text={text} onNavigate={navigateView} />
         <main className={`page-shell ${activeResume && !resumeViewerClosing ? "page-shell--viewer-open" : ""}`} data-theme={theme} inert={Boolean(activeResume)}>
-        <section className="profile-card resume-page">
+        <section key={view} className="profile-card resume-page">
           <header className="resume-page-header"><h1><LanguageText>{text.resumePageTitle}</LanguageText></h1></header>
           <ResumeList text={text} onPreview={(selectedResume, trigger) => {
             resumeTrigger.current = trigger;
@@ -708,7 +708,7 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
       <>
         <SiteHeader language={language} theme={theme} themeMode={themeMode} setThemeMode={setThemeMode} changeLanguage={changeLanguage} view={view} text={text} onNavigate={navigateView} />
         <main className="page-shell" data-theme={theme}>
-        <section className="profile-card education-page">
+        <section key={view} className="profile-card education-page">
           <header className="resume-page-header"><h1><LanguageText>{text.education}</LanguageText></h1></header>
           <div className="education-timeline" ref={educationTimelineRef}>
             {educationHistory.map((item) => (
@@ -788,7 +788,7 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
     <>
       <SiteHeader language={language} theme={theme} themeMode={themeMode} setThemeMode={setThemeMode} changeLanguage={changeLanguage} view={view} text={text} onNavigate={navigateView} />
       <main className={`page-shell ${languageTransitioning ? "language-transitioning" : ""}`} data-theme={theme}>
-        <section className="profile-card home-page">
+        <section key={view} className="profile-card home-page">
           <div ref={animateLayout} className="home-hero">
             <div className="home-hero__copy">
               <section className="professional-summary" aria-label={language === "ru" ? "Обо мне" : "About me"}>

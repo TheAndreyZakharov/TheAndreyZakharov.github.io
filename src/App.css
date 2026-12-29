@@ -146,7 +146,6 @@ button { border: 0; }
   background: var(--page-bg);
   transition: color .45s ease, background .45s ease, filter .38s ease;
   view-transition-name: page;
-  animation: page-shell-in .55s cubic-bezier(.22, 1, .36, 1) both;
 }
 
 :is(.page-shell[data-theme="dark"], html[data-initial-theme="dark"] .page-shell) {
@@ -174,7 +173,19 @@ button { border: 0; }
   transform: translateZ(0);
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
-  animation: card-in .7s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Keep the long certificate archive out of the animated layer. */
+  .profile-card:not(.certificate-page, .project-card, .publication-detail),
+  .certificate-page-header, .certificate-summary, .certificate-toolbar {
+    animation: section-enter .38s cubic-bezier(.2, .78, .25, 1) backwards;
+  }
+  .profile-card:is(.project-card, .publication-detail) {
+    transform-origin: top center;
+    animation: detail-enter .42s cubic-bezier(.2, .8, .22, 1) backwards;
+  }
+  .project-back { animation: card-in .26s ease-out .05s backwards; }
 }
 .profile-card.not-found-page { padding: clamp(42px, 8vw, 80px) clamp(16px, 5vw, 48px); text-align: center; }
 .not-found-code { display: flex; align-items: center; justify-content: center; gap: .22em; margin-bottom: 26px; font: 750 clamp(5rem, 15vw, 9rem)/1 "Manrope", Arial, sans-serif; letter-spacing: -.075em; }
@@ -637,7 +648,6 @@ h2 { margin: 0; color: var(--text); font-family: "Manrope", Arial, sans-serif; f
 :is(.resume-list__action, .resume-viewer__action) svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
 .certificate-page { position: relative; }
 .certificate-page { -webkit-backdrop-filter: none; backdrop-filter: none; }
-.certificate-page__content { opacity: 1; animation: certificate-content-in .52s cubic-bezier(.22, 1, .36, 1) both; }
 .certificate-preload { position: absolute; top: 0; left: -10000px; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
 .certificate-preload img { display: block; width: 1px; height: 1px; }
 :is(.certificate-summary, .projects-summary) { --summary-value-size: clamp(2.3rem, 5.5vw, 3.4rem); display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
@@ -762,6 +772,30 @@ h2 { margin: 0; color: var(--text); font-family: "Manrope", Arial, sans-serif; f
 .certificate-viewer[data-theme="light"] .certificate-viewer__panel { border-color: rgba(255,255,255,.92); color: #171817; background: #f7f7f5; box-shadow: 0 25px 80px rgba(0,0,0,.16); }
 .certificate-viewer--closing { animation: viewer-out .3s ease both; pointer-events: none; }
 .certificate-viewer--closing .certificate-viewer__panel { animation: viewer-panel-out .3s ease both; }
+/* Resume and certificate previews can reverse mid-entry without jumping to a keyframe.
+   Publication dialogs keep their animationend-based closing behavior. */
+@supports (transition-behavior: allow-discrete) {
+  .certificate-viewer:not(dialog) {
+    animation: none;
+    transition: opacity .32s cubic-bezier(.25, .75, .25, 1);
+  }
+  .certificate-viewer:not(dialog) .certificate-viewer__panel {
+    animation: none;
+    transition: transform .44s cubic-bezier(.18, .82, .22, 1);
+  }
+  .certificate-viewer--closing:not(dialog) {
+    opacity: 0;
+    transition: opacity .3s ease;
+  }
+  .certificate-viewer--closing:not(dialog) .certificate-viewer__panel {
+    transform: translateY(5px) scale(.98);
+    transition: transform .3s cubic-bezier(.36, 0, .3, 1);
+  }
+  @starting-style {
+    .certificate-viewer:not(dialog) { opacity: 0; }
+    .certificate-viewer:not(dialog) .certificate-viewer__panel { transform: translateY(9px) scale(.966); }
+  }
+}
 .certificate-viewer__panel--portrait { width: min(100%, 620px); }
 .certificate-viewer__panel--landscape { width: min(100%, 1280px); }
 .certificate-viewer__header, .certificate-viewer__footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
@@ -824,23 +858,24 @@ dialog.publication-viewer { grid-template: minmax(0, 1fr) / minmax(0, 1fr); over
 .publication-sheet iframe { display: block; width: 100%; height: 100%; border: 0; }
 
 @keyframes card-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes page-shell-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes certificate-content-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes section-enter { from { opacity: .18; transform: translateY(8px); } }
+@keyframes detail-enter { from { opacity: .16; transform: scale(.984); } }
 @keyframes viewer-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes viewer-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes viewer-panel-in { from { opacity: 0; transform: translateY(16px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes viewer-panel-out { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(10px) scale(.97); } }
 @keyframes certificate-page-fade-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes page-enter { from { opacity: 0; transform: translateY(12px) scale(.995); } to { opacity: 1; transform: translateY(0) scale(1); } }
-@keyframes page-exit { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(-10px) scale(1.005); } }
+@keyframes page-exit { to { opacity: 0; } }
 @keyframes language-text-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes profile-name-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes disclosure-open { from { transform: rotate(0deg); } to { transform: rotate(180deg); } }
 @keyframes disclosure-close { from { transform: rotate(180deg); } to { transform: rotate(360deg); } }
 
-::view-transition-old(page) { animation: page-exit .24s cubic-bezier(.4, 0, 1, 1) both; }
-::view-transition-new(page) { animation: page-enter .42s cubic-bezier(.22, 1, .36, 1) both; }
+/* The incoming card has its own motion. Only fade the previous snapshot above it. */
+::view-transition-group(page) { animation: none; }
+::view-transition-old(page) { z-index: 1; mix-blend-mode: normal; animation: page-exit .18s ease-out both; }
+::view-transition-new(page) { mix-blend-mode: normal; animation: none; }
 ::view-transition-old(site-header) { opacity: 0; animation: none; }
 ::view-transition-new(site-header) { opacity: 1; animation: none; }
 html[data-theme="light"]::view-transition, html[data-theme="light"]::view-transition-old(page), html[data-theme="light"]::view-transition-new(page) { background: #ecece9; }
@@ -862,7 +897,6 @@ html[data-theme="dark"]::view-transition, html[data-theme="dark"]::view-transiti
 @media (prefers-reduced-motion: reduce) {
   .search-options__panel, .search-options__panel-clip, .search-options__panel-content { transition: none !important; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-  .page-shell { animation: none; }
   ::view-transition-old(page), ::view-transition-new(page) { animation-duration: .01ms !important; }
   .certificate-viewer__page--next, .certificate-viewer__page--previous { animation-duration: .38s !important; animation-timing-function: ease-in-out !important; animation-iteration-count: 1 !important; }
 }
@@ -871,13 +905,10 @@ html[data-theme="dark"]::view-transition, html[data-theme="dark"]::view-transiti
   /* Clipping horizontal overflow must not create a second scrolling container. */
   html, body { overflow-x: clip; }
   .site-header { position: relative; top: auto; }
-  /* Keep the long archive in normal tiled painting on mobile WebKit.
-     Named transitions, animated filters and translucent compositing groups can
-     otherwise leave unpainted areas while scrolling this 60,000px+ document. */
+  /* Keep the long archive in normal tiled painting on mobile WebKit. */
   .page-shell--certificates {
     isolation: auto;
     view-transition-name: none;
-    animation: none;
   }
   .page-shell.page-shell--certificates .certificate-page {
     display: flow-root;
@@ -891,11 +922,9 @@ html[data-theme="dark"]::view-transition, html[data-theme="dark"]::view-transiti
     backdrop-filter: none;
     filter: none;
     opacity: 1;
-    animation: none;
     box-shadow: none;
     transition: background .45s ease, border-color .45s ease;
   }
-  .certificate-page__content { opacity: 1; animation: none; transform: none; }
   .certificate-groups { display: block; }
   .certificate-group { contain: layout paint; }
   .certificate-group + .certificate-group { margin-top: 28px; }
