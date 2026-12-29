@@ -280,29 +280,72 @@ h1 { margin-bottom: 10px; color: var(--text); font-family: "Manrope", Arial, san
 .project-search input { width: 100%; min-width: 0; min-height: 40px; padding: 0; border: 0; outline: 0; color: var(--text); background: transparent; font: inherit; font-size: 16px; }
 .project-search input::placeholder { font-size: 13px; }
 .search-options { --search-control-height: 42px; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; column-gap: 8px; }
-.search-options__trigger { display: grid; width: var(--search-control-height); height: var(--search-control-height); place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 50%; color: var(--text); background: var(--soft); cursor: pointer; transition: background-color .2s ease, border-color .2s ease; }
+.search-options__trigger { z-index: 13; display: grid; width: var(--search-control-height); height: var(--search-control-height); place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 50%; color: var(--text); background: var(--soft); cursor: pointer; transition: background-color .2s ease, border-color .2s ease; }
 .search-options__trigger:is(:hover, [aria-expanded="true"], [data-active]) { border-color: var(--text); background: var(--soft-hover); }
 .search-options__trigger svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
 .search-options__panel {
+  --unfold: 340ms cubic-bezier(.55, 0, .4, 1);
   position: absolute;
   z-index: 12;
-  inset-block-start: calc(100% + 7px);
+  inset-block-start: 100%;
   inset-inline-end: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 0fr;
   width: min(100%, 370px);
-  border-radius: 16px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, .14);
-  opacity: 0;
+  container-type: inline-size;
   visibility: hidden;
   pointer-events: none;
-  transform: translateY(-5px) scale(.98);
-  transform-origin: top right;
-  transition: grid-template-rows .25s ease, opacity .18s ease, transform .25s cubic-bezier(.22, 1, .36, 1), visibility 0s linear .25s;
+  transition: grid-template-rows 340ms cubic-bezier(.46, 0, .9, .62), visibility 340ms;
 }
-.search-options__panel[data-open] { grid-template-rows: 1fr; opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition-delay: 0s; }
-.search-options__panel-clip { min-height: 0; overflow: hidden; border-radius: inherit; }
-.search-options__panel-content { max-height: min(60vh, 420px); overflow: auto; overscroll-behavior: contain; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; color: var(--text); background: var(--card-solid); font-size: 13px; }
+.search-options__panel[data-open] {
+  --unfold: 480ms cubic-bezier(.4, .05, .12, 1);
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows 480ms cubic-bezier(.26, .8, .22, 1);
+}
+/* The closed outline sits directly under the trigger, even in the inline mobile layout. */
+.search-options__panel-clip {
+  min-height: 0;
+  overflow: hidden;
+  overflow: clip;
+  margin-top: calc(-1 * var(--search-control-height));
+  margin-left: calc(100% - var(--search-control-height));
+  border: 1px solid var(--line);
+  border-radius: 50% calc(var(--search-control-height) / 2) 50% 50%;
+  background: var(--card-solid);
+  opacity: 0;
+  transition: margin-left var(--unfold), margin-top 175ms ease-in-out 165ms,
+    border-radius var(--unfold), box-shadow var(--unfold), opacity 80ms ease-in 260ms;
+}
+.search-options__panel[data-open] .search-options__panel-clip {
+  margin: 7px 0 0;
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .14);
+  pointer-events: auto;
+  opacity: 1;
+  transition: margin-left var(--unfold), margin-top 360ms cubic-bezier(.23, .64, .21, 1.14),
+    border-radius 405ms ease, box-shadow var(--unfold), opacity 90ms ease-out;
+}
+.search-options__panel-content {
+  /* Keep the final line lengths while the rounded shell expands around the controls. */
+  width: calc(100cqi - 2px);
+  max-height: calc(min(60vh, 420px) - 2px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 14px 16px;
+  color: var(--text);
+  font-size: 13px;
+  opacity: 0;
+  transform: scale(.12);
+  transform-origin: top left;
+  transition: opacity 160ms ease, transform var(--unfold);
+}
+.search-options__panel[data-open] .search-options__panel-content {
+  opacity: 1;
+  transform: none;
+  transition: opacity 190ms ease 145ms, transform var(--unfold);
+}
 .search-options__group { min-width: 0; margin: 0; padding: 0; border: 0; }
 .search-options__group + .search-options__group { margin-top: 12px; }
 .search-options__group legend { padding: 0 0 4px; font-size: 11px; font-weight: 750; }
@@ -817,6 +860,7 @@ html[data-theme="dark"]::view-transition, html[data-theme="dark"]::view-transiti
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .search-options__panel, .search-options__panel-clip, .search-options__panel-content { transition: none !important; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .page-shell { animation: none; }
   ::view-transition-old(page), ::view-transition-new(page) { animation-duration: .01ms !important; }
@@ -880,8 +924,9 @@ html[data-theme="dark"]::view-transition, html[data-theme="dark"]::view-transiti
 @media (max-width: 680px) {
   .projects-page { padding: 14px 14px 26px; }
   .projects-page.project-card { padding-top: 48px; }
-  .search-options__panel { position: static; grid-column: 1 / -1; width: 100%; box-shadow: none; transform: none; }
-  .search-options__panel-content { max-height: none; margin-top: 7px; }
+  .search-options__panel { position: static; grid-column: 1 / -1; width: 100%; }
+  .search-options__panel[data-open] .search-options__panel-clip { box-shadow: none; }
+  .search-options__panel-content { max-height: none; }
   .project-list { gap: 10px; }
   .project-card__head { flex-wrap: wrap; gap: 9px; }
   .project-card__actions { justify-content: flex-start; }
