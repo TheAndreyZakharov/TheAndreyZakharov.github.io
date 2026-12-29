@@ -71,6 +71,23 @@ function GalleryMedia({ folder, media, alt, videoLabel, playback, durations, onF
   return <img key={src} ref={image} src={src} alt={alt} loading={preview ? "lazy" : undefined} decoding="async" draggable="false" />;
 }
 
+function galleryCaption(slide, language) {
+  return slide.kind === "comparison" || slide.kind === "collage" ? slide.label?.[language] : null;
+}
+
+function GalleryCaptions({ slides, current, language }) {
+  const labels = [...new Set(slides.map((slide) => galleryCaption(slide, language)).filter(Boolean))];
+  if (!labels.length) return null;
+  const active = galleryCaption(current, language);
+  return (
+    <div className="project-gallery__captions language-text" aria-hidden={!active}>
+      {labels.map((label) => (
+        <span key={label} aria-hidden={label !== active}>{label}</span>
+      ))}
+    </div>
+  );
+}
+
 function GallerySlide({ folder, slide, language, playback, durations, onFinished, preview }) {
   const label = slide.label?.[language];
   const mediaProps = { folder, playback, durations, onFinished, preview };
@@ -78,7 +95,6 @@ function GallerySlide({ folder, slide, language, playback, durations, onFinished
     const descriptions = language === "ru" ? ["Фотография", "Генерация в Minecraft"] : ["Photograph", "Generated in Minecraft"];
     return (
       <div className="project-gallery__comparison">
-        {label && <p className="project-gallery__location language-text">{label}</p>}
         {slide.media.map((file, index) => (
           <figure key={file}>
             <GalleryMedia {...mediaProps} media={file} alt={preview ? "" : `${descriptions[index]}: ${label}`} />
@@ -90,13 +106,10 @@ function GallerySlide({ folder, slide, language, playback, durations, onFinished
   if (slide.kind === "collage") {
     const media = preview ? slide.media.slice(0, 6) : slide.media;
     return (
-      <div className="project-gallery__collage-slide">
-        <p className="project-gallery__location language-text">{label}</p>
-        <div className="project-gallery__collage" data-wide={media.length <= 4 ? "" : undefined}>
-          {media.map((file) => (
-            <div key={file}><GalleryMedia {...mediaProps} media={file} alt="" videoLabel={label} /></div>
-          ))}
-        </div>
+      <div className="project-gallery__collage" data-wide={media.length <= 4 ? "" : undefined}>
+        {media.map((file) => (
+          <div key={file}><GalleryMedia {...mediaProps} media={file} alt="" videoLabel={label} /></div>
+        ))}
       </div>
     );
   }
@@ -260,6 +273,7 @@ function Gallery({ folder, slides, durations, language, text }) {
           }
         }}
       >
+        <GalleryCaptions slides={slides} current={slide} language={language} />
         <div className="project-gallery__track">
           {offsets.map((offset) => {
             const active = offset === 0;
