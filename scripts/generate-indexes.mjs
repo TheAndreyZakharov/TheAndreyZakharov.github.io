@@ -1,7 +1,8 @@
 import { readFile, writeFile, access } from "node:fs/promises";
 import { join } from "node:path";
-import { siteOrigin, siteRoutes } from "../src/seo.js";
+import { siteOrigin, siteRoutes, programmingLanguages } from "../src/seo.js";
 import paperDetails from "../src/publicationDetails.json" with { type: "json" };
+import projectDetails from "../src/projectDetails.js";
 import projects from "../src/projects.js";
 import researchPublications from "../src/publications.js";
 
@@ -62,6 +63,11 @@ function formatLink({ view, id, title, description, url, language }) {
   const label = id && view === "projects" ? projectNames.get(id)
     : id && view === "publications" ? publicationNames.get(id)[language]
       : title;
+  if (view === "projects" && id) {
+    const project = projects.find(item => item.id === id);
+    const languages = programmingLanguages(projectDetails[id].stack);
+    description = [project.years, project.status?.[language], languages.join(", "), description].filter(Boolean).join(" · ");
+  }
   if (view === "publications" && id) {
     const paper = researchPublications.find((item) => item.id === id);
     description = [paper.venueTitle[language], paper.datePublished.slice(0, 4), paper.doi && "DOI " + paper.doi, paperDetails[id].keywords[language]].filter(Boolean).join(" · ");
@@ -77,6 +83,11 @@ const llms = [
   "Andrey Sergeevich Zakharov / Захаров Андрей Сергеевич · ORCID 0009-0005-4280-8352 · SUAI / ГУАП.",
   "Each publication page includes an abstract, keywords and a citation. Original papers are in Russian. Страницы публикаций содержат аннотации, ключевые слова и выходные данные.",
   "",
+  "## Research and engineering / Исследования и разработка", "",
+  `- [English topic guide](${siteOrigin}/index.md): ${projects.length} projects and ${researchPublications.filter(item => !item.demo).length} papers. Related software and research by subject.`,
+  `- [Тематический указатель](${siteOrigin}/ru/index.md): проекты и публикации по направлениям, образование, резюме и ссылки на источники.`, "",
+  "Append index.md to any page URL below ending in / for its Markdown version. Each project includes implementation details and metrics. Each paper includes an abstract and a link to the full Russian text.",
+  "Чтобы открыть текстовую версию страницы, добавьте index.md после последнего слеша её адреса. В ней приведены ссылки на оригиналы и условия измерений, если они указаны автором.", "",
   "## Credentials / Дипломы и сертификаты", "",
   `- [Document catalog / Каталог документов](${siteOrigin}/certificates.md): ${documents} documents, ${manifest.providers.length} providers, ${pages.length} original pages. Названия, организации и ссылки на все страницы оригиналов.`, "",
   "English and Russian pages have separate URLs. Project pages cover the problem, roles, technologies, implementation, results and links to the source repositories.",

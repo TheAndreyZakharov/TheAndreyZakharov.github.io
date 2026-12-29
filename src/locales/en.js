@@ -104,10 +104,10 @@ export default {
 export const seo = {
   home: ["Andrey Zakharov — Research and Development Software Engineer", "Andrey Zakharov, R&D software engineer (TheAndreyZakharov). Explore his work in backend development, machine learning and applied research, plus resumes and contacts."],
   socials: ["Socials & Contact — Andrey Zakharov", "Contact Andrey Zakharov for software engineering work or research collaboration. Find his email and official GitHub, GitLab, LinkedIn, Telegram and ORCID profiles."],
-  projects: ["Software Projects & Experience — Andrey Zakharov", "Explore Andrey Zakharov’s software portfolio: backend and full-stack projects, macOS apps, machine learning, geospatial development, and links to source code."],
+  projects: ["Software Projects & Experience — Andrey Zakharov", "Explore {projects} projects by Andrey Zakharov in backend development, machine learning, macOS and Android apps, geospatial data and automation. Source code and results."],
   resumes: ["Software Engineering Resumes — Andrey Zakharov", "View or download Andrey Zakharov’s resumes for Python backend, full-stack software engineering, machine learning, AI and geospatial software development."],
   education: ["Education — Andrey Zakharov", "Andrey Zakharov’s software engineering and management studies at SUAI, professional development at SPbPU and plans for a doctoral defense at SPbSUITD."],
   certificates: ["Diplomas & Certificates — Andrey Zakharov", "Search Andrey Zakharov’s archive of diplomas and certificates by document title or issuing organization, and view the original document pages."],
-  publications: ["Publications — Andrey Zakharov", "Journal articles and conference papers by Andrey Sergeevich Zakharov (SUAI) on AI, software development and management. English abstracts, citations and original Russian PDFs."],
+  publications: ["Publications — Andrey Zakharov", "Explore {papers} papers by Andrey Sergeevich Zakharov (SUAI) on AI, software engineering, the digital economy, education and management. English abstracts and Russian PDFs."],
   patents: ["Patents — Andrey Zakharov", "Patents section of Andrey Zakharov's personal website."],
 };

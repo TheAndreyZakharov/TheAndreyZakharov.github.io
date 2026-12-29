@@ -1,3 +1,11 @@
+import projects from "./projects.js";
+import publications from "./publications.js";
+import resumes from "./resumes.js";
+import { links } from "./profile.js";
+import { views } from "./seo.js";
+
+const bilingualPages = 2 * (views.length + projects.length + publications.length);
+
 // Each row contains the display value, Russian copy, and English copy.
 // Values with localized units or separators have separate ru and en forms.
 const projectMetrics = {
@@ -70,10 +78,10 @@ const projectMetrics = {
     [{ ru: "≈0,49 с", en: "≈0.49 s" }, "средний LCP на тех же 60 страницах при эмуляции мобильного устройства в Chrome. Кеш отключён, скорость загрузки ограничена до 10 Мбит/с, процессор замедлен в 4 раза.", "average LCP across the same 60 pages with mobile emulation in Chrome, the cache disabled, download speed capped at 10 Mbps and a 4× CPU slowdown."],
     ["≈84%", "экономии объёма изображений в каталоге по сравнению с загрузкой оригиналов. Для 269 первых страниц превью занимают 2,83 МБ вместо 17,99 МБ.", "less image data in the catalogue compared with full-size originals. Across 269 first pages, thumbnails total 2.83 MB instead of 17.99 MB."],
     [{ ru: "≈100 КБ", en: "≈100 KB" }, "JavaScript в gzip для архива сертификатов и подробностей проектов загружается отдельно от главной страницы. Оценка по файлам сборки.", "of gzipped JavaScript for the certificate archive and project details is loaded separately from the home page. Estimated from the build files."],
-    ["60", "статических страниц формируется для GitHub Pages в текущей сборке, включая обе языковые версии.", "static pages generated for GitHub Pages in the current build, including both language versions."],
-    ["21", "проект представлен отдельной карточкой и страницей с подробностями.", "projects have individual cards and detail pages."],
-    ["30", "ссылок на профили и площадки размещено в разделе контактов.", "profile and platform links published in the contact section."],
-    ["6", "резюме по профессиональным направлениям доступно с просмотром и скачиванием.", "role-specific resumes available to preview and download."],
+    [String(bilingualPages), "число страниц на русском и английском языках в текущей сборке GitHub Pages.", "site pages in Russian and English in the current GitHub Pages build."],
+    [String(projects.length), "количество проектов с отдельными карточками и страницами с подробностями.", "projects have individual cards and detail pages."],
+    [String(links.length), "количество ссылок на профили и площадки в разделе контактов.", "profile and platform links published in the contact section."],
+    [String(resumes.length), "резюме по профессиональным направлениям доступно с просмотром и скачиванием.", "role-specific resumes available to preview and download."],
     ["250+", "документов доступны в архиве с поиском и просмотром страниц.", "documents available in the searchable archive with page previews."],
     ["320 px", "ширина миниатюр, подготовленных для просмотра каталога.", "thumbnail width used in the document catalogue."],
   ],

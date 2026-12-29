@@ -1,6 +1,8 @@
 import { access, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import projectDetails from "../src/projectDetails.js";
+import publications from "../src/publications.js";
+import paperDetails from "../src/publicationDetails.json" with { type: "json" };
 import projectSearchCopy from "../src/projectSearchCopy.js";
 import { pathFor, routeFromPath, siteOrigin, siteRoutes } from "../src/seo.js";
 
@@ -31,6 +33,35 @@ for (const route of routes) {
   if (!(await exists(file))) { errors.push(`Missing page: ${route.path}`); continue; }
   const html = await readFile(file, "utf8");
   const { language, view, id, path, url, noindex } = route;
+  if (!noindex) {
+    const markdown = await readFile(join(dist, path, "index.md"), "utf8");
+    if (!html.includes(`rel="alternate" type="text/markdown" href="${url}index.md"`) ||
+        !markdown.includes(`(${url})`) || /\bundefined\b|\[object Object\]/.test(markdown)) {
+      errors.push(`${path}: incomplete Markdown alternative`);
+    }
+    for (const [, target] of markdown.matchAll(/\]\((https:\/\/[^)]+)\)/g)) {
+      const dest = new URL(target);
+      if (dest.origin !== siteOrigin) continue;
+      const file = join(dist, decodeURIComponent(dest.pathname), dest.pathname.endsWith("/") ? "index.html" : "");
+      if (!(await exists(file))) errors.push(`${path}: broken Markdown link ${target}`);
+    }
+    const plain = markdown.replace(/\\([\\[\]`*_<>])/g, "$1");
+    if (id && view === "publications") {
+      const item = publications.find(paper => paper.id === id);
+      const info = paperDetails[id];
+      const fields = [info.abstract[language], info.keywords[language], language === "ru" ? item.citation : item.citationEn,
+        `/publications/${id}.pdf`, item.doi && "https://doi.org/" + item.doi, info.program].filter(Boolean);
+      if (fields.some(field => !plain.includes(field))) errors.push(`${path}: incomplete paper or sources in Markdown`);
+    }
+    if (id && view === "projects") {
+      const { work, metrics, stack } = projectDetails[id];
+      const fields = [...work[language], ...stack];
+      for (const [value, ru, en] of metrics) {
+        fields.push(typeof value === "string" ? value : value[language], language === "ru" ? ru : en);
+      }
+      if (fields.some(field => !plain.includes(field))) errors.push(`${path}: incomplete project facts in Markdown`);
+    }
+  }
   const parsed = routeFromPath(path);
   if (parsed.view !== view || parsed.language !== language || (parsed.projectId ?? parsed.publicationId) !== id) {
     errors.push(`Route mismatch: ${path}`);
@@ -154,7 +185,9 @@ for (const language of ["en", "ru"]) {
 for (const [name, urls] of [["sitemap.xml", sitemapUrls], ["llms.txt", agentUrls]]) {
   const actual = new Set(urls);
   const expected = new Set(expectedUrls);
-  if (name === "llms.txt") expected.add(siteOrigin + "/certificates.md");
+  if (name === "llms.txt") {
+    for (const resource of ["/certificates.md", "/index.md", "/ru/index.md"]) expected.add(siteOrigin + resource);
+  }
   const extra = name === "sitemap.xml" ? 2 * (Math.ceil(images.length / 1000) - 1) : 0;
   if (urls.length !== actual.size + extra) errors.push(`${name}: duplicate URLs`);
   for (const url of expected) if (!actual.has(url)) errors.push(`${name}: missing indexable URL ${url}`);

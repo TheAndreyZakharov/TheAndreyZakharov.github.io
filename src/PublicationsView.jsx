@@ -1,3 +1,4 @@
+import fields from "./publicationFields.js";
 import animateLayout from "./animateLayout.js";
 import CatalogBack from "./CatalogBack.jsx";
 import { useRef, useState } from "react";
@@ -13,38 +14,6 @@ const years = [...new Set(publications.map(yearOf))].sort((a, b) => b - a);
 const countConferences = (papers) => new Set(papers.map((paper) => paper.eventName).filter(Boolean)).size;
 const conferencePaperCount = publications.filter((paper) => paper.conference).length;
 const journalCount = publications.filter((paper) => !paper.conference).length;
-
-function fields(paper, language) {
-  const ru = language === "ru";
-  const year = yearOf(paper);
-  const withYear = (issue) => issue.includes(String(year)) ? issue : year + " · " + issue;
-  const row = (label, value) => [label, value?.[language]];
-  const [first, last] = paper.pages?.split(/[–-]/).map(Number) ?? [];
-  const count = last ? last - first + 1 : paper.extent;
-  const length = count && count + (ru ? " с." : " pp.");
-  return [
-    row(ru ? "Тип публикации" : "Type", paper.publicationType),
-    row(ru ? "Язык публикации" : "Language", paper.publicationLanguage),
-    row(ru ? "Автор" : "Author", paper.author),
-    row(ru ? "Организация автора" : "Affiliation", paper.affiliation),
-    row(ru ? "Научный руководитель" : "Supervisor", paper.supervisor),
-    !paper.proceedings && row(ru ? "Конференция" : "Conference", paper.conference),
-    row(paper.proceedings ? (ru ? "Сборник" : "Proceedings") : (ru ? "Журнал" : "Journal"), paper.venueTitle),
-    row(ru ? "Выпуск" : "Issue", { ru: withYear(paper.issue.ru), en: withYear(paper.issue.en) }),
-    row(ru ? "Издательство" : "Publisher", paper.publisher),
-    row(ru ? "Место издания" : "Place of publication", paper.place),
-    [ru ? "Страницы" : "Pages", paper.pages && length ? `${paper.pages} (${length})` : paper.pages || length],
-    ["DOI", paper.doi],
-    [paper.proceedings ? (ru ? "DOI сборника" : "Proceedings DOI") : (ru ? "DOI выпуска" : "Issue DOI"), paper.issueDoi],
-    [ru ? "УДК" : "UDC", paper.udc],
-    [paper.eissn || paper.printOnlyConfirmed ? (ru ? "ISSN (печ.)" : "ISSN (print)") : "ISSN", paper.issn],
-    [ru ? "ISSN (эл.)" : "ISSN (online)", paper.eissn],
-    ["ISSN-L", paper.issnL],
-    [paper.setIsbn ? (ru ? "ISBN части" : "Part ISBN") : "ISBN", paper.volumeIsbn],
-    [ru ? "ISBN сборника" : "Set ISBN", paper.setIsbn],
-    [ru ? "ISBN (эл.)" : "ISBN (online)", paper.electronicIsbn],
-  ].filter((item) => item?.[1]);
-}
 
 function Citation({ paper, language }) {
   const ru = language === "ru";

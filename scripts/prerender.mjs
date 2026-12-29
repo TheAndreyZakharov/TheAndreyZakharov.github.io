@@ -1,5 +1,7 @@
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { pageMarkdown } from "./page-markdown.mjs";
+import archive from "../src/certificates.json" with { type: "json" };
 import React from "react";
 import { renderToString } from "react-dom/server";
 import { createServer } from "vite";
@@ -15,7 +17,8 @@ try {
   const { default: App } = await vite.ssrLoadModule("/src/App.jsx");
   const { default: CertificatesView } = await vite.ssrLoadModule("/src/CertificatesView.jsx");
   const { default: projectDetails } = await vite.ssrLoadModule("/src/projectDetails.js");
-  for (const { view, language, id, path } of routes) {
+  for (const route of routes) {
+    const { view, language, id, path } = route;
     const html = renderToString(React.createElement(App, {
       initialView: view, initialLanguage: language,
       initialProjectId: view === "projects" ? id : null,
@@ -30,6 +33,7 @@ try {
     const destination = join(dist, path, view === "notFound" ? "404.html" : "index.html");
     await mkdir(join(dist, path), { recursive: true });
     await writeFile(destination, page);
+    if (route.noindex === false) await writeFile(join(dist, path, "index.md"), pageMarkdown(route, archive));
     if (view === "publications" && id && language === "ru") {
       await copyFile(join(dist, "publications", id + ".pdf"), join(dist, path, "article.pdf"));
     }

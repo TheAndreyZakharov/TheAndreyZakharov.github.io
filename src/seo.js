@@ -2,6 +2,7 @@ import paperDetails from "./publicationDetails.json" with { type: "json" };
 import projects, { projectRepositories } from "./projects.js";
 import projectSearchCopy from "./projectSearchCopy.js";
 import researchPublications from "./publications.js";
+import { educationHistory, links as profiles } from "./profile.js";
 import resumes from "./resumes.js";
 import { seo as enSeo } from "./locales/en.js";
 import { seo as ruSeo } from "./locales/ru.js";
@@ -10,6 +11,7 @@ export const siteOrigin = "https://theandreyzakharov.com";
 export const views = ["home", "socials", "projects", "resumes", "education", "certificates", "publications", "patents"];
 
 const pageCopy = { en: enSeo, ru: ruSeo };
+const paperCount = researchPublications.filter(item => !item.demo).length;
 const authorName = { en: "Andrey Zakharov", ru: "Андрей Захаров" };
 const jobTitle = {
   en: "Research and Development Software Engineer",
@@ -41,16 +43,21 @@ export function pageMeta(view, language, detailId = null) {
   const project = view === "projects" && detailId ? projects.find((item) => item.id === detailId) : null;
   if (project) {
     const [title, description] = projectSearchCopy[project.id]?.[language] ?? [`${project.name} — ${authorName[language]}`, project.summary[language]];
-    return { title, description, url: `${siteOrigin}${pathFor(view, language, detailId)}`, noindex: false };
+    return { title, description: `${description} ${authorName[language]} · ${project.years}.`, url: `${siteOrigin}${pathFor(view, language, detailId)}`, noindex: false };
   }
   const publication = view === "publications" && detailId ? researchPublications.find((item) => item.id === detailId) : null;
-  if (publication) return {
-    title: `${publication.title[language]} — ${authorName[language]}`,
-    description: publication.metaDescription[language],
-    url: `${siteOrigin}${pathFor(view, language, detailId)}`,
-    noindex: Boolean(publication.demo),
-  };
-  const [title, description] = pageCopy[language][view];
+  if (publication) {
+    const abstract = paperDetails[detailId]?.abstract[language] ?? publication.title[language];
+    const summary = abstract.match(/^.*?[.!?](?:\s|$)/u)?.[0].trim() || abstract;
+    return {
+      title: `${publication.title[language]} — ${authorName[language]}`,
+      description: `${summary} ${publication.author[language]} (${language === "ru" ? "ГУАП" : "SUAI"}), ${publication.datePublished.slice(0, 4)}.`,
+      url: `${siteOrigin}${pathFor(view, language, detailId)}`,
+      noindex: Boolean(publication.demo),
+    };
+  }
+  const [title, template] = pageCopy[language][view];
+  const description = template.replace("{projects}", projects.length).replace("{papers}", paperCount);
   // The patents section is a placeholder until it has its own records.
   const noindex = view === "patents" || (view === "publications" && researchPublications.every((item) => item.demo));
   return { title, description, url: `${siteOrigin}${pathFor(view, language)}`, noindex };
@@ -71,6 +78,7 @@ const personIdentity = {
   "@type": "Person",
   "@id": `${siteOrigin}/#person`,
   url: `${siteOrigin}/`,
+  identifier: { "@type": "PropertyValue", propertyID: "ORCID", value: profiles.find(item => item.name === "ORCID").handle },
   sameAs: [
     "https://github.com/TheAndreyZakharov",
     "https://gitlab.com/TheAndreyZakharov",
@@ -90,6 +98,14 @@ function itemList(id, items) {
   };
 }
 
+export function programmingLanguages(stack = []) {
+  // Match language tags with optional versions, excluding tools such as SwiftUI and Java HTTP Client.
+  return [...new Set(stack.flatMap((tag) => {
+    const name = tag.match(/^(C\+\+|C|Objective-C|Go|Java|JavaScript|TypeScript|Python|PHP|Swift|Rust|Bash|SQL)(?: ?[0-9.]+\+?| \(ARC\))?$/)?.[1];
+    return name ? [name] : [];
+  }))];
+}
+
 export function structuredData(view, language, detailId = null, stack) {
   const meta = pageMeta(view, language, detailId);
   const project = view === "projects" && detailId ? projects.find((item) => item.id === detailId) : null;
@@ -97,6 +113,9 @@ export function structuredData(view, language, detailId = null, stack) {
   const person = {
     ...personIdentity,
     name: authorName[language],
+    givenName: language === "ru" ? "Андрей" : "Andrey",
+    familyName: language === "ru" ? "Захаров" : "Zakharov",
+    additionalName: language === "ru" ? "Сергеевич" : "Sergeevich",
     alternateName: [authorName[language === "ru" ? "en" : "ru"], "TheAndreyZakharov", "Andrey Sergeevich Zakharov", "Захаров Андрей Сергеевич"],
     alumniOf: { "@type": "CollegeOrUniversity", name: "Saint Petersburg State University of Aerospace Instrumentation", alternateName: ["SUAI", "ГУАП", "Санкт-Петербургский государственный университет аэрокосмического приборостроения"] },
     jobTitle: jobTitle[language],
@@ -131,6 +150,14 @@ export function structuredData(view, language, detailId = null, stack) {
     graph.push({ "@type": "BreadcrumbList", "@id": id, itemListElement: trail.itemListElement });
     page.breadcrumb = reference(id);
   }
+  if (view === "education") {
+    const id = `${meta.url}#education`;
+    graph.push(itemList(id, educationHistory.map((entry) => ({
+      name: [entry.year, entry.title[language], entry.status?.[language]].filter(Boolean).join(" · "),
+      description: [entry.detail[language], entry.institution[language]].join(" · "),
+    }))));
+    page.mainEntity = reference(id);
+  }
   if (project) {
     const links = projectRepositories[project.id];
     const repositories = (Array.isArray(links) ? links.map(({ url }) => url) : [links]).filter((url) => url?.startsWith("https://github.com/"));
@@ -138,7 +165,8 @@ export function structuredData(view, language, detailId = null, stack) {
     const id = `${meta.url}#project`;
     graph.push({
       "@type": hasSoftware ? "SoftwareSourceCode" : "CreativeWork", "@id": id,
-      keywords: stack,
+      keywords: stack, creativeWorkStatus: project.status?.[language],
+      programmingLanguage: hasSoftware ? programmingLanguages(stack) : undefined,
       name: project.name, alternateName: project.expandedName, description: project.summary[language],
       url: meta.url, inLanguage: language, creator: reference(person["@id"]),
       ...(hasSoftware ? { codeRepository: repositories } : { sameAs: repositories }),
@@ -175,6 +203,8 @@ export function structuredData(view, language, detailId = null, stack) {
       alternateName: publication.title.en,
       inLanguage: "ru", author: reference(person["@id"]),
       datePublished: publication.datePublished, pagination: publication.pages,
+      pageStart: publication.pages?.split("–")[0], pageEnd: publication.pages?.split("–")[1],
+      articleSection: publication.section?.[language],
       identifier: publication.doi,
       sameAs: publication.doi ? `https://doi.org/${publication.doi}` : undefined,
       isPartOf: {
@@ -241,6 +271,7 @@ export function headMarkup(view, language, detailId = null, stack) {
     `<link data-seo rel="alternate" hreflang="${language}" href="${meta.url}" />`,
     `<link data-seo rel="alternate" hreflang="${other}" href="${siteOrigin}${pathFor(view, other, detailId)}" />`,
     `<link data-seo rel="alternate" hreflang="x-default" href="${siteOrigin}${pathFor(view, "en", detailId)}" />`,
+    ...(!meta.noindex ? [`<link data-seo rel="alternate" type="text/markdown" href="${meta.url}index.md" />`] : []),
     `<link data-seo rel="describedby" type="text/plain" href="/llms.txt" />`,
     `<meta data-seo property="og:type" content="${view === "home" ? "profile" : view === "publications" && detailId && !meta.noindex ? "article" : "website"}" />`,
     `<meta data-seo property="og:site_name" content="Andrey Zakharov" />`,

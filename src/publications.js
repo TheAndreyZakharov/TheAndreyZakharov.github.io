@@ -1167,9 +1167,5 @@ export default records.map((record) => {
     event: localized(record.eventPlace),
     publicationType: publicationType(record),
     publicationLanguage: { ru: "Русский", en: "Russian" },
-    metaDescription: {
-      ru: record.citation,
-      en: `Andrey Sergeevich Zakharov. ${record.title.en}. ${translations[record.venue]}, ${translations[record.issue]}.`,
-    },
   };
 });
