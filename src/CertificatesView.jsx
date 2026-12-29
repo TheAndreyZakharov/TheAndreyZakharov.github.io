@@ -1,21 +1,25 @@
 import animateLayout from "./animateLayout.js";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
+import certificateId from "./certificateId.js";
 import certificateManifest from "./certificates.json";
 
 import { siteOrigin, pathFor } from "./seo.js";
 
 // Keep the archive metadata in this lazy-loaded view, including when prerendering.
-const documents = certificateManifest.providers.flatMap(({ name, documents }) =>
-  documents.map(({ title, pages }) => ({
+const providers = certificateManifest.providers.map(provider => ({
+  ...provider,
+  documents: provider.documents.map(doc => ({ ...doc, anchor: certificateId(provider.name, doc.title) })),
+}));
+
+const CertificateMetadata = memo(function CertificateMetadata({ language }) {
+  const url = siteOrigin + pathFor("certificates", language);
+  const documents = providers.flatMap(({ name, documents }) => documents.map(({ title, pages, anchor }) => ({
+    url: url + "#" + anchor,
     "@type": "DigitalDocument", name: title,
     publisher: { "@type": "Organization", name },
     about: { "@id": siteOrigin + "/#person" },
     image: pages.map((page) => siteOrigin + page),
-  }))
-);
-
-const CertificateMetadata = memo(function CertificateMetadata({ language }) {
-  const url = siteOrigin + pathFor("certificates", language);
+  })));
   const data = {
     "@context": "https://schema.org",
     "@id": url + "#webpage",
@@ -100,7 +104,7 @@ const CertificateCatalog = memo(function CertificateCatalog({ language, text, op
   const matchPattern = normalizedQuery
     ? new RegExp("(" + normalizedQuery.replace(/[.*+?^$(){}|[\]\\]/g, "\\$&") + ")", "giu")
     : null;
-  const visibleProviders = certificateManifest.providers.map((provider, originalIndex) => ({
+  const visibleProviders = providers.map((provider, originalIndex) => ({
     ...provider,
     originalIndex,
     documents: provider.documents.filter((document) => (
@@ -190,7 +194,7 @@ const CertificateCatalog = memo(function CertificateCatalog({ language, text, op
                 {provider.documents.map((certificate) => {
                   const dimensions = certificate.pageDimensions?.[0] ?? { width: 1400, height: 1000 };
                   return (
-                  <button className="certificate-card" type="button" aria-label={`${certificate.title}, ${pageCountLabel(certificate.pages.length, language)}`} onClick={() => openCertificate(provider.name, certificate)} key={`${provider.name}-${certificate.title}`}>
+                  <button id={certificate.anchor} className="certificate-card" type="button" aria-label={`${certificate.title}, ${pageCountLabel(certificate.pages.length, language)}`} onClick={() => openCertificate(provider.name, certificate)} key={`${provider.name}-${certificate.title}`}>
                     <img loading={isMobileArchive ? "eager" : "lazy"} decoding="async" width={dimensions.width} height={dimensions.height} src={certificate.thumbnails?.[0] ?? certificate.pages[0]} alt={`${certificate.title} — ${provider.name}`} />
                     <span>{highlightSearchMatch(certificate.title, matchPattern)}</span>
                     <small><LanguageText>{pageCountLabel(certificate.pages.length, language)}</LanguageText></small>

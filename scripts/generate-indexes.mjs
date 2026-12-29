@@ -1,6 +1,8 @@
 import { readFile, writeFile, access } from "node:fs/promises";
 import { join } from "node:path";
-import { siteOrigin, siteRoutes, programmingLanguages } from "../src/seo.js";
+import { projectMedia } from "./project-media.mjs";
+import certificateId from "../src/certificateId.js";
+import { siteOrigin, siteRoutes, pathFor, programmingLanguages } from "../src/seo.js";
 import paperDetails from "../src/publicationDetails.json" with { type: "json" };
 import projectDetails from "../src/projectDetails.js";
 import projects from "../src/projects.js";
@@ -11,6 +13,7 @@ const [manifestFile, archive, ...outputs] = process.argv.slice(2);
 if (!outputs.length) throw new Error("Expected manifest, archive and output directory");
 const manifest = JSON.parse(await readFile(manifestFile, "utf8"));
 const pages = [];
+const anchors = new Set();
 let documents = 0;
 const clean = (value) => value.replace(/\s+/g, " ").replace(/([\[\]\\*_`<>])/g, "\\$1");
 const catalog = [
@@ -33,7 +36,12 @@ for (const provider of manifest.providers) {
       pages.push(siteOrigin + page);
       links.push(`[p. ${i + 1}](${siteOrigin}${page})`);
     }
-    catalog.push(`- ${clean(doc.title)} — ${links.join(" · ")}`);
+    const anchor = certificateId(provider.name, doc.title);
+    if (anchors.has(anchor)) throw new Error("Duplicate certificate ID: " + anchor);
+    anchors.add(anchor);
+    const cards = ["en", "ru"].map(lang =>
+      `[${lang.toUpperCase()}](${siteOrigin}${pathFor("certificates", lang)}#${anchor})`);
+    catalog.push(`- ${clean(doc.title)} — ${[...cards, ...links].join(" · ")}`);
   }
   catalog.push("");
 }
@@ -43,13 +51,14 @@ if (!documents || documents !== manifest.totalDocuments || pages.length !== mani
 const routes = siteRoutes();
 const xmlEscape = (value) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const indexableRoutes = routes.filter(({ noindex }) => !noindex);
-const entries = indexableRoutes.map(({ url, view }) => {
+const entries = indexableRoutes.map(({ url, view, id }) => {
   const loc = `  <url><loc>${xmlEscape(url)}</loc>`;
-  if (view !== "certificates") return loc + "</url>";
+  const sources = view === "certificates" ? pages : view === "projects" && projectMedia.get(id)?.images;
+  if (!sources?.length) return loc + "</url>";
   // A sitemap URL can reference at most 1,000 images per entry.
   const chunks = [];
-  for (let i = 0; i < pages.length; i += 1000) {
-    const images = pages.slice(i, i + 1000).map((page) =>
+  for (let i = 0; i < sources.length; i += 1000) {
+    const images = sources.slice(i, i + 1000).map((page) =>
       `    <image:image><image:loc>${xmlEscape(page)}</image:loc></image:image>`);
     chunks.push([loc, ...images, "  </url>"].join("\n"));
   }
@@ -89,7 +98,7 @@ const llms = [
   "Append index.md to any page URL below ending in / for its Markdown version. Each project includes implementation details and metrics. Each paper includes an abstract and a link to the full Russian text.",
   "Чтобы открыть текстовую версию страницы, добавьте index.md после последнего слеша её адреса. В ней приведены ссылки на оригиналы и условия измерений, если они указаны автором.", "",
   "## Credentials / Дипломы и сертификаты", "",
-  `- [Document catalog / Каталог документов](${siteOrigin}/certificates.md): ${documents} documents, ${manifest.providers.length} providers, ${pages.length} original pages. Названия, организации и ссылки на все страницы оригиналов.`, "",
+  `- [Document catalog / Каталог документов](${siteOrigin}/certificates.md): ${documents} documents, ${manifest.providers.length} providers, ${pages.length} original pages. Direct links to each document in both languages. Названия, организации, карточки документов и все страницы оригиналов.`, "",
   "English and Russian pages have separate URLs. Project pages cover the problem, roles, technologies, implementation, results and links to the source repositories.",
   "Русские и английские страницы имеют отдельные адреса. На страницах проектов указаны задачи, роли, технологии, выполненные работы, результаты и ссылки на исходный код.",
   "",

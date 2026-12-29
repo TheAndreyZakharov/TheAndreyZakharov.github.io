@@ -15,7 +15,7 @@ Append index.md to any page URL below ending in / for its Markdown version. Each
 
 ## Credentials / Дипломы и сертификаты
 
-- [Document catalog / Каталог документов](https://theandreyzakharov.com/certificates.md): 345 documents, 103 providers, 403 original pages. Названия, организации и ссылки на все страницы оригиналов.
+- [Document catalog / Каталог документов](https://theandreyzakharov.com/certificates.md): 345 documents, 103 providers, 403 original pages. Direct links to each document in both languages. Названия, организации, карточки документов и все страницы оригиналов.
 
 English and Russian pages have separate URLs. Project pages cover the problem, roles, technologies, implementation, results and links to the source repositories.
 Русские и английские страницы имеют отдельные адреса. На страницах проектов указаны задачи, роли, технологии, выполненные работы, результаты и ссылки на исходный код.
@@ -53,7 +53,7 @@ English and Russian pages have separate URLs. Project pages cover the problem, r
 - [TheAndreyZakharov (GitHub profile)](https://theandreyzakharov.com/projects/github-profile/): 2024–2025 · TypeScript, Bash · Andrey Zakharov’s GitHub profile project features a TypeScript SVG generator for static and animated contribution graphics using the GitHub GraphQL API. Andrey Zakharov · 2024–2025.
 - [Botyan](https://theandreyzakharov.com/projects/botyan/): 2025 · Python · A shared virtual character implemented for Telegram and Discord, with AI conversations, chat games, history and media processing. Andrey Zakharov · 2025.
 - [Russian Automotive Assistance System (RAAS)](https://theandreyzakharov.com/projects/raas/): 2024–2025 · Python · A CARLA-based ADAS prototype for lane keeping, surround view, parking and distance monitoring, with sensor data collection and control experiments. Andrey Zakharov · 2024–2025.
-- [SUAI Software Engineering and Management](https://theandreyzakharov.com/projects/suai-coursework/): 2021–2027 · C, C++, Java, JavaScript, TypeScript, PHP, Python, Swift, Bash, SQL · Andrey Zakharov’s SUAI coursework archive with assignments, source code, data and reports across 36 software engineering and management subjects. Andrey Zakharov · 2021–2027.
+- [SUAI Software Engineering and Management](https://theandreyzakharov.com/projects/suai-coursework/): 2021–2027 · C, C++, Java, JavaScript, TypeScript, PHP, Python, Swift, MATLAB, Prolog, Lisp, Bash, Assembly, SQL, PL/pgSQL, QML · Andrey Zakharov’s SUAI coursework archive with assignments, source code, data and reports across 36 software engineering and management subjects. Andrey Zakharov · 2021–2027.
 
 ## Publications in English
 
@@ -132,7 +132,7 @@ English and Russian pages have separate URLs. Project pages cover the problem, r
 - [TheAndreyZakharov (GitHub profile)](https://theandreyzakharov.com/ru/projects/github-profile/): 2024–2025 · TypeScript, Bash · Проект GitHub-профиля Андрея Захарова с TypeScript-генератором статических и анимированных SVG-графиков вклада через GitHub GraphQL API. Андрей Захаров · 2024–2025.
 - [Botyan](https://theandreyzakharov.com/ru/projects/botyan/): 2025 · Python · Виртуальный персонаж с отдельными ботами для Telegram и Discord. Поддерживает диалоги с языковой моделью, игры, историю и обработку медиа. Андрей Захаров · 2025.
 - [Russian Automotive Assistance System (RAAS)](https://theandreyzakharov.com/ru/projects/raas/): 2024–2025 · Python · Прототип ADAS в симуляторе CARLA: удержание полосы, круговой обзор, парковка, контроль дистанции, сбор показаний датчиков и эксперименты с управлением. Андрей Захаров · 2024–2025.
-- [SUAI Software Engineering and Management](https://theandreyzakharov.com/ru/projects/suai-coursework/): 2021–2027 · C, C++, Java, JavaScript, TypeScript, PHP, Python, Swift, Bash, SQL · Архив учебных работ Андрея Захарова в ГУАП: задания, исходный код, данные и отчёты по 36 дисциплинам программной инженерии и менеджмента. Андрей Захаров · 2021–2027.
+- [SUAI Software Engineering and Management](https://theandreyzakharov.com/ru/projects/suai-coursework/): 2021–2027 · C, C++, Java, JavaScript, TypeScript, PHP, Python, Swift, MATLAB, Prolog, Lisp, Bash, Assembly, SQL, PL/pgSQL, QML · Архив учебных работ Андрея Захарова в ГУАП: задания, исходный код, данные и отчёты по 36 дисциплинам программной инженерии и менеджмента. Андрей Захаров · 2021–2027.
 
 ## Публикации на русском
 

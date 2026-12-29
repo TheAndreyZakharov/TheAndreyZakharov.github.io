@@ -1,5 +1,9 @@
 import { access, readFile } from "node:fs/promises";
 import { join } from "node:path";
+import projects, { projectRepositories } from "../src/projects.js";
+import certificateId from "../src/certificateId.js";
+import publicationFields from "../src/publicationFields.js";
+import { projectMedia } from "./project-media.mjs";
 import projectDetails from "../src/projectDetails.js";
 import publications from "../src/publications.js";
 import paperDetails from "../src/publicationDetails.json" with { type: "json" };
@@ -8,11 +12,12 @@ import { pathFor, routeFromPath, siteOrigin, siteRoutes } from "../src/seo.js";
 
 const dist = new URL("../dist/", import.meta.url).pathname;
 const manifest = JSON.parse(await readFile("src/certificates.json", "utf8"));
-const documents = manifest.providers.flatMap(({ name, documents }) => documents.map(doc => ({ ...doc, provider: name })));
+const documents = manifest.providers.flatMap(({ name, documents }) => documents.map(doc => ({ ...doc, provider: name, anchor: certificateId(name, doc.title) })));
 const images = documents.flatMap(doc => doc.pages.map(page => siteOrigin + page));
 const routes = siteRoutes();
 const expectedUrls = new Set(routes.filter(({ noindex }) => !noindex).map(({ url }) => url));
 const errors = [];
+if (new Set(documents.map(doc => doc.anchor)).size !== documents.length) errors.push("Duplicate credential anchors");
 const checkedTitles = new Set();
 const checkedDescriptions = new Set();
 
@@ -46,16 +51,42 @@ for (const route of routes) {
       if (!(await exists(file))) errors.push(`${path}: broken Markdown link ${target}`);
     }
     const plain = markdown.replace(/\\([\\[\]`*_<>])/g, "$1");
+    if (view === "home") {
+      for (const detail of routes.filter(item => item.language === language && item.id && !item.noindex)) {
+        if (!markdown.includes(`](${detail.url})`)) errors.push(`${path}: missing topic link to ${detail.url}`);
+      }
+    }
+    if (view === "certificates") {
+      for (const doc of documents) {
+        const card = url + "#" + doc.anchor;
+        if (!html.includes(`id="${doc.anchor}"`) || !plain.includes(`[${doc.title}](${card})`) ||
+            doc.pages.some(file => !markdown.includes(`(${siteOrigin}${file})`))) {
+          errors.push(`${path}: missing document or original for ${card}`);
+        }
+      }
+    }
     if (id && view === "publications") {
       const item = publications.find(paper => paper.id === id);
       const info = paperDetails[id];
       const fields = [info.abstract[language], info.keywords[language], language === "ru" ? item.citation : item.citationEn,
+        ...publicationFields(item, language).flat(), item.issueDoi && "https://doi.org/" + item.issueDoi,
         `/publications/${id}.pdf`, item.doi && "https://doi.org/" + item.doi, info.program].filter(Boolean);
       if (fields.some(field => !plain.includes(field))) errors.push(`${path}: incomplete paper or sources in Markdown`);
     }
     if (id && view === "projects") {
-      const { work, metrics, stack } = projectDetails[id];
-      const fields = [...work[language], ...stack];
+      const { work, metrics, stack, comparison } = projectDetails[id];
+      const project = projects.find(item => item.id === id);
+      const repos = projectRepositories[id];
+      const fields = [project.name, project.years, project.summary[language], ...project.roles[language], ...work[language], ...stack];
+      if (repos) fields.push(...(Array.isArray(repos) ? repos.map(repo => repo.url) : [repos]));
+      for (const row of comparison?.rows ?? []) fields.push(row.label[language], row.v1, row.v2, row.change[language]);
+      for (const { label, items } of projectMedia.get(id)?.slides ?? []) {
+        fields.push(label[language]);
+        for (const { image, video } of items) {
+          fields.push(image);
+          if (video) fields.push(video);
+        }
+      }
       for (const [value, ru, en] of metrics) {
         fields.push(typeof value === "string" ? value : value[language], language === "ru" ? ru : en);
       }
@@ -117,6 +148,19 @@ for (const route of routes) {
       const pdf = pathFor(view, "ru", id) + "article.pdf";
       if (!article?.keywords || !article.abstract?.["@value"] || article.abstract["@language"] !== language ||
           article.encoding?.contentUrl !== siteOrigin + pdf) errors.push(`${path}: incomplete article metadata`);
+      const paper = publications.find(item => item.id === id);
+      const container = JSON.stringify(article.isPartOf);
+      for (const doi of [paper.doi, paper.issueDoi].filter(Boolean)) {
+        if (!html.includes(`href="https://doi.org/${doi}"`)) errors.push(`${path}: missing DOI link ${doi}`);
+      }
+      const ids = [paper.issn, paper.eissn, paper.issnL, paper.volumeIsbn, paper.setIsbn, paper.electronicIsbn].filter(Boolean);
+      if (article.identifier !== paper.doi || article.isPartOf.identifier !== paper.issueDoi ||
+          ids.some(value => !container.includes(value)) || !container.includes(JSON.stringify(paper.venueTitle[language]))) {
+        errors.push(`${path}: publication or issue identifiers mismatch`);
+      }
+      for (const file of [`/publications/${id}.pdf`, paperDetails[id].program].filter(Boolean)) {
+        if (!html.includes(`href="${file}" type="application/pdf"`)) errors.push(`${path}: missing PDF link to ${file}`);
+      }
       if (language === "ru") {
         for (const key of ["title", "author", "publication_date", "pdf_url"]) {
           if (!html.includes(`name="citation_${key}" content="`)) errors.push(`${path}: missing citation_${key}`);
@@ -130,7 +174,7 @@ for (const route of routes) {
       const data = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1]);
       const items = data.mainEntity.itemListElement;
       if (data["@id"] !== page["@id"] || items.length !== documents.length || documents.some((doc, i) =>
-        items[i].name !== doc.title || items[i].publisher.name !== doc.provider ||
+        items[i].url !== url + "#" + doc.anchor || items[i].name !== doc.title || items[i].publisher.name !== doc.provider ||
         JSON.stringify(items[i].image) !== JSON.stringify(doc.pages.map(page => siteOrigin + page)))) {
         errors.push(path + ": incorrect certificate metadata");
       }
@@ -178,9 +222,17 @@ const catalogImages = [...catalog.matchAll(/\]\((https:\/\/[^)]+\.(?:webp|avif|p
 if (JSON.stringify(images) !== JSON.stringify(catalogImages)) errors.push("Certificate catalog links mismatch");
 for (const language of ["en", "ru"]) {
   const url = siteOrigin + pathFor("certificates", language);
-  const entries = sitemap.split("<url>").filter(entry => entry.startsWith(`<loc>${url}</loc>`));
-  const listed = entries.flatMap(entry => [...entry.matchAll(/<image:loc>([^<]+)</g)].map(match => match[1]));
-  if (JSON.stringify(images) !== JSON.stringify(listed)) errors.push(url + ": sitemap images mismatch");
+  for (const doc of documents) {
+    if (!catalog.includes(`(${url}#${doc.anchor})`)) errors.push(`${url}: missing catalog entry ${doc.anchor}`);
+  }
+  const expected = new Map([[url, images]]);
+  for (const [id, gallery] of projectMedia) expected.set(siteOrigin + pathFor("projects", language, id), gallery.images);
+  const entries = sitemap.split("<url>");
+  for (const [page, sources] of expected) {
+    const listed = entries.filter(entry => entry.startsWith(`<loc>${page}</loc>`))
+      .flatMap(entry => [...entry.matchAll(/<image:loc>([^<]+)</g)].map(match => match[1]));
+    if (JSON.stringify(sources) !== JSON.stringify(listed)) errors.push(page + ": sitemap images mismatch");
+  }
 }
 for (const [name, urls] of [["sitemap.xml", sitemapUrls], ["llms.txt", agentUrls]]) {
   const actual = new Set(urls);

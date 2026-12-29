@@ -1,5 +1,6 @@
 import paperDetails from "./publicationDetails.json" with { type: "json" };
 import projects, { projectRepositories } from "./projects.js";
+import galleries from "./projectGalleryData.json" with { type: "json" };
 import projectSearchCopy from "./projectSearchCopy.js";
 import researchPublications from "./publications.js";
 import { educationHistory, links as profiles } from "./profile.js";
@@ -101,9 +102,45 @@ function itemList(id, items) {
 export function programmingLanguages(stack = []) {
   // Match language tags with optional versions, excluding tools such as SwiftUI and Java HTTP Client.
   return [...new Set(stack.flatMap((tag) => {
-    const name = tag.match(/^(C\+\+|C|Objective-C|Go|Java|JavaScript|TypeScript|Python|PHP|Swift|Rust|Bash|SQL)(?: ?[0-9.]+\+?| \(ARC\))?$/)?.[1];
+    const name = tag.match(/^(C\+\+|C|Objective-C|Go|Java|JavaScript|TypeScript|Python|PHP|Swift|Rust|Bash|SQL|PL\/pgSQL|MATLAB|Prolog|Lisp|Assembly|QML)(?: ?[0-9.]+\+?| \(ARC\))?$/)?.[1];
     return name ? [name] : [];
   }))];
+}
+
+function issueNumbers(paper) {
+  return {
+    issue: paper.issue.ru.match(/№\s*([^,]+)/)?.[1],
+    volume: paper.issue.ru.match(/т\. (\d+)/)?.[1],
+  };
+}
+
+// Keep issue identifiers separate from the identifiers of individual papers.
+function publicationContainer(paper, language) {
+  const { issue, volume } = issueNumbers(paper);
+  const name = paper.venueTitle[language];
+  const issn = [paper.issn, paper.eissn].filter(Boolean);
+  const journal = {
+    "@type": "Periodical", name,
+    issn: issn.length ? issn : undefined,
+    identifier: paper.issnL ? { "@type": "PropertyValue", propertyID: "ISSN-L", value: paper.issnL } : undefined,
+  };
+  const edition = {
+    name: paper.issue[language],
+    identifier: paper.issueDoi,
+    sameAs: paper.issueDoi ? "https://doi.org/" + paper.issueDoi : undefined,
+  };
+  if (paper.proceedings) {
+    const isbn = [paper.volumeIsbn, paper.electronicIsbn].filter(Boolean);
+    return {
+      "@type": "Book", ...edition, name, alternateName: edition.name,
+      isbn: isbn.length ? isbn : undefined,
+      isPartOf: paper.setIsbn ? { "@type": "Book", name, isbn: paper.setIsbn } : issn.length ? journal : undefined,
+    };
+  }
+  return {
+    "@type": "PublicationIssue", ...edition, issueNumber: issue,
+    isPartOf: volume ? { "@type": "PublicationVolume", volumeNumber: volume, isPartOf: journal } : journal,
+  };
 }
 
 export function structuredData(view, language, detailId = null, stack) {
@@ -163,8 +200,12 @@ export function structuredData(view, language, detailId = null, stack) {
     const repositories = (Array.isArray(links) ? links.map(({ url }) => url) : [links]).filter((url) => url?.startsWith("https://github.com/"));
     const hasSoftware = project.id !== "suai-coursework" && repositories.length > 0;
     const id = `${meta.url}#project`;
+    const preview = galleries[project.id]?.first;
+    const images = preview?.kind === "collage" ? preview.media.slice(0, 1) : preview?.media;
     graph.push({
       "@type": hasSoftware ? "SoftwareSourceCode" : "CreativeWork", "@id": id,
+      creditText: [authorName[language], project.years, project.roles[language].join(", ")].join(" · "),
+      image: images?.map(file => siteOrigin + "/project-media/" + project.id + "/" + (Array.isArray(file) ? file[1] : file)),
       keywords: stack, creativeWorkStatus: project.status?.[language],
       programmingLanguage: hasSoftware ? programmingLanguages(stack) : undefined,
       name: project.name, alternateName: project.expandedName, description: project.summary[language],
@@ -202,16 +243,13 @@ export function structuredData(view, language, detailId = null, stack) {
       genre: publication.publicationType[language],
       alternateName: publication.title.en,
       inLanguage: "ru", author: reference(person["@id"]),
-      datePublished: publication.datePublished, pagination: publication.pages,
+      datePublished: publication.datePublished,
+      pagination: publication.pages ?? (publication.extent ? publication.extent + (language === "ru" ? " с." : " pp.") : undefined),
       pageStart: publication.pages?.split("–")[0], pageEnd: publication.pages?.split("–")[1],
       articleSection: publication.section?.[language],
       identifier: publication.doi,
       sameAs: publication.doi ? `https://doi.org/${publication.doi}` : undefined,
-      isPartOf: {
-        "@type": publication.proceedings ? "Book" : "Periodical",
-        name: publication.venueTitle[language], isbn: publication.volumeIsbn,
-        issn: publication.proceedings ? undefined : [publication.issn, publication.eissn].filter(Boolean),
-      },
+      isPartOf: publicationContainer(publication, language),
     });
     page.mainEntity = reference(id);
   } else if (view === "publications" && !meta.noindex) {
@@ -238,8 +276,9 @@ function citationTags(id) {
     publication_date: paper.datePublished.replaceAll("-", "/"), language: "ru",
     journal_title: paper.proceedings ? undefined : paper.venue,
     conference_title: paper.conference?.ru,
-    issue: paper.issue?.ru.match(/№\s*([^,]+)/)?.[1],
-    volume: paper.issue?.ru.match(/т\. (\d+)/)?.[1],
+    ...issueNumbers(paper),
+    publisher: paper.publisher.ru,
+    abstract_html_url: siteOrigin + pathFor("publications", "ru", id),
     issn: paper.issn || paper.eissn, isbn: paper.volumeIsbn,
     firstpage, lastpage, doi: paper.doi, pdf_url: paperPdf(id),
   };

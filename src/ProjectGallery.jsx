@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import galleryData from "./projectGalleryData.json";
+import galleryData from "./projectGalleryData.json" with { type: "json" };
 
 const streamDock = "streamdock-fifine-d6pro-macos-plugins";
 const rotationDelay = 8500;

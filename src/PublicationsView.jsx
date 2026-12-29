@@ -53,15 +53,23 @@ function DocumentButton({ label, file, theme, text, title }) {
   };
   return (
     <>
-      <button className="publication-document" type="button" aria-haspopup="dialog" onClick={() => {
-        const mobile = window.matchMedia("(pointer: coarse)").matches || !navigator.pdfViewerEnabled;
-        setMode(mobile ? "pages" : "pdf");
-        dialog.current.showModal();
-        heading.current.focus({ preventScroll: true });
-      }}>
+      <a className="publication-document" href={file} type="application/pdf" aria-haspopup="dialog"
+        onKeyDown={(event) => {
+          if (event.key !== " ") return;
+          event.preventDefault();
+          if (!event.repeat) event.currentTarget.click();
+        }}
+        onClick={(event) => {
+          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+          event.preventDefault();
+          const mobile = window.matchMedia("(pointer: coarse)").matches || !navigator.pdfViewerEnabled;
+          setMode(mobile ? "pages" : "pdf");
+          dialog.current.showModal();
+          heading.current.focus({ preventScroll: true });
+        }}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h4" /></svg>
         {label}
-      </button>
+      </a>
       <dialog ref={dialog} className={`publication-viewer certificate-viewer${closing ? " certificate-viewer--closing" : ""}`} data-theme={theme} aria-label={label}
         onClose={() => setMode(null)}
         onCancel={(event) => { event.preventDefault(); close(); }}
@@ -115,7 +123,11 @@ export default function PublicationsView({ theme, language, text, publicationId,
           <header className="resume-page-header"><h1>{current.title[language]}</h1></header>
           <dl className="research-publication__details">
             {rows.map(([label, value]) => (
-              <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value === current.doi || value === current.issueDoi
+                  ? <a href={"https://doi.org/" + value}>{value}</a> : value}</dd>
+              </div>
             ))}
             <Citation key={current.id + language} paper={current} language={language} />
           </dl>

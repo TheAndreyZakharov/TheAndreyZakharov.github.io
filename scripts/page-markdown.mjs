@@ -1,3 +1,5 @@
+import { projectMedia } from "./project-media.mjs";
+import certificateId from "../src/certificateId.js";
 import { pathFor, siteOrigin, programmingLanguages } from "../src/seo.js";
 import projects, { projectRepositories } from "../src/projects.js";
 import projectDetails from "../src/projectDetails.js";
@@ -31,6 +33,22 @@ const topics = [
     ["screen-motion-lab", "spatial-noise-isolation", "mac-peripheral-hub", "streamdock-fifine-d6pro-macos-plugins", "touchpad", "webcamera", "face-swap-studio"], []],
   ["Программная инженерия и открытый исходный код", "Software engineering and open source",
     ["portfolio", "github-profile", "arcade-games"], ["2026-open-source-software-as-the-infrastructure-of", "2026-technical-debt-in-software-systems-causes-consequences", "2026-monolithic-and-microservice-architectures-use-cases-benefits"]],
+  ["Генеративный ИИ и производительность разработки", "Generative AI and software development productivity",
+    ["promptrunner"], ["2026-generative-ai-and-the-industrial-revolutions-comparing", "2026-making-software-development-more-accessible-with-generative", "2026-accelerating-software-development-with-generative-ai-benefits", "2026-how-ai-agents-transform-the-software-development"]],
+  ["Цифровая экономика России и внедрение технологий в организациях", "Russia’s digital economy and technology adoption in organisations",
+    [], ["2026-russia-s-digital-economy-in-2017-2024", "2026-trends-in-the-use-of-digital-technologies", "2026-cloud-service-adoption-in-the-russian-economy", "2026-ai-adoption-and-applications-in-russian-organisations", "2026-digitalisation-of-organisations-and-innovation-activity-in"]],
+  ["Интернет, электронные госуслуги и цифровые навыки", "Internet use, digital public services and digital skills",
+    [], ["2026-digital-technology-use-in-russia-trends-and", "2026-changing-patterns-of-internet-use-in-russia", "2026-electronic-public-services-in-russia-usage-trends", "2026-digital-and-ai-literacy-requirements-for-using"]],
+  ["Персональные компьютеры и облачные вычисления", "Personal computers and cloud computing",
+    [], ["2026-a-hybrid-personal-computing-model-interaction-between", "2026-changing-models-of-personal-computer-ownership-drivers", "2026-comparing-local-and-cloud-based-ai-models"]],
+  ["Вычислительные архитектуры и инфраструктура", "Computing architectures and infrastructure",
+    [], ["2026-chiplet-architecture-as-a-direction-for-modern", "2026-orbital-data-centres-technical-feasibility-advantages-limitations", "2026-biological-computing-using-cultured-neural-networks-learning"]],
+  ["Умственный труд и принятие решений", "Knowledge work and decision-making",
+    [], ["2026-sleep-physical-activity-and-nutrition-as-factors", "2026-voluntary-solitude-and-individual-productivity-opportunities-and", "2026-management-decisions-under-uncertainty-the-role-of"]],
+  ["Рынок труда и профессиональное развитие", "Labour markets and professional development",
+    ["prism-ai"], ["2026-career-stability-and-the-risk-of-skills", "2026-declining-entry-level-opportunities-and-workforce-renewal", "2026-managing-young-professionals-in-multigenerational-teams-adaptation", "2026-lifelong-learning-as-a-prerequisite-for-professional"]],
+  ["Научная работа, критическое и системное мышление", "Research, critical thinking and systems thinking",
+    ["suai-coursework"], ["2026-balancing-specialisation-and-interdisciplinary-training-amid-technological", "2026-foundational-knowledge-as-the-basis-for-critical", "2026-the-role-of-exact-and-natural-sciences", "2026-research-as-a-foundation-for-professional-development"]],
   ["Образование и подготовка ИТ-специалистов", "Education and IT skills development",
     ["suai-coursework", "it-interview", "certificates"], ["2026-the-impact-of-generative-ai-on-learning", "2026-changes-in-knowledge-assessment-in-the-age", "2026-lifelong-learning-as-a-prerequisite-for-professional"]],
 ];
@@ -80,7 +98,14 @@ export function pageMarkdown(route, archive) {
     heading(text.certificatePageTitle);
     lines.push(bullet(text.totalDocuments, archive.totalDocuments), bullet(text.totalPlatforms, archive.providers.length),
       bullet(text.totalPages, archive.totalPages), "", link(t("Все документы и оригиналы", "All documents and original pages"), siteOrigin + "/certificates.md"), "");
-    for (const provider of archive.providers) lines.push(`- ${escape(provider.name)} · ${provider.documents.length}`);
+    for (const provider of archive.providers) {
+      heading(escape(provider.name) + " · " + provider.documents.length);
+      for (const doc of provider.documents) {
+        const card = link(doc.title, url + "#" + certificateId(provider.name, doc.title));
+        const pages = doc.pages.map((file, i) => link(t("стр. ", "p. ") + (i + 1), siteOrigin + file));
+        lines.push("- " + [card, ...pages].join(" · "));
+      }
+    }
   } else if (view === "projects" && !id) {
     const languages = new Map();
     for (const project of projects) {
@@ -118,6 +143,18 @@ export function pageMarkdown(route, archive) {
       lines.push(local(comparison.note), "");
       for (const row of comparison.rows) lines.push(bullet(local(row.label), `v1 ${row.v1} → v2 ${row.v2} (${local(row.change)})`));
     }
+    const gallery = projectMedia.get(id);
+    if (gallery) {
+      heading(t("Иллюстрации и демонстрации", "Images and demos"));
+      for (const { label, items, comparison } of gallery.slides) {
+        const sources = items.map(({ image, video }, i) => {
+          const title = comparison ? [t("Фотография", "Photograph"), t("Генерация в Minecraft", "Generated in Minecraft")][i]
+            : video ? t("Кадр", "Frame") : t("Изображение", "Image");
+          return video ? link(title, image) + " · " + link(t("Видео", "Video"), video) : link(title, image);
+        });
+        lines.push(bullet(escape(local(label)), sources.join(" · ")));
+      }
+    }
   } else if (view === "publications" && !id) {
     heading(text.publicationsTitle);
     lines.push(bullet(t("Всего работ", "Total papers"), papers.length),
@@ -139,6 +176,7 @@ export function pageMarkdown(route, archive) {
     heading(t("Выходные данные", "Citation"));
     lines.push(t(paper.citation, paper.citationEn), "", link(t("Оригинал статьи (PDF)", "Original paper (PDF, Russian)"), siteOrigin + "/publications/" + id + ".pdf"));
     if (paper.doi) lines.push("", link("DOI", "https://doi.org/" + paper.doi));
+    if (paper.issueDoi) lines.push("", link(paper.proceedings ? t("DOI сборника", "Proceedings DOI") : t("DOI выпуска", "Issue DOI"), "https://doi.org/" + paper.issueDoi));
     if (program) lines.push("", link(t("Программа конференции", "Conference program"), siteOrigin + program));
   }
   for (const [ru, en, software, research] of topics) {
