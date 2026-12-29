@@ -32,7 +32,7 @@ const projects = [
   {
     id: "portfolio", name: "TheAndreyZakharov.com / TheAndreyZakharov.github.io", years: "2025–2027",
     summary: { ru: "Двуязычный сайт-портфолио на собственном домене, который представляет профессиональный профиль, проекты и опыт, образование, резюме и публикации. На сайте также собраны контакты и архив дипломов и сертификатов с поиском и просмотром документов; публикация настроена через GitHub Pages.", en: "A bilingual portfolio on a custom domain presenting a professional profile, projects and experience, education, resumes and publications. It also brings together contact links and a searchable diploma and certificate archive with document viewing, and is published through GitHub Pages." },
-    roles: { ru: ["Frontend-разработчик", "JavaScript-разработчик", "Разработчик интерфейса", "Инженер CI/CD", "Специалист по техническому SEO и GEO"], en: ["Frontend Developer", "JavaScript Developer", "UI Developer", "CI/CD Engineer", "Technical SEO and GEO Specialist"] },
+    roles: { ru: ["Frontend-разработчик", "JavaScript-разработчик", "Разработчик интерфейса", "Инженер CI/CD", "Специалист по техническому SEO и оптимизации для ИИ-поиска"], en: ["Frontend Developer", "JavaScript Developer", "UI Developer", "CI/CD Engineer", "Technical SEO and AI Search Specialist"] },
   },
   {
     id: "certificates", name: "Certificates and Diplomas", initials: "C&D", years: "2026",
