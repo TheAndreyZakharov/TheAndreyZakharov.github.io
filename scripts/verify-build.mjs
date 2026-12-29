@@ -2,7 +2,7 @@ import { access, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import projectDetails from "../src/projectDetails.js";
 import projectSearchCopy from "../src/projectSearchCopy.js";
-import { pathFor, siteOrigin, siteRoutes } from "../src/seo.js";
+import { pathFor, routeFromPath, siteOrigin, siteRoutes } from "../src/seo.js";
 
 const dist = new URL("../dist/", import.meta.url).pathname;
 const manifest = JSON.parse(await readFile("src/certificates.json", "utf8"));
@@ -18,11 +18,23 @@ async function exists(path) {
   try { await access(path); return true; } catch { return false; }
 }
 
+const fallback = await readFile(join(dist, "404.html"), "utf8");
+for (const fragment of ['class="profile-card not-found-page"', 'name="robots" content="noindex, follow"', 'href="/"']) {
+  if (!fallback.includes(fragment)) errors.push(`404.html: missing ${fragment}`);
+}
+for (const path of ["/missing/", "/ru/projects/not-a-project/", "/publications/unknown/", "/education/missing/"]) {
+  if (routeFromPath(path).view !== "notFound") errors.push(`Expected 404 for ${path}`);
+}
+
 for (const route of routes) {
   const file = join(dist, route.path, "index.html");
   if (!(await exists(file))) { errors.push(`Missing page: ${route.path}`); continue; }
   const html = await readFile(file, "utf8");
   const { language, view, id, path, url, noindex } = route;
+  const parsed = routeFromPath(path);
+  if (parsed.view !== view || parsed.language !== language || (parsed.projectId ?? parsed.publicationId) !== id) {
+    errors.push(`Route mismatch: ${path}`);
+  }
   const other = language === "ru" ? "en" : "ru";
   const required = [
     `<html lang="${language}">`,

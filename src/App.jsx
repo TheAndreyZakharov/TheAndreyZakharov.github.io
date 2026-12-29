@@ -492,8 +492,13 @@ function SiteHeader({ language, theme, themeMode, setThemeMode, changeLanguage, 
         <div className="site-header__controls">
           <div className={`control-group control-group--language control-group--${language}`} aria-label={text.language}>
             <span className="control-group__indicator" aria-hidden="true" />
-            <a className={language === "en" ? "control-button control-button--active" : "control-button"} href={pathFor(view, "en", detailId)} lang="en" onClick={(event) => handleInternalLink(event, () => changeLanguage("en"))}><LanguageText>EN</LanguageText></a>
-            <a className={language === "ru" ? "control-button control-button--active" : "control-button"} href={pathFor(view, "ru", detailId)} lang="ru" onClick={(event) => handleInternalLink(event, () => changeLanguage("ru"))}><LanguageText>RU</LanguageText></a>
+            {["en", "ru"].map((code) => {
+              const className = language === code ? "control-button control-button--active" : "control-button";
+              const label = <LanguageText>{code.toUpperCase()}</LanguageText>;
+              return view === "notFound"
+                ? <button key={code} type="button" className={className} lang={code} aria-pressed={language === code} onClick={() => changeLanguage(code)}>{label}</button>
+                : <a key={code} className={className} href={pathFor(view, code, detailId)} lang={code} onClick={(event) => handleInternalLink(event, () => changeLanguage(code))}>{label}</a>;
+            })}
           </div>
           <div className={`control-group control-group--theme control-group--${themeMode}`} aria-label={text.theme}>
             <span className="control-group__indicator" aria-hidden="true" />
@@ -729,13 +734,36 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
     if (languageTransitionTimer.current) window.clearTimeout(languageTransitionTimer.current);
     setLanguageTransitioning(true);
     document.documentElement.classList.add("language-transitioning");
-    window.history.pushState({ view }, "", pathFor(view, nextLanguage, view === "projects" ? projectId : publicationId));
+    if (view !== "notFound") {
+      window.history.pushState({ view }, "", pathFor(view, nextLanguage, view === "projects" ? projectId : publicationId));
+    }
     setLanguage(nextLanguage);
     languageTransitionTimer.current = window.setTimeout(() => {
       setLanguageTransitioning(false);
       document.documentElement.classList.remove("language-transitioning");
     }, 480);
   };
+
+  if (view === "notFound") {
+    // Leave the HTTP 404 document completely when opening a valid page.
+    return (
+      <>
+        <SiteHeader language={language} theme={theme} themeMode={themeMode} setThemeMode={setThemeMode} changeLanguage={changeLanguage} view={view} text={text}
+          onNavigate={(next) => window.location.assign(pathFor(next, language))} />
+        <main className="page-shell" data-theme={theme}>
+          <section className="profile-card not-found-page">
+            <div className="not-found-code">404</div>
+            <h1><LanguageText>{text.notFoundTitle}</LanguageText></h1>
+            <p><LanguageText>{text.notFoundDescription}</LanguageText></p>
+            <a className="publication-document" href={pathFor("home", language)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7" /></svg>
+              <LanguageText>{text.notFoundHome}</LanguageText>
+            </a>
+          </section>
+        </main>
+      </>
+    );
+  }
 
   if (view === "resumes") {
     return (

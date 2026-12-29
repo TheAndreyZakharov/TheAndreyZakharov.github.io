@@ -23,12 +23,17 @@ export function pathFor(view = "home", language = "en", detailId = null) {
 
 export function routeFromPath(pathname) {
   const segments = pathname.split("/").filter(Boolean);
+  if (segments.at(-1) === "index.html") segments.pop();
   const language = segments[0] === "ru" ? "ru" : "en";
   const section = segments[language === "ru" ? 1 : 0];
-  const view = views.includes(section) ? section : "home";
+  const view = section ?? "home";
   const candidate = segments[language === "ru" ? 2 : 1];
   const projectId = view === "projects" && projects.some((project) => project.id === candidate) ? candidate : null;
   const publicationId = view === "publications" && researchPublications.some((publication) => publication.id === candidate) ? candidate : null;
+  const depth = segments.length - (language === "ru" ? 1 : 0);
+  if (!views.includes(view) || depth !== (view === "home" ? 0 : projectId || publicationId ? 2 : 1)) {
+    return { language, view: "notFound", projectId: null, publicationId: null };
+  }
   return { language, view, projectId, publicationId };
 }
 
@@ -217,6 +222,11 @@ function escapeHtml(value) {
 }
 
 export function headMarkup(view, language, detailId = null, stack) {
+  if (view === "notFound") {
+    const title = language === "ru" ? "Страница не найдена" : "Page not found";
+    return `<title data-seo>404 · ${title} — ${authorName[language]}</title>
+    <meta data-seo name="robots" content="noindex, follow" />`;
+  }
   const meta = pageMeta(view, language, detailId);
   const other = language === "ru" ? "en" : "ru";
   const image = `${siteOrigin}/social-preview.png`;

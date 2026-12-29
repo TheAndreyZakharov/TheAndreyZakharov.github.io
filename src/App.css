@@ -176,6 +176,11 @@ button { border: 0; }
   backface-visibility: hidden;
   animation: card-in .7s cubic-bezier(.22, 1, .36, 1) both;
 }
+.profile-card.not-found-page { padding: clamp(42px, 8vw, 80px) clamp(16px, 5vw, 48px); text-align: center; }
+.not-found-code { display: flex; align-items: center; justify-content: center; gap: .22em; margin-bottom: 26px; font: 750 clamp(5rem, 15vw, 9rem)/1 "Manrope", Arial, sans-serif; letter-spacing: -.075em; }
+.not-found-code::before, .not-found-code::after { content: ""; width: 1em; height: 1px; background: var(--line); }
+.not-found-page h1 { margin-bottom: 12px; font-size: clamp(1.55rem, 4vw, 2.25rem); line-height: 1.15; text-wrap: balance; }
+.not-found-page p { margin: 0 auto 28px; color: color-mix(in srgb, var(--text) 35%, var(--muted)); font-size: 15px; line-height: 1.55; text-wrap: balance; }
 .profile-card.home-page { --home-space: 28px; width: min(100%, 1040px); padding: var(--home-space); }
 .home-page .top-controls { position: static; }
 .home-page .profile-header { padding-top: 16px; }

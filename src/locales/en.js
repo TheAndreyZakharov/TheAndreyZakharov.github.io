@@ -1,4 +1,7 @@
 export default {
+    notFoundTitle: "Page not found",
+    notFoundDescription: "The page may have moved, or the link might be incorrect.",
+    notFoundHome: "Back to home",
     education: "Education",
     projectsTitle: "Projects & Experience",
     projectsStack: "Technologies and tools",

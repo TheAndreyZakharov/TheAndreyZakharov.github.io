@@ -1,4 +1,7 @@
 export default {
+    notFoundTitle: "Страница не найдена",
+    notFoundDescription: "Возможно, страница была перемещена или в ссылке есть ошибка.",
+    notFoundHome: "Вернуться на главную",
     education: "Образование",
     projectsTitle: "Проекты и Опыт",
     projectsStack: "Технологии и инструменты",

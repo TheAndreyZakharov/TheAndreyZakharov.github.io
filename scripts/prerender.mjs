@@ -7,7 +7,8 @@ import { headMarkup, siteRoutes } from "../src/seo.js";
 
 const dist = new URL("../dist/", import.meta.url).pathname;
 const template = await readFile(join(dist, "index.html"), "utf8");
-const routes = siteRoutes();
+// Only GitHub Pages serves this fallback. Keep it outside the indexable routes.
+const routes = [...siteRoutes(), { view: "notFound", language: "en", path: "/" }];
 const vite = await createServer({ server: { middlewareMode: true, ws: false }, appType: "custom", logLevel: "error" });
 
 try {
@@ -26,7 +27,7 @@ try {
       .replace('<html lang="en">', `<html lang="${language}">`)
       .replace(/<!-- SEO_HEAD_START -->[\s\S]*?<!-- SEO_HEAD_END -->/, () => headMarkup(view, language, id, projectDetails[id]?.stack))
       .replace('<div id="root"></div>', () => `<div id="root">${html}</div>`);
-    const destination = join(dist, path, "index.html");
+    const destination = join(dist, path, view === "notFound" ? "404.html" : "index.html");
     await mkdir(join(dist, path), { recursive: true });
     await writeFile(destination, page);
     if (view === "publications" && id && language === "ru") {
