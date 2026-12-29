@@ -45,10 +45,11 @@ export default {
     sections: "Main sections",
     professionalSummaryTitle: "About me",
     homeHighlights: [
+      { value: "20+", label: "independent projects" },
       { value: "40+", label: "research contributions" },
       { value: "300+", label: "certificates and diplomas" },
-      { value: "20+", label: "independent projects" },
-      { value: "5+", label: "years in software development" },
+      { value: "5+", label: "years of experience in IT" },
+      { value: "10+", label: "programming languages used across projects" },
     ],
     professionalSummary: "I am a research and development software engineer who creates software products and leads projects from idea to implementation. I combine hands-on development with research and continuous learning, exploring how technology helps solve problems across different fields.",
     professionalSummaryMore: [
