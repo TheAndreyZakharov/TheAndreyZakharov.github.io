@@ -532,7 +532,13 @@ h1 { margin-bottom: 10px; color: var(--text); font-family: "Manrope", Arial, san
 .publication-detail h1 { overflow-wrap: anywhere; }
 .publication-summary { border-top: 1px solid var(--line); padding-top: 6px; margin-top: 8px; }
 .publication-summary h2 { margin: 15px 0 5px; font-size: 15px; letter-spacing: -.02em; }
-.publication-summary p { margin: 0; text-align: justify; hyphens: none; overflow-wrap: anywhere; font-size: 13px; line-height: 1.65; }
+.research-publication__details dd, .publication-summary p {
+  text-align: justify;
+  text-align-last: left;
+  hyphens: none;
+  overflow-wrap: anywhere;
+}
+.publication-summary p { margin: 0; font-size: 13px; line-height: 1.65; }
 .publication-summary small { display: block; color: var(--muted); margin-top: 8px; }
 .publication-pages { height: 100%; overflow: auto; overscroll-behavior: contain; background: var(--line); }
 .publication-pages img { display: block; width: 100%; }
@@ -548,7 +554,7 @@ h1 { margin-bottom: 10px; color: var(--text); font-family: "Manrope", Arial, san
 .research-publication__details > div { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); }
 .research-publication__details > div:last-child { border-bottom: 0; }
 .research-publication__details dt { color: var(--muted); font-size: 10px; font-weight: 650; line-height: 1.5; }
-.research-publication__details dd { min-width: 0; margin: 0; color: var(--text); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.research-publication__details dd { min-width: 0; margin: 0; color: var(--text); font-size: 12px; line-height: 1.5; }
 .education-timeline { --education-timeline-axis-x: 94px; position: relative; display: grid; gap: 2px; margin-bottom: 16px; }
 .education-timeline::before, .education-timeline::after { position: absolute; z-index: 0; left: calc(var(--education-timeline-axis-x) - 1px); width: 2px; border-radius: 2px; content: ""; }
 .education-timeline::before { top: var(--education-timeline-start, 64px); height: max(0px, calc(var(--education-timeline-end, 100%) - var(--education-timeline-start, 64px))); background: var(--line); }
