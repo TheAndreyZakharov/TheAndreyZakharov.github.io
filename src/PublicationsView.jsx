@@ -119,7 +119,7 @@ export default function PublicationsView({ theme, language, text, publicationId,
       <>
         <CatalogBack theme={theme} label={ru ? "Все публикации" : "All publications"} href={pathFor("publications", language)}
           onBack={(event) => onOpen(event, null)} cardRef={cardRef} />
-        <article ref={cardRef} className="profile-card section-page projects-page publication-detail">
+        <article ref={cardRef} className="profile-card section-page publication-detail">
           <header className="resume-page-header"><h1>{current.title[language]}</h1></header>
           <dl className="research-publication__details">
             {rows.map(([label, value]) => (
@@ -169,7 +169,7 @@ export default function PublicationsView({ theme, language, text, publicationId,
   });
 
   return (
-    <section className="profile-card section-page projects-page publication-index">
+    <section className="profile-card section-page publication-index">
       <header className="resume-page-header">
         <h1><span className="language-text">{text.publicationsTitle}</span></h1>
         <div ref={animateLayout} className="projects-summary">

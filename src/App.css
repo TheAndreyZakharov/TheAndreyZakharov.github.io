@@ -48,6 +48,7 @@
 }
 
 :root {
+  --profile-card-width: 800px;
   font-family: "DM Sans", Arial, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -161,7 +162,7 @@ button { border: 0; }
 }
 
 .profile-card {
-  width: min(100%, 800px);
+  width: min(100%, var(--profile-card-width));
   margin: 0 auto;
   padding: 18px 28px 30px;
   border: 1px solid var(--line);
@@ -276,8 +277,9 @@ h1 { margin-bottom: 10px; color: var(--text); font-family: "Manrope", Arial, san
 .projects-placeholder { display: grid; min-height: 300px; place-content: center; justify-items: center; gap: 16px; padding: 36px; border: 1px dashed var(--line); border-radius: 22px; color: var(--muted); background: var(--soft); text-align: center; }
 .projects-placeholder__mark { display: grid; width: 50px; height: 50px; place-items: center; border: 1px solid var(--line); border-radius: 16px; color: var(--text); background: var(--soft-hover); font-size: 26px; font-weight: 300; }
 .projects-placeholder p { max-width: 380px; margin: 0; font-size: 14px; line-height: 1.55; }
-:is(.projects-page, .project-back) { --projects-page-width: 1040px; }
-.projects-page { width: min(100%, var(--projects-page-width)); padding: 20px 34px 42px; }
+:is(.projects-page, .project-back:has(+ .page-shell--project-detail)) { --profile-card-width: 1040px; }
+.projects-page { padding: 20px 34px 42px; }
+:is(.publication-index, .publication-detail) { padding-block: 20px 42px; }
 :is(.resume-page, .education-page, .section-page, .certificate-page) { --section-spacing: 28px; }
 .projects-summary { margin-top: var(--section-spacing); }
 .projects-catalog__toolbar { margin-bottom: var(--section-spacing); }
@@ -403,7 +405,7 @@ h1 { margin-bottom: 10px; color: var(--text); font-family: "Manrope", Arial, san
 .project-back {
   position: fixed;
   inset-block-start: max(calc(16px + env(safe-area-inset-top, 0px)), var(--project-back-top, 120px));
-  inset-inline-start: max(calc(12px + env(safe-area-inset-left, 0px)), calc((100% - var(--projects-page-width)) / 2 - 47px));
+  inset-inline-start: max(calc(12px + env(safe-area-inset-left, 0px)), calc((100% - var(--profile-card-width)) / 2 - 47px));
   z-index: 20;
 }
 .project-card__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px 20px; }
