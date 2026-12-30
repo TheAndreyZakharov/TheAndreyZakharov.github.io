@@ -47,7 +47,7 @@ export default {
     homeHighlights: [
       { value: "20+", label: "independent projects", section: "projects" },
       { value: "40+", label: "research contributions", section: "publications" },
-      { value: "300+", label: "certificates and diplomas", section: "certificates" },
+      { value: "300+", label: "diplomas and certificates", section: "certificates" },
       { value: "5+", label: "years of experience in IT" },
     ],
     professionalSummary: "I am a research and development software engineer who creates software products and leads projects from idea to implementation. I combine hands-on development with research and continuous learning, exploring how technology helps solve problems across different fields.",
