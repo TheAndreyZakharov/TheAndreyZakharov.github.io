@@ -56,6 +56,11 @@
 
 * { box-sizing: border-box; }
 html, body { min-width: 0; overflow-x: hidden; background: #ecece9; transition: background-color .45s ease; }
+html:has(.page-shell--certificates) { scrollbar-gutter: stable; }
+html:has(.certificate-viewer[role="dialog"], .publication-viewer[open]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
 html[data-initial-theme="dark"], html[data-initial-theme="dark"] body { background: #161716; }
 html:has(.page-shell[data-theme="dark"]), html:has(.page-shell[data-theme="dark"]) body { background: #161716; }
 body { margin: 0; min-height: 100vh; }
@@ -873,7 +878,6 @@ h2 { margin: 0; color: var(--text); font-family: "Manrope", Arial, sans-serif; f
 .resume-viewer__document--switching > :is(.resume-viewer__preview, .resume-viewer__pdf) { opacity: 0; transition: opacity .16s ease; }
 .resume-viewer__pdf a { display: inline-block; padding: 8px; text-decoration: underline; }
 
-html:has(.publication-viewer[open]) { overflow: hidden; }
 .publication-citation { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .publication-citation span { flex: 1 1 240px; user-select: text; }
 .publication-citation button { padding: 7px 12px; font-size: inherit; }

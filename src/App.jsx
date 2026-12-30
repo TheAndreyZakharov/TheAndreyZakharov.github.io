@@ -285,13 +285,8 @@ function ResumeViewer({ resume, initialLanguage, theme, text, onClose, onStartCl
     const handleKeyDown = (event) => {
       if (event.key === "Escape") close();
     };
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [close]);
 
   useEffect(() => {

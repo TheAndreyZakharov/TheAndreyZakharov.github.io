@@ -335,13 +335,8 @@ function CertificatesView({ theme, text, language }) {
       if (event.key === "ArrowLeft") changeViewerPage(-1);
       if (event.key === "ArrowRight") changeViewerPage(1);
     };
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [activeCertificate, changeViewerPage, closeViewer]);
 
   useEffect(() => {
