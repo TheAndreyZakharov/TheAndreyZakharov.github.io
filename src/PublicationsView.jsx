@@ -149,7 +149,7 @@ export default function PublicationsView({ theme, language, text, publicationId,
             <p>{keywords[language]}</p>
           </section>
           <div className="publication-actions">
-            <DocumentButton key={current.id} {...documentProps} label={ru ? "Смотреть оригинал статьи" : "View original article"} file={paperPdfPath(current.id)} previewFile={`/publications/${current.id}.pdf`} />
+            <DocumentButton key={current.id} {...documentProps} label={ru ? "Оригинал статьи" : "Original article"} file={paperPdfPath(current.id)} previewFile={`/publications/${current.id}.pdf`} />
             {program && <DocumentButton key={program} {...documentProps} label={ru ? "Программа конференции" : "Conference program"} file={program} />}
           </div>
         </article>
