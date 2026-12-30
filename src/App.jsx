@@ -788,12 +788,13 @@ function App({ initialView, initialLanguage, initialProjectId, initialPublicatio
       <SiteHeader language={language} theme={theme} themeMode={themeMode} setThemeMode={setThemeMode} changeLanguage={changeLanguage} view={view} text={text} onNavigate={navigateView} />
       <main className={`page-shell ${languageTransitioning ? "language-transitioning" : ""}`} data-theme={theme}>
         <section key={view} className="profile-card home-page">
+          <h1 className="home-headline"><LanguageText>{text.homeHeroTitle}</LanguageText></h1>
           <div ref={animateLayout} className="home-hero">
             <div className="home-hero__copy">
               <section className="professional-summary" aria-label={language === "ru" ? "Обо мне" : "About me"}>
                 <div className="professional-summary__content">
                   <div className="professional-summary__section">
-                    <h1 className="professional-summary__lead"><LanguageText>{text.professionalSummaryTitle}</LanguageText></h1>
+                    <h2 className="professional-summary__lead"><LanguageText>{text.professionalSummaryTitle}</LanguageText></h2>
                     <p><LanguageText>{text.professionalSummary}</LanguageText></p>
                   </div>
                   {text.professionalSummaryMore.map(({ lead, body, technical }, index) => (

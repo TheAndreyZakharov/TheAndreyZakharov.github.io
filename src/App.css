@@ -203,6 +203,15 @@ button { border: 0; }
 .not-found-page h1 { margin-bottom: 12px; font-size: clamp(1.55rem, 4vw, 2.25rem); line-height: 1.15; text-wrap: balance; }
 .not-found-page p { margin: 0 auto 28px; color: color-mix(in srgb, var(--text) 35%, var(--muted)); font-size: 15px; line-height: 1.55; text-wrap: balance; }
 .profile-card.home-page { --home-space: 28px; width: min(100%, 1040px); padding: var(--home-space); }
+.home-headline {
+  max-width: 36em;
+  margin: 0 auto var(--home-space);
+  font-size: clamp(1.0625rem, 1.4vw + .625rem, 1.5rem);
+  letter-spacing: -.03em;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
 .home-page .top-controls { position: static; }
 .home-page .profile-header { padding-top: 16px; }
 /* Keep card offsets local to each responsive group. */

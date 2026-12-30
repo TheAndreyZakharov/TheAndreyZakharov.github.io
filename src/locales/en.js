@@ -35,7 +35,7 @@ export default {
     patentsTitle: "Patents",
     patentsPlaceholder: "Patents will appear here.",
     certificatesNav: "Diplomas & Certificates",
-    homeHeroTitle: "Research and Development Software Engineer",
+    homeHeroTitle: "Engineer and researcher combining scientific methods with hands‑on software development to solve multifaceted problems across disciplines",
     educationIntro: "My education path, diplomas & certificates",
     researchSupervisor: "Academic supervisor",
     researchAuthor: "Author",
